@@ -84,6 +84,35 @@
             <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
+
+        
+        <!-- Tests d'integration de l'adaptateur JPA sur un vrai MySQL (Taiga #36).
+             Aucune <version> : le parent Spring Boot les fixe. -->
+
+        <!-- Spring Boot 4 : @DataJpaTest vit dans son propre module de test,
+             il n'est plus fourni par spring-boot-starter-test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- @ServiceConnection : Spring lit l'URL, l'utilisateur et le mot
+             de passe directement dans le conteneur -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Le conteneur MySQL. Testcontainers 2 : le nom de l'artefact
+             commence par "testcontainers-" (l'ancien s'appelait "mysql") -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
