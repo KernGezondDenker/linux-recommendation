@@ -327,7 +327,7 @@ La route `/actuator/health`, fournie par le module Spring Boot Actuator, renvoie
 | Base relationnelle | MySQL 8.4 LTS | PostgreSQL, MariaDB | SQL conseillé ; modèle fortement relationnel ; outillage graphique accessible |
 | Base alternative | MongoDB 7 | Redis, PostgreSQL | Paradigme radicalement différent : c'est ce contraste qui **prouve** l'indépendance de l'application vis-à-vis du stockage |
 | Migrations | Flyway | Liquibase | Explicitement cité dans les consignes ; migrations en SQL pur |
-| Tests | JUnit 6 (Jupiter) + AssertJ + ArchUnit | TestNG | Standard de l'écosystème Spring Boot ; ArchUnit vérifie l'architecture hexagonale |
+| Tests | JUnit 6 (Jupiter) + AssertJ + ArchUnit + Testcontainers | TestNG ; base H2 embarquée | Standard de l'écosystème Spring Boot ; ArchUnit vérifie l'architecture hexagonale ; Testcontainers exécute les migrations et l'adaptateur JPA sur le même MySQL 8.4 que la production, là où une base embarquée masquerait les écarts de dialecte |
 | Conteneurisation | Docker + docker-compose | Podman | Requis ; compose toléré par les consignes |
 | Intégration continue | GitHub Actions | GitLab CI, Jenkins | Fortement conseillé ; intégré au dépôt |
 | Versionnage | release-please | semantic-release | Fortement conseillé ; génère automatiquement le journal des modifications |
@@ -569,7 +569,7 @@ Chacun relit systématiquement le travail de l'autre : la grille exige que **les
 
 ```
 Push / PR ──► compilation Maven
-          ──► tests unitaires
+          ──► tests unitaires et test d'intégration de l'adaptateur JPA (MySQL réel, Testcontainers)
           ──► build npm du front
           ──► construction des images Docker
           ──► publication sur GHCR (sur tag de version) ; Docker Hub à venir (sprint 5)

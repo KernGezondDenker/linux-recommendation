@@ -32,8 +32,7 @@ Il complète l'annexe B du cahier des charges (`docs/cahier-des-charges.md`), qu
 | 4 | **`git pull` sur `main` avant chaque nouvelle tâche** | Moins une branche diverge, moins il y a de conflits |
 | 5 | **Aucun secret dans le dépôt** (mot de passe, jeton, `.env`) | Un secret committé reste lisible dans l'historique, même supprimé ensuite |
 | 6 | **Des commits réguliers, sur toute la durée du projet** | Exigé par l'énoncé ; l'historique montre la progression réelle |
-| 7 | **Tests verts avant de pousser** du code Java (`.\mvnw.cmd test`) | On ne demande pas à l'autre de relire du code cassé |
-
+| 7 | **Tests verts avant de pousser** du code Java (`.\mvnw.cmd test`, Docker Desktop lancé pour `catalog-service`) | On ne demande pas à l'autre de relire du code cassé |
 ---
 
 ## 2. Le cycle d'une tâche
@@ -338,4 +337,4 @@ git config --global user.email
 
 **Docker ne démarre pas sous Windows.**
 Docker Desktop doit être lancé (« Engine running »), et la virtualisation doit être activée dans le BIOS (Intel VT-x ou AMD SVM).
-Les tests (`.\mvnw.cmd test`) fonctionnent sans Docker.
+Les tests de `recommendation-service` fonctionnent sans Docker. Ceux de `catalog-service` comprennent un test d'intégration qui démarre un vrai MySQL 8.4 avec Testcontainers : Docker Desktop doit être lancé, sinon ce test échoue avec « Could not find a valid Docker environment ». Le premier lancement télécharge l'image `mysql:8.4` et prend une à deux minutes.
