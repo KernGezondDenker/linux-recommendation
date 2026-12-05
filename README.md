@@ -73,6 +73,54 @@ curl -X POST http://localhost:8082/api/v1/recommendations \
        "selectedUseCases":["OFFICE","GAMING"]}'
 ```
 
+### En cas d'erreur de checksum Flyway
+
+Si `catalog-service` refuse de démarrer avec un message de ce genre :
+
+```
+Migration checksum mismatch for migration version 1
+-> Applied to database : 1588471024
+-> Resolved locally    : 902318774
+```
+
+c'est que votre base locale a appliqué une version de
+`V1__init_schema.sql` différente de celle du dépôt. Le fichier a été
+corrigé après coup (commit `598ef11`, une typo ligne 134), et Flyway
+refuse de continuer quand le contenu d'une migration déjà appliquée ne
+correspond plus à son empreinte enregistrée.
+
+**La solution, en développement :** repartir d'une base vide.
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+Le `-v` supprime le volume `mysql-data` ; Flyway rejoue alors les quatre
+migrations dans l'ordre. **Toutes les données locales sont perdues** —
+sans conséquence ici, puisque le contenu vient entièrement des fichiers
+de migration.
+
+`flyway repair` existe et met à jour l'empreinte sans toucher aux
+données, mais il suppose que la base reflète déjà le schéma corrigé. Si
+la correction changeait la structure et non un simple libellé, `repair`
+masquerait l'écart au lieu de le résoudre.
+
+#### La règle à retenir
+
+**Une migration déjà appliquée ne se modifie plus.** Toute correction
+passe par un nouveau fichier `V<n>__…`.
+
+C'est précisément la raison d'être de `V3__recoder_education.sql` et de
+`V4__accentuer_libelles_cas_usage.sql` : plutôt que de retoucher V2, on
+ajoute une migration qui corrige. Ainsi une base de production, où
+`down -v` est hors de question, se met à jour en appliquant simplement
+les migrations manquantes.
+
+La correction de V1 est une exception tolérée parce qu'aucune base de
+production n'existait encore. Elle ne devra pas se reproduire une fois
+le site en ligne.
+
 ## Mise en ligne
 
 Déploiement manuel sur une machine virtuelle, avec les images publiées
