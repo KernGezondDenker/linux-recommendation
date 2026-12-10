@@ -1,0 +1,5 @@
+{
+    "catalog-service": "0.1.0",
+    "recommendation-service": "0.1.0",
+    "web": "0.1.0"
+}
