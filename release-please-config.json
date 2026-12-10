@@ -1,0 +1,18 @@
+{
+    "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+    "bootstrap-sha": "92a8f904e41438344c52a496753554e0cbc1a421",
+    "bump-minor-pre-major": true,
+    "packages": {
+        "catalog-service": {
+            "release-type": "maven",
+            "skip-snapshot": true
+        },
+        "recommendation-service": {
+            "release-type": "maven",
+            "skip-snapshot": true
+        },
+        "web": {
+            "release-type": "node"
+        }
+    }
+}
