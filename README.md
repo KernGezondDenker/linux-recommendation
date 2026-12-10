@@ -186,7 +186,7 @@ docker pull ghcr.io/kerngezonddenker/linux-reco-web:0.1.0
 Créer la machine, puis :
 
 ```bash
-sudo apt update && sudo apt install -y docker.io docker-compose-plugin
+sudo apt update && sudo apt install -y docker.io docker-compose-v2 nano
 sudo usermod -aG docker $USER      # puis se reconnecter
 docker version                     # doit répondre sans sudo
 ```
