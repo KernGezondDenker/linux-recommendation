@@ -154,20 +154,23 @@ Seul le port **80** est exposé. MySQL, `catalog-service` et
 Ne dépend d'aucun serveur : cette étape peut être faite avant même que
 la VM existe.
 
-```bash
-git checkout main
-git pull
-git tag -a v0.1.0 -m "premiere mise en ligne"
-git push origin v0.1.0
-```
-
-Le tag déclenche `publish.yml`, qui exécute les tests puis publie :
+Aucun tag n'est posé à la main. Après chaque merge sur `main`,
+release-please tient à jour une pull request « chore: release main ».
+La fusionner crée une release par service modifié
+(`catalog-service-v0.2.1`, par exemple), puis publie l'image de ce
+service, et de lui seul, avec son numéro de version :
 
 ```
-ghcr.io/kerngezonddenker/linux-reco-catalog:0.1.0
-ghcr.io/kerngezonddenker/linux-reco-recommendation:0.1.0
-ghcr.io/kerngezonddenker/linux-reco-web:0.1.0
+ghcr.io/kerngezonddenker/linux-reco-catalog:0.2.1
 ```
+
+Chaque service a donc son propre numéro. Les versions à déployer se
+lisent dans les releases GitHub du dépôt.
+
+Pour publier une version à la main (rattrapage d'une release sans
+image) : *Actions* → *Publier les images* → *Run workflow*, puis
+renseigner le dossier (`catalog-service`), l'image
+(`linux-reco-catalog`) et la version (`0.2.1`).
 
 Vérifier ensuite que les trois paquets sont en **visibilité publique** :
 page du dépôt → *Packages* → chaque paquet → *Package settings* →
@@ -178,7 +181,7 @@ Contrôle depuis n'importe quelle machine équipée de Docker, sans être
 connecté à GitHub :
 
 ```bash
-docker pull ghcr.io/kerngezonddenker/linux-reco-web:0.1.0
+docker pull ghcr.io/kerngezonddenker/linux-reco-catalog:0.2.1
 ```
 
 ### 2. Préparer la VM
@@ -233,14 +236,17 @@ recommandation complète.
 ### Déployer une version suivante
 
 ```bash
-# sur le poste de développement
-git tag -a v0.2.0 -m "..." && git push origin v0.2.0
+# sur GitHub : fusionner la pull request « chore: release main »,
+# puis attendre la fin du workflow « Publier les images »
 
-# sur la VM, une fois les images publiées
-sed -i 's/^APP_VERSION=.*/APP_VERSION=0.2.0/' .env
+# sur la VM : mettre à jour uniquement le service publié
+sed -i 's/^CATALOG_VERSION=.*/CATALOG_VERSION=0.2.1/' .env
 docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d
 ```
+
+`pull` ne télécharge que les images dont l'étiquette a changé, et
+`up -d` ne recrée que les conteneurs concernés.
 
 Le volume `mysql-data` survit à l'opération : les données sont
 conservées et Flyway applique les migrations manquantes au démarrage.

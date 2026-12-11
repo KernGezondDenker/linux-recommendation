@@ -14,6 +14,7 @@
 | 2.3 | Suppression du catalogue de composants (`cpu`, `gpu`) au profit de la saisie directe des caractéristiques ; mise en conformité du document avec le code livré : filtre processeur, langage d'interface, coefficients du moteur, exemple chiffré ; dette d'implémentation de RG-01 consignée |
 | 2.4 | Alignement sur le suivi Taiga : plan d'implémentation en 12 sprints (§10), mise en ligne au sprint 4 (§9.3), user stories suivies comme stories du backlog et issues réservées aux anomalies (§8.1) ; registre d'images en transition GHCR → Docker Hub (§5.1, §9) ; `securite.md` signalé comme à venir (§5.2) |
 | 2.5 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V5 (exigences matérielles de Fedora et de Linux Mint, difficulté d'Ubuntu Studio) |
+| 2.6 | Publication des images enchaînée à release-please, une version par service (§9.1, §9.2, annexe B.6) |
 
 **Documents associés**
 
@@ -573,8 +574,8 @@ Push / PR ──► compilation Maven
           ──► tests unitaires et test d'intégration de l'adaptateur JPA (MySQL réel, Testcontainers)
           ──► build npm du front
           ──► construction des images Docker
-          ──► publication sur GHCR (sur tag de version) ; Docker Hub à venir (sprint 5)
-          ──► release-please : tag, release GitHub, changelog (à venir, sprint 5)
+          ──► release-please : pull request de publication, puis tag et release GitHub par service
+          ──► publication sur GHCR de l'image du service publié ; Docker Hub à venir
 ```
 
 ### 9.2 Images publiées
@@ -587,7 +588,7 @@ Push / PR ──► compilation Maven
 
 À terme, chaque image portera le numéro de version issu de release-please en plus de l'étiquette `latest`. L'exigence de deux images versionnées sera ainsi dépassée.
 
-**État transitoire.** Les images sont actuellement publiées sur GitHub Container Registry (`ghcr.io/kerngezonddenker/<image>`) par le workflow `publish.yml`, déclenché par un tag `vX.Y.Z`, avec l'étiquette de version, l'empreinte du commit et `latest`. La migration vers Docker Hub et la création automatique des tags par release-please sont suivies dans l'US « Versionnage avec release-please et publication Docker Hub » (sprint 5). Le projet reste en version 0.x jusqu'à la première version stable : le tag `v1.0.0`, posé manuellement, sera retiré, et release-please démarrera à 0.1.0. NF-08 n'est pas encore satisfait.
+**État transitoire.** Les images sont publiées sur GitHub Container Registry (`ghcr.io/kerngezonddenker/<image>`). Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée : l'image reçoit le numéro de version du service, l'empreinte du commit et `latest`. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`). La migration vers Docker Hub reste suivie dans l'US « Versionnage avec release-please et publication Docker Hub ». NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
 
 ### 9.3 Hébergement
 
@@ -813,13 +814,11 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 
 ### B.6 Releases et images Docker
 
-*Fonctionnement prévu à partir du sprint 5 ; voir l'état actuel au §9.2.*
-
 1. Vous fusionnez des pull requests dans `main` avec des messages conventionnels.
 2. **release-please** lit l'historique, en déduit le numéro de version suivant, et ouvre une *pull request de publication* contenant le journal des modifications généré.
 3. Vous relisez cette pull request et la fusionnez quand vous jugez la version prête.
 4. release-please pose alors le tag et crée la release GitHub.
-5. Le workflow d'intégration continue, déclenché par ce tag, construit les images Docker et les publie sur le registre d'images avec ce numéro de version.
+5. Dans la foulée, le même workflow construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
 
 Vous ne calculez donc jamais un numéro de version à la main : il découle de vos messages de commit.
 
