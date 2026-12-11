@@ -1,12 +1,30 @@
 name: Publier les images
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_call:
+    inputs:
+      dossier:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      dossier:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -35,6 +53,44 @@ jobs:
         run: ./mvnw -B test
 
   publier:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: tests
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+      - name: Mettre le nom du compte en minuscules
+        id: compte
+        run: echo "nom=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - name: Préparer buildx
+        uses: docker/setup-buildx-action@v3
+      - name: S'authentifier auprès de ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Calculer les étiquettes
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.compte.outputs.nom }}/${{ inputs.image }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ inputs.version }}
+            type=sha
+      - name: Construire et publier
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ inputs.dossier }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ inputs.image }}
+          cache-to: type=gha,scope=${{ inputs.image }},mode=max
+
+  verifier:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     needs: tests
     strategy:
@@ -51,32 +107,12 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
-      - name: Mettre le nom du compte en minuscules
-        id: compte
-        run: echo "nom=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
       - name: Préparer buildx
         uses: docker/setup-buildx-action@v3
-      - name: S'authentifier auprès de ghcr.io
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Calculer les étiquettes
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ steps.compte.outputs.nom }}/${{ matrix.image }}
-          tags: |
-            type=semver,pattern={{version}}
-            type=sha
-      - name: Construire et publier
+      - name: Construire
         uses: docker/build-push-action@v6
         with:
           context: ./${{ matrix.dossier }}
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          push: false
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
