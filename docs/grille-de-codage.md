@@ -75,6 +75,8 @@ Trois tests ont présidé à cette liste, et s'appliqueront à tout ajout ultér
 
 **Test de couverture.** Chaque cas d'usage doit compter au moins une distribution méritant la note 5, et chaque distribution du catalogue doit pouvoir l'emporter sur au moins un cas d'usage. Une distribution qui ne peut gagner sur aucun axe ne sera jamais recommandée et n'a donc pas de raison de figurer dans la base.
 
+**Exception : `OFFICE`.** Aucun projet du catalogue n'annonce la bureautique comme sa vocation, et l'outillage correspondant (suite bureautique, navigateur) est livré par pratiquement toutes les distributions : il ne compte donc pas pour la note 5 (§4.5). L'axe n'a ainsi aucune note 5, et c'est attendu. Il est conservé parce qu'il correspond au profil le plus courant et qu'il reste discriminant par les notes 2 à 4, qui séparent les distributions abouties des distributions allégées ou à assembler soi-même.
+
 **Test de non-redondance.** Un cas d'usage ne doit pas mesurer ce qu'un autre critère du score mesure déjà.
 
 C'est ce test qui a conduit a écarter un axe `LEARNING` (« apprendre et maîtriser Linux »), initialement retenu. Une distribution adaptée a l'apprentissage des rouages du système est, par construction, une distribution qui impose de tout faire manuellement — donc une distribution a `difficulty_level` élevé. L'axe aurait donc mesuré la difficulté une seconde fois, et le score aurait compté deux fois le même fait.
@@ -103,11 +105,13 @@ Critère général : à quel point cette distribution est-elle adaptée à **cet
 
 | Note | Signification | Critères observables |
 |---|---|---|
-| **5** | Cible explicite | Le projet annonce lui-même cet usage comme sa vocation, ou livre l'outillage correspondant préinstallé |
+| **5** | Cible explicite | Le projet annonce lui-même cet usage comme sa vocation, ou livre préinstallé un outillage propre à cet usage, c'est-à-dire absent de l'installation par défaut de la plupart des distributions (exemple : Steam et Lutris pour `GAMING`) |
 | **4** | Pleinement adapté | L'outillage nécessaire est disponible dans les dépôts officiels et fonctionne sans configuration particulière |
 | **3** | Adapté moyennant configuration | L'outillage est disponible mais requiert l'ajout de dépôts ou une configuration manuelle documentée |
 | **2** | Possible mais à contre-emploi | L'usage fonctionne mais contredit l'orientation de la distribution (usage exigeant en ressources sur une distribution allégée, par exemple) |
 | **1** | Impraticable en l'état | L'usage nécessite de reconstruire une part substantielle du système |
+
+**Outillage commun.** Un outil livré par pratiquement toutes les distributions (suite bureautique, navigateur, éditeur de texte) ne déclenche pas la note 5 : sinon presque tout le catalogue obtiendrait 5 sur l'axe concerné, et le test de discrimination (§4.2) échouerait.
 
 **La note 5 est la plus solidement sourçable** : lorsqu'un projet annonce publiquement sa vocation — orientation jeu, orientation création multimédia, orientation matériel ancien — l'attribution s'appuie sur une déclaration citable de l'éditeur.
 
@@ -161,13 +165,31 @@ La colonne « critère déclenchant » n'est pas un espace de rédaction libre :
 
 Le registre est tenu dans `docs/registre-des-attributions.md` : un tableau de difficulté (une ligne par distribution : note, critère déclenchant, fait observé, source) et une matrice de pertinence (une note par couple distribution × cas d'usage, sur les cinq axes du §4.1).
 
-Cinq distributions et cinq cas d'usage produisent vingt-cinq notes. Les justifier toutes conduirait à les bâcler. Ne sont donc justifiées que trois catégories de cases :
+Quinze distributions et cinq cas d'usage produisent septante-cinq notes. Les justifier toutes conduirait à les bâcler. Ne sont donc justifiées que trois catégories de cases :
 
 - **les notes 5**, les plus sourçables — le projet annonce lui-même sa vocation — et les plus influentes sur le score ;
 - **les notes 1**, une affirmation d'impraticabilité appelant une preuve ;
 - **les cases ayant fait l'objet d'un désaccord** lors du double codage, avec le motif de l'arbitrage.
 
 Les notes intermédiaires résultent de l'application directe de la grille du §4 et n'appellent pas de commentaire individuel.
+
+### 5.5 Fait binaire : fourniture du pilote propriétaire
+
+`ships_proprietary_drivers` n'est pas une note : c'est un fait, relevé et non codé. Sa définition doit néanmoins être fixée, faute de quoi deux personnes relevant la même documentation aboutiraient à deux valeurs différentes.
+
+**Règle.** La distribution **fournit** le pilote NVIDIA propriétaire si celui-ci est installé et actif au premier démarrage, sans aucune action de l'utilisateur après l'installation. Un choix fait au téléchargement (image dédiée) ou pendant l'installation (option de l'installateur, entrée de démarrage) compte comme fourni.
+
+Dans tous les autres cas, la valeur est **non fourni**, quelle que soit la facilité de l'installation ultérieure : gestionnaire de pilotes graphique, activation d'un dépôt tiers, commande. Cette nuance relève du critère de difficulté (§3) et de la colonne `install_method` (registre §5), pas de ce booléen.
+
+| Cas observé | Valeur | Exemple du catalogue |
+|---|---|---|
+| Image dédiée NVIDIA au téléchargement | fourni | Pop!_OS, Bazzite |
+| Option de l'installateur | fourni | Ubuntu, archinstall pour Arch Linux |
+| Entrée de démarrage « nonfree » | fourni | Manjaro |
+| Gestionnaire de pilotes graphique après installation | non fourni | Linux Mint |
+| Dépôt tiers à activer après installation | non fourni | Fedora Workstation |
+
+**Source.** La valeur est rattachée à une page officielle décrivant l'installateur, l'image ou la procédure, consignée dans l'onglet Pilotes NVIDIA de `docs/releve-des-distributions.xlsx`.
 
 ---
 

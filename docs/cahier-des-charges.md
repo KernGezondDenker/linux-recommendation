@@ -492,7 +492,7 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Volumétrie visée** : une quinzaine de distributions documentées avec soin plutôt qu'une centaine renseignées approximativement. Cinq sont documentées à ce stade.
 
-**Critère de sélection** : le catalogue doit couvrir l'ensemble des axes des grilles d'évaluation — toute l'étendue des niveaux de difficulté, les deux politiques de pilotes graphiques, des distributions très légères comme des distributions exigeantes, et au moins une cible explicite par cas d'usage. Un catalogue composé uniquement de distributions grand public produirait des scores voisins et un moteur incapable de différencier les profils.
+**Critère de sélection** : le catalogue doit couvrir l'ensemble des axes des grilles d'évaluation - toute l'étendue des niveaux de difficulté, les deux politiques de pilotes graphiques, des distributions très légères comme des distributions exigeantes, et au moins une cible explicite par cas d'usage, à l'exception de `OFFICE` (grille de codage, §4.2). Un catalogue composé uniquement de distributions grand public produirait des scores voisins et un moteur incapable de différencier les profils.
 
 **Sources admises** : les sites et documentations officiels des projets. Les comparatifs publiés par des tiers servent à repérer les distributions à examiner, non à justifier une note.
 
