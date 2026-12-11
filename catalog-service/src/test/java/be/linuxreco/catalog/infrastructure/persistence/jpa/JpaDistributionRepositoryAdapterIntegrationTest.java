@@ -14,7 +14,7 @@ import org.springframework.test.context.ActiveProfiles;
 // test d'INTEGRATION de l'adaptateur jpa des distributions (Taiga #36).
 //
 // ce que les tests unitaires ne voient pas : le schema reel. ici,
-// flyway joue V1 a V4 sur un vrai mysql 8.4, puis hibernate compare
+// flyway joue V1 a V5 sur un vrai mysql 8.4, puis hibernate compare
 // chaque entite au schema obtenu (ddl-auto: validate). une coquille
 // dans une migration, ou un champ java mal accorde a sa colonne,
 // empeche le contexte de demarrer : tous les tests echouent.
@@ -65,13 +65,35 @@ class JpaDistributionRepositoryAdapterIntegrationTest {
                 .containsEntry("EDUCATION", 3);
     }
 
+        // V5 aligne les exigences et les versions sur le releve (PR #52).
+    // si on lit encore les valeurs de V2, un UPDATE n'a touche aucune
+    // ligne (nom mal orthographie dans le WHERE), sans erreur de flyway
+    @Test
+    void les_exigences_refletent_la_migration_v5() {
+        Distribution fedora = parNom("Fedora Workstation");
+        assertThat(fedora.version()).isEqualTo("45");
+        assertThat(fedora.minRamMb()).isEqualTo(4096);
+        assertThat(fedora.recommendedRamMb()).isEqualTo(8192);
+        assertThat(fedora.minStorageGb()).isEqualTo(15);
+        assertThat(fedora.minCpuMhz()).isEqualTo(2000);
+        assertThat(fedora.minCpuCores()).isEqualTo(2);
+
+        Distribution studio = parNom("Ubuntu Studio");
+        assertThat(studio.minCpuCores()).isNull();
+        assertThat(studio.difficultyLevel()).isEqualTo(1);
+
+        assertThat(parNom("Zorin OS Education").version()).isEqualTo("18.2");
+        assertThat(parNom("CachyOS").version()).isEqualTo("261123");
+    }
+
     // une exigence non publiee par l'editeur reste NULL en base (§6.2) :
-    // elle doit arriver null dans le domaine, et non 0
+    // elle doit arriver null dans le domaine, et non 0.
+    // mint ne publie plus de ram recommandee pour la 22.3 (V5)
     @Test
     void une_exigence_non_publiee_reste_null() {
-        Distribution fedora = parNom("Fedora Workstation");
-        assertThat(fedora.minRamMb()).isNull();
-        assertThat(fedora.recommendedRamMb()).isEqualTo(4096);
+        Distribution mint = parNom("Linux Mint");
+        assertThat(mint.recommendedRamMb()).isNull();
+        assertThat(mint.minRamMb()).isEqualTo(2048);
     }
 
     // l'identifiant est lu en base, jamais ecrit en dur : il vient de

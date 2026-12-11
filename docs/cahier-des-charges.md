@@ -13,6 +13,7 @@
 | 2.2 | Axe `LEARNING` remplacé par `EDUCATION` (test de non-redondance) ; filtre processeur porté sur la fréquence et non sur un score de référence ; exigences non publiées rendues nullables |
 | 2.3 | Suppression du catalogue de composants (`cpu`, `gpu`) au profit de la saisie directe des caractéristiques ; mise en conformité du document avec le code livré : filtre processeur, langage d'interface, coefficients du moteur, exemple chiffré ; dette d'implémentation de RG-01 consignée |
 | 2.4 | Alignement sur le suivi Taiga : plan d'implémentation en 12 sprints (§10), mise en ligne au sprint 4 (§9.3), user stories suivies comme stories du backlog et issues réservées aux anomalies (§8.1) ; registre d'images en transition GHCR → Docker Hub (§5.1, §9) ; `securite.md` signalé comme à venir (§5.2) |
+| 2.5 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V5 (exigences matérielles de Fedora et de Linux Mint, difficulté d'Ubuntu Studio) |
 
 **Documents associés**
 
@@ -174,17 +175,17 @@ Les trois meilleurs résultats sont retournés, accompagnés de la liste des cri
 | | Ubuntu Studio | CachyOS | Zorin OS Education | Linux Mint | Fedora Workstation |
 |---|---|---|---|---|---|
 | Usage | (4,5−1)/4 × 40 = **+35** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (4−1)/4 × 40 = **+30** | (3−1)/4 × 40 = **+20** |
-| Compétence | −10 × \|2−2\| = **0** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** |
-| Confort matériel | 0 *(recommandé : 16384)* | **+10** | 0 *(non publié)* | **+10** | **+10** |
+| Compétence | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** |
+| Confort matériel | 0 *(recommandé : 16384)* | **+10** | 0 *(non publié)* | 0 *(non publié)* | **+10** |
 | Pilotes | **+10** | **+10** | **+10** | **−15** | **−15** |
-| Score brut | **45** | **40** | **25** | **15** | **5** |
-| **Score final** | **87** | **83** | **70** | **61** | **52** |
+| Score brut | **35** | **40** | **25** | **5** | **5** |
+| **Score final** | **78** | **83** | **70** | **52** | **52** |
 
-Les trois résultats retournés sont donc Ubuntu Studio, CachyOS et Zorin OS Education.
+Les trois résultats retournés sont donc CachyOS, Ubuntu Studio et Zorin OS Education. Linux Mint et Fedora Workstation sont à égalité à la quatrième place, sans effet sur les résultats retournés.
 
-**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que quatrième pour un profil de niveau 2. La cause est isolable : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
+**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que quatrième, à égalité avec Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
 
-**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (87), suivie d'Ubuntu Studio et de Fedora Workstation à égalité (74). Le niveau déclaré est donc la question la plus déterminante du questionnaire — il intervient dans deux critères sur quatre. L'égalité à 74 points n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Cette dette est consignée.
+**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (87), suivie de Fedora Workstation (74) et d'Ubuntu Studio (65). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur quatre. Une égalité de score n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Le cas se présente dans l'exemple ci-dessus (Linux Mint et Fedora Workstation à 52), hors des trois premiers. Cette dette est consignée.
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 

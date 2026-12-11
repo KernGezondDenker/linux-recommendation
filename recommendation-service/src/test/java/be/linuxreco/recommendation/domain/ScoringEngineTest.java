@@ -43,12 +43,21 @@ class ScoringEngineTest {
                 Map.of("OFFICE", 2, "GAMING", 4, "EDUCATION", 5));
     }
 
-    // ---- Distributions du catalogue reel : exigences materielles de V2,
+    // aucune RAM minimale publiee : sert au test du repli RG-01.
+    // stockage 40 Go pour qu'elle soit ecartee par le stockage,
+    // et non par la RAM
+    private static DistributionCandidate sansRamMinimale() {
+        return new DistributionCandidate(4L, "Sans RAM minimale",
+                null, 4096, 40, null, null, 3, false, false,
+                Map.of("OFFICE", 4));
+    }
+
+    // ---- Distributions du catalogue reel : exigences materielles de V2 et V5,
     // poids d'usage reduits aux cas utiles aux tests ----
 
 private static DistributionCandidate ubuntuStudio() {
         return new DistributionCandidate(10L, "Ubuntu Studio",
-                4096, 16384, 32, null, 2, 2, true, false,
+                4096, 16384, 32, null, null, 1, true, false,
                 Map.of("OFFICE", 4, "CREATIVE", 5));
     } 
 
@@ -66,13 +75,13 @@ private static DistributionCandidate zorin() {
 
 private static DistributionCandidate linuxMintV23() {
         return new DistributionCandidate(13L, "Linux Mint",
-                2048, 4096, 20, null, null, 1, false, false,
+                2048, null, 20, null, null, 1, false, false,
                 Map.of("OFFICE", 4, "CREATIVE", 4));
     }
 
 private static DistributionCandidate fedora() {
         return new DistributionCandidate(14L, "Fedora Workstation",
-                null, 4096, 40, null, null, 3, false, false,
+                4096, 8192, 15, 2000, 2, 3, false, false,
                 Map.of("OFFICE", 4, "CREATIVE", 2));
     }
 
@@ -296,7 +305,7 @@ private static DistributionCandidate fedora() {
     }
 
     @Nested
-    @DisplayName("Exemple complet du cahier des charges v2.3, section 2.3")
+    @DisplayName("Exemple complet du cahier des charges v2.5, section 2.3")
     class SpecificationExample {
         // Profil commun a tous ces tests (creativeProfile) :
         //   8192 Mo, 256 Go, 2400 MHz, 4 coeurs, GPU NVIDIA, niveau 2,
@@ -307,13 +316,13 @@ private static DistributionCandidate fedora() {
         @DisplayName("Ubuntu Studio obtient 87")
         void ubuntuStudioScores87() {
             //   usage      moyenne(4, 5) = 4,5  ->  (4,5-1)/4 x 40 = +35
-            //   competence -10 x |2-2|                           =   0
+            //   competence -10 x |1-2|                           =   -10
             //   confort    8192 < 16384 (RAM recommandee)        =   0
             //   pilotes    niveau 2, GPU proprietaire, fournis   = +10
-            //   brut = 45  ->  (45+55)/115 x 100 = 87
+            //   brut = 35  ->  (35+55)/115 x 100 = 78
             var result = ScoringEngine.score(ubuntuStudio(), creativeProfile());
-            assertThat(result.rawScore()).isEqualTo(45);
-            assertThat(result.finalScore()).isEqualTo(87);
+            assertThat(result.rawScore()).isEqualTo(35);
+            assertThat(result.finalScore()).isEqualTo(78);
         }
 
         @Test
@@ -321,15 +330,15 @@ private static DistributionCandidate fedora() {
         void linuxMintScores61() {
             //   usage      moyenne(4, 4) = 4    ->  (4-1)/4 x 40   = +30
             //   competence -10 x |1-2|                           = -10
-            //   confort    8192 >= 4096 (RAM recommandee)        = +10
+            //   confort    non publié                            = 0
             //   pilotes    niveau 2, GPU proprietaire, NON fournis = -15
-            //   brut = 15  ->  (15+55)/115 x 100 = 61
+            //   brut = 5  ->  (5+55)/115 x 100 = 52
             // Resultat contre-intuitif documente au cahier (§2.3) : Mint perd
             // 15 points car les pilotes s'installent facilement mais ne sont
             // pas fournis d'origine (ships_proprietary_drivers = FALSE).
             var result = ScoringEngine.score(linuxMintV23(), creativeProfile());
-            assertThat(result.rawScore()).isEqualTo(15);
-            assertThat(result.finalScore()).isEqualTo(61);
+            assertThat(result.rawScore()).isEqualTo(5);
+            assertThat(result.finalScore()).isEqualTo(52);
         }
 
         @Test
@@ -363,7 +372,7 @@ private static DistributionCandidate fedora() {
         void fedoraScores52() {
             //   usage      moyenne(4, 2) = 3    ->  (3-1)/4 x 40   = +20
             //   competence -10 x |3-2|                           = -10
-            //   confort    8192 >= 4096 (RAM recommandee)        = +10
+            //   confort    8192 >= 8192 (RAM recommandee)        = +10
             //   pilotes    niveau 2, GPU proprietaire, NON fournis = -15
             //   brut = 5   ->  (5+55)/115 x 100 = 52
             var result = ScoringEngine.score(fedora(), creativeProfile());
@@ -372,17 +381,16 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Le classement retient Ubuntu Studio, CachyOS puis Zorin OS Education")
+        @DisplayName("Le classement retient  CachyOS, Ubuntu Studio puis Zorin OS Education")
         void rankingIsCorrect() {
             // Entree volontairement melangee : si le moteur ne triait pas,
             // le test echouerait. Seuls les trois meilleurs sont retournes
-            // (RG-02) : Linux Mint (61) et Fedora (52) sont ecartees.
             var result = ScoringEngine.recommend(
                     List.of(cachyOs(), ubuntuStudio(), linuxMintV23(), zorin(), fedora()), creativeProfile()).results();
 
             assertThat(result)
                     .extracting(s -> s.distribution().name())
-                    .containsExactly("Ubuntu Studio", "CachyOS", "Zorin OS Education");
+                    .containsExactly("CachyOS", "Ubuntu Studio", "Zorin OS Education");
         }
 
         @Test
@@ -445,17 +453,17 @@ private static DistributionCandidate fedora() {
         @DisplayName("RG-01 : une RAM minimale non publiee compte comme la plus legere dans le repli")
         void fallbackTreatsMissingMinRamAsLightest() {
             // aucune distro ne passe : arch, mint et pop!_os par la RAM,
-            // fedora (RAM non publiee) par le stockage (1 Go < 40 Go)
+            // sansRamMinimale (RAM non publiee) par le stockage (1 Go < 40 Go)
             var tinyMachine = new UserProfile(256, 1, 100, 1, false, false, 1, Set.of());
             var result = ScoringEngine.recommend(
-                    List.of(popOs(), fedora(), mint(), arch()), tinyMachine);
+                    List.of(popOs(), sansRamMinimale(), mint(), arch()), tinyMachine);
 
             assertThat(result.fallbackApplied()).isTrue();
-            // tri par RAM minimale : fedora (null -> 0), arch (512), mint (2048)
-            // sont retenues ; pop!_os (4096), la plus lourde, est ecartee
+            // tri par RAM minimale : sansRamMinimale (null -> 0), arch (512),
+            // mint (2048) sont retenues ; pop!_os (4096), la plus lourde, est ecartee
             assertThat(result.results())
                     .extracting(s -> s.distribution().name())
-                    .containsExactlyInAnyOrder("Fedora Workstation", "Arch Linux", "Linux Mint");
+                    .containsExactlyInAnyOrder("Sans RAM minimale", "Arch Linux", "Linux Mint");
         }
 
         @Test
