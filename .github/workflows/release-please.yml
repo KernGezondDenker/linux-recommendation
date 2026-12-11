@@ -13,6 +13,49 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      catalog_publie: ${{ steps.release.outputs['catalog-service--release_created'] }}
+      recommendation_publie: ${{ steps.release.outputs['recommendation-service--release_created'] }}
+      web_publie: ${{ steps.release.outputs['web--release_created'] }}
+      catalog_version: ${{ steps.release.outputs['catalog-service--version'] }}
+      recommendation_version: ${{ steps.release.outputs['recommendation-service--version'] }}
+      web_version: ${{ steps.release.outputs['web--version'] }}
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
+
+  publier-catalog:
+    needs: release-please
+    if: needs.release-please.outputs.catalog_publie == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      dossier: catalog-service
+      image: linux-reco-catalog
+      version: ${{ needs.release-please.outputs.catalog_version }}
+
+  publier-recommendation:
+    needs: release-please
+    if: needs.release-please.outputs.recommendation_publie == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      dossier: recommendation-service
+      image: linux-reco-recommendation
+      version: ${{ needs.release-please.outputs.recommendation_version }}
+
+  publier-web:
+    needs: release-please
+    if: needs.release-please.outputs.web_publie == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      dossier: web
+      image: linux-reco-web
+      version: ${{ needs.release-please.outputs.web_version }}

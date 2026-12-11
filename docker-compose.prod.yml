@@ -54,7 +54,7 @@ services:
     restart: unless-stopped
 
   catalog-service:
-    image: ghcr.io/kerngezonddenker/linux-reco-catalog:${APP_VERSION:?APP_VERSION absent du .env}
+    image: ghcr.io/kerngezonddenker/linux-reco-catalog:${CATALOG_VERSION:?CATALOG_VERSION absent du .env}
     environment:
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
@@ -69,7 +69,7 @@ services:
     restart: unless-stopped
 
   recommendation-service:
-    image: ghcr.io/kerngezonddenker/linux-reco-recommendation:${APP_VERSION:?}
+    image: ghcr.io/kerngezonddenker/linux-reco-recommendation:${RECOMMENDATION_VERSION:?RECOMMENDATION_VERSION absent du .env}
     environment:
       CATALOG_BASE_URL: http://catalog-service:8081
       # Pas de CORS_ALLOWED_ORIGIN : le navigateur appelle /api/v1/...
@@ -83,7 +83,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/kerngezonddenker/linux-reco-web:${APP_VERSION:?}
+    image: ghcr.io/kerngezonddenker/linux-reco-web:${WEB_VERSION:?WEB_VERSION absent du .env}
     ports:
       # 80 cote Internet, 8080 dans le conteneur : nginx tourne sous un
       # utilisateur non privilegie, qui ne peut pas ouvrir un port
