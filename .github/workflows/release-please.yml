@@ -29,33 +29,36 @@ jobs:
     if: needs.release-please.outputs.catalog_publie == 'true'
     permissions:
       contents: read
-      packages: write
     uses: ./.github/workflows/publish.yml
     with:
       dossier: catalog-service
       image: linux-reco-catalog
       version: ${{ needs.release-please.outputs.catalog_version }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   publier-recommendation:
     needs: release-please
     if: needs.release-please.outputs.recommendation_publie == 'true'
     permissions:
       contents: read
-      packages: write
     uses: ./.github/workflows/publish.yml
     with:
       dossier: recommendation-service
       image: linux-reco-recommendation
       version: ${{ needs.release-please.outputs.recommendation_version }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   publier-web:
     needs: release-please
     if: needs.release-please.outputs.web_publie == 'true'
     permissions:
       contents: read
-      packages: write
     uses: ./.github/workflows/publish.yml
     with:
       dossier: web
       image: linux-reco-web
       version: ${{ needs.release-please.outputs.web_version }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
