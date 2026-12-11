@@ -15,6 +15,7 @@
 | 2.4 | Alignement sur le suivi Taiga : plan d'implémentation en 12 sprints (§10), mise en ligne au sprint 4 (§9.3), user stories suivies comme stories du backlog et issues réservées aux anomalies (§8.1) ; registre d'images en transition GHCR → Docker Hub (§5.1, §9) ; `securite.md` signalé comme à venir (§5.2) |
 | 2.5 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V5 (exigences matérielles de Fedora et de Linux Mint, difficulté d'Ubuntu Studio) |
 | 2.6 | Publication des images enchaînée à release-please, une version par service (§9.1, §9.2, annexe B.6) |
+| 2.7 | Publication des images sur Docker Hub, fin de l'état transitoire GHCR (§5.1, §9.1, §9.2) |
 
 **Documents associés**
 
@@ -333,7 +334,7 @@ La route `/actuator/health`, fournie par le module Spring Boot Actuator, renvoie
 | Conteneurisation | Docker + docker-compose | Podman | Requis ; compose toléré par les consignes |
 | Intégration continue | GitHub Actions | GitLab CI, Jenkins | Fortement conseillé ; intégré au dépôt |
 | Versionnage | release-please | semantic-release | Fortement conseillé ; génère automatiquement le journal des modifications |
-| Registre d'images | Docker Hub | GHCR | Publication publique, téléchargement sans authentification ; publication transitoire sur GHCR, voir §9.2 |
+| Registre d'images | Docker Hub | GHCR | Publication publique, téléchargement sans authentification ; registre de référence nommé par les consignes |
 | Éditeur | VS Code | IntelliJ IDEA | Choix de l'équipe ; extensions Java et React matures |
 
 Java et Spring Boot ne sont pas deux options alternatives : Spring Boot est un cadre applicatif écrit en Java, et le code produit avec lui est du Java. Les deux services sont donc écrits dans le même langage avec le même cadre, `catalog-service` en exploitant une plus grande part (Spring Data, Flyway) que `recommendation-service`, qui n'accède pas à la base.
@@ -575,7 +576,7 @@ Push / PR ──► compilation Maven
           ──► build npm du front
           ──► construction des images Docker
           ──► release-please : pull request de publication, puis tag et release GitHub par service
-          ──► publication sur GHCR de l'image du service publié ; Docker Hub à venir
+          ──► publication sur Docker Hub de l'image du service publié
 ```
 
 ### 9.2 Images publiées
@@ -586,9 +587,11 @@ Push / PR ──► compilation Maven
 | `<compte>/linux-reco-recommendation` | recommendation-service |
 | `<compte>/linux-reco-web` | Interface React servie par nginx |
 
-À terme, chaque image portera le numéro de version issu de release-please en plus de l'étiquette `latest`. L'exigence de deux images versionnées sera ainsi dépassée.
+Chaque image porte le numéro de version de son service, issu de release-please, l'empreinte du commit et l'étiquette `latest`. L'exigence de deux images versionnées est ainsi dépassée.
 
-**État transitoire.** Les images sont publiées sur GitHub Container Registry (`ghcr.io/kerngezonddenker/<image>`). Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée : l'image reçoit le numéro de version du service, l'empreinte du commit et `latest`. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`). La migration vers Docker Hub reste suivie dans l'US « Versionnage avec release-please et publication Docker Hub ». NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
+**Chaîne de publication.** Les images sont publiées sur Docker Hub, sous le compte du projet. Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. L'authentification utilise un jeton d'accès Docker Hub limité à la lecture et à l'écriture, transmis explicitement au seul workflow qui en a besoin ; le nom du compte, public, est une variable de dépôt. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`), à lancer depuis le tag de la release pour que l'image corresponde au code de la version. NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
+
+**Historique.** Jusqu'à la version 2.6 de ce document, les images étaient publiées sur GitHub Container Registry, sous `ghcr.io/kerngezonddenker`. La release `catalog-service-v0.2.0`, antérieure à la chaîne de publication, n'a pas d'image.
 
 ### 9.3 Hébergement
 

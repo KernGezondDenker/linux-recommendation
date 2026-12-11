@@ -124,7 +124,7 @@ le site en ligne.
 ## Mise en ligne
 
 Déploiement manuel sur une machine virtuelle, avec les images publiées
-sur GHCR (cahier §9.3). La VM ne compile rien : elle télécharge les
+sur Docker Hub (cahier §9.2 et §9.3). La VM ne compile rien : elle télécharge les
 images que la chaîne d'intégration a construites et testées.
 
 Trois fichiers interviennent :
@@ -161,28 +161,42 @@ La fusionner crée une release par service modifié
 service, et de lui seul, avec son numéro de version :
 
 ```
-ghcr.io/kerngezonddenker/linux-reco-catalog:0.2.1
+kerngezond/linux-reco-catalog:0.2.1
 ```
 
 Chaque service a donc son propre numéro. Les versions à déployer se
 lisent dans les releases GitHub du dépôt.
 
 Pour publier une version à la main (rattrapage d'une release sans
-image) : *Actions* → *Publier les images* → *Run workflow*, puis
-renseigner le dossier (`catalog-service`), l'image
-(`linux-reco-catalog`) et la version (`0.2.1`).
+image) : *Actions* → *Publier les images* → *Run workflow*, en
+renseignant le dossier (`catalog-service`), l'image
+(`linux-reco-catalog`) et la version (`0.2.1`). Le workflow construit
+le code de la branche ou du tag choisi dans *Use workflow from*, avec
+le `publish.yml` de ce même point de l'historique :
 
-Vérifier ensuite que les trois paquets sont en **visibilité publique** :
-page du dépôt → *Packages* → chaque paquet → *Package settings* →
-*Change visibility* → *Public*. Sans cela, la VM devrait s'authentifier
-pour les télécharger.
+- choisir **le tag de la release** quand celle-ci est postérieure au
+  passage à Docker Hub ;
+- sinon, choisir `main`, à condition que le dossier du service n'ait
+  pas changé depuis le tag
+  (`git diff --stat <tag> main -- <dossier>` doit être vide). Sans cette
+  vérification, l'image porterait le numéro de version sans en contenir
+  le code (NF-08).
 
-Contrôle depuis n'importe quelle machine équipée de Docker, sans être
-connecté à GitHub :
+Vérifier que les trois dépôts Docker Hub sont **publics** :
+hub.docker.com → le dépôt → *Settings* → *Visibility*. L'offre
+gratuite n'autorise qu'un seul dépôt privé ; un dépôt privé obligerait
+la VM à s'authentifier.
+
+Contrôle depuis n'importe quelle machine équipée de Docker, sans
+`docker login` :
 
 ```bash
-docker pull ghcr.io/kerngezonddenker/linux-reco-catalog:0.2.1
+docker pull kerngezond/linux-reco-catalog:0.2.1
 ```
+
+Sans authentification, Docker Hub limite les téléchargements à
+10 par heure et par adresse IP : largement suffisant pour un
+déploiement (4 images), mais à garder en tête en cas d'essais répétés.
 
 ### 2. Préparer la VM
 
