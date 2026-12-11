@@ -286,7 +286,7 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 | Méthode | Route | Rôle | État |
 |---|---|---|---|
 | GET | `/api/v1/distributions` | Distributions et leurs exigences | Disponible |
-| GET | `/api/v1/use-cases` | Cas d'usage du questionnaire | À venir |
+| GET | `/api/v1/use-cases` | Cas d'usage du questionnaire | Disponible |
 | GET | `/api/v1/applications` | Logiciels référencés | À venir |
 | GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | À venir |
 | POST | `/api/v1/sessions` | Historisation d'une recommandation | À venir |

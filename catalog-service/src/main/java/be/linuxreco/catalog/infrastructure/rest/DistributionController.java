@@ -1,5 +1,6 @@
 package be.linuxreco.catalog.infrastructure.rest;
 
+import java.util.Map;
 import be.linuxreco.catalog.application.DistributionService;
 import be.linuxreco.catalog.domain.model.Distribution;
 import java.util.List;
@@ -28,14 +29,52 @@ public class DistributionController {
     }
 
     // GET /api/v1/distributions
-    //
-    // on renvoie directement les objets du domaine pour cette esquisse.
-    // A terme, il faudra intercaler une classe de réponse dediée (un
-    // "dto"): sinon renommer un champ métier casse tous les clients sans
-    // aucun avertissement du compilateur, a faire quand le contrat se
-    // stabilisera
     @GetMapping
-    public List<Distribution> findAll() {
-        return service.findAll();
+    public List<Item> findAll() {
+        return service.findAll().stream()
+                .map(Item::from)
+                .toList();
+    }
+
+    // la forme JSON renvoyee, distincte de l'objet du domaine (#38).
+    //
+    // ATTENTION : contrairement aux cas d'usage, l'id RESTE expose.
+    // recommendation-service le lit via CatalogClient, et le front
+    // s'en sert comme cle de liste sous le nom distributionId. un dto
+    // ne sert pas a cacher l'id par principe : il sert a rendre le
+    // contrat EXPLICITE, pour qu'un renommage de champ metier ne
+    // casse plus silencieusement les clients.
+    //
+    // l'ordre des composants reproduit exactement celui du domaine :
+    // jackson serialise dans l'ordre de declaration, donc le json
+    // produit est identique a l'ancien, au caractere pres
+    public record Item(
+            Long id,
+            String name,
+            String version,
+            String description,
+            String desktopEnvironment,
+            Integer minRamMb,
+            Integer recommendedRamMb,
+            Integer minStorageGb,
+            Integer minCpuMhz,
+            Integer minCpuCores,
+            int difficultyLevel,
+            boolean shipsProprietaryDrivers,
+            boolean supports32bit,
+            Map<String, Integer> useCaseWeights
+    ) {
+
+        static Item from(Distribution source) {
+            return new Item(
+                    source.id(), source.name(), source.version(),
+                    source.description(), source.desktopEnvironment(),
+                    source.minRamMb(), source.recommendedRamMb(),
+                    source.minStorageGb(), source.minCpuMhz(),
+                    source.minCpuCores(), source.difficultyLevel(),
+                    source.shipsProprietaryDrivers(), source.supports32bit(),
+                    source.useCaseWeights());
+        }
     }
 }
+
