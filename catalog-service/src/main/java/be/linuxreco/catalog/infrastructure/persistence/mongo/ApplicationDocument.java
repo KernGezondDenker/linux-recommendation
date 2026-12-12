@@ -12,7 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "applications")
 public record ApplicationDocument(
 
-        @Id long id,
+        @Id Long id,
 
         String name,
         String category,

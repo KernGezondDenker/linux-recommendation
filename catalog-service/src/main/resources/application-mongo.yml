@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------
+# Lu UNIQUEMENT quand le profil actif vaut "mongo".
+#
+# Le miroir de application-mysql.yml. Les starters JPA et Flyway restent
+# sur le classpath pour l'adaptateur mysql : sans ces exclusions, Spring
+# creerait quand meme une source de donnees, et Flyway tenterait de
+# migrer une base MySQL absente. Le service refuserait de demarrer.
+#
+# Les reglages spring.datasource et spring.flyway de application.yml
+# restent presents mais ne sont plus lus par personne : c'est sans
+# effet, et ca evite de les dupliquer dans application-mysql.yml.
+# ---------------------------------------------------------------------
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+
+  mongodb:
+    # Meme principe que la datasource de application.yml : la variable
+    # d'environnement MONGO_URI en conteneur, la valeur par defaut en
+    # developpement local. AUCUN identifiant ici : en production, ils
+    # viendront de MONGO_URI, jamais d'un fichier commite.
+    uri: ${MONGO_URI:mongodb://localhost:27017/linux_distro_reco}
