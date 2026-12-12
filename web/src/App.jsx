@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -23,19 +23,6 @@ const CHAMPS =
   { nom: 'cpuMhz',    libelle: 'Frequence du processeur (MHz)', min: 1,  max: 100000 },
   { nom: 'cpuCores',  libelle: 'Nombre de coeurs',             min: 1,   max: 256 },
 ]
-
-// les CODES correspondent a use_case.code en base et ne changent jamais.
-// les libelles sont affiches et peuvent etre reformules sans rien casser :
-// c'est tout l'interet d'avoir separe les deux colonnes
-const USAGES = 
-[
-  { code: 'OFFICE',      libelle: 'Bureautique et navigation' },
-  { code: 'GAMING',      libelle: 'Jeux vidéo' },
-  { code: 'CREATIVE',    libelle: 'Création multimédia (image, photo, vidéo)' },
-  { code: 'DEVELOPMENT', libelle: 'Développement et programmation' },
-  { code: 'EDUCATION',   libelle: 'Usage scolaire et éducatif' },
-]
-
 // les cinq descripteurs sont repris mot pour mot de la grille de codage
 // (docs/grille-de-codage.md, §3), qui fait foi. le moteur calcule
 // |difficulty_level - niveau_declare| : la soustraction n'aurait aucun
@@ -68,6 +55,41 @@ export default function App() {
   const [resultats, setResultats] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
+
+  // les usages viennent de l'api : un cas d'usage ajoute en base
+  // apparait sans toucher au front (§2.4, §4.3)
+  const [usages, setUsages] = useState([])
+  const [erreurUsages, setErreurUsages] = useState(null)
+  // troisieme etat : sans lui, "liste vide" et "pas encore chargee" se
+  // confondent, et le message clignoterait au chargement
+  const [usagesCharges, setUsagesCharges] = useState(false)
+  // au montage du composant, une seule fois : le tableau de dependances
+  // vide dit a react de ne jamais rejouer cet effet
+  useEffect(() => {
+    // si le composant disparait avant la reponse, on n'ecrit plus dans
+    // son etat - react avertirait sinon
+    let annule = false
+
+    fetch(`${API}/api/v1/use-cases`)
+      .then(r => {
+        if (!r.ok) throw new Error(`Le catalogue a repondu ${r.status}.`)
+        return r.json()
+      })
+      .then(liste => { if (!annule) { setUsages(liste); setUsagesCharges(true) } })
+      .catch(err => {
+        // sans cette trace, l'erreur reelle est perdue : le message
+        // affiche ne dit pas SI c'est un 404, un 500 ou le reseau
+        console.error("chargement des cas d'usage", err)
+        if (!annule) {
+          setUsagesCharges(true)
+          setErreurUsages(
+            "Les usages n'ont pas pu être chargés. Rechargez la page\u00A0: " +
+            "sans eux, la recommandation serait calculée sans ce critère.")
+        }
+      })
+
+    return () => { annule = true }
+  }, [])
 
   // on ne modifie JAMAIS l'objet existant : on en construit un nouveau.
   // react compare les references pour savoir s'il doit reafficher, donc
@@ -139,11 +161,11 @@ export default function App() {
               <ul>
                 {d.reasons.map((motif, i) => <li key={i}>{motif}</li>)}
               </ul>
+
             </article>
           ))}
         </section>
       )}
-
       <form onSubmit={envoyer}>
       <fieldset>
           <legend>Votre profil</legend>
@@ -156,12 +178,25 @@ export default function App() {
 
           <div className="cases">
             <span>Vos usages</span>
-            {USAGES.map(u => (
+
+            {erreurUsages && (
+              <p role="alert" className="avertissement">{erreurUsages}</p>
+            )}
+
+            {usagesCharges && !erreurUsages && usages.length === 0 && (
+              <p role="alert" className="avertissement">
+                Aucun cas d'usage n'est disponible pour le moment.
+              </p>
+            )}{/* le CODE vient de use_case.code en base et ne change jamais ;
+                le LIBELLE est affiche et peut etre reformule sans rien
+                casser - c'est tout l'interet d'avoir separe les deux
+                colonnes (§6.2) */}
+            {usages.map(u => (
               <label key={u.code}>
                 <input type="checkbox"
                        checked={form.selectedUseCases.includes(u.code)}
                        onChange={() => basculerUsage(u.code)} />
-                <span>{u.libelle}</span>
+                <span>{u.label}</span>
               </label>
             ))}
           </div>
@@ -181,7 +216,8 @@ export default function App() {
           ))}
 
           <div className="cases">
-            <label>
+            <label>         
+            
               <input type="checkbox" checked={form.hasProprietaryGpu}
                      onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
@@ -196,7 +232,7 @@ export default function App() {
 
         
 
-        <button type="submit" disabled={chargement}>
+        <button type="submit" disabled={chargement || usages.length === 0}>
           {chargement ? 'Calcul en cours…' : 'Obtenir une recommandation'}
         </button>
       </form>
