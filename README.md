@@ -123,17 +123,20 @@ le site en ligne.
 
 ## Mise en ligne
 
-Déploiement manuel sur une machine virtuelle, avec les images publiées
+Déploiement sur une machine virtuelle, avec les images publiées
 sur Docker Hub (cahier §9.2 et §9.3). La VM ne compile rien : elle télécharge les
 images que la chaîne d'intégration a construites et testées.
+L'installation initiale est manuelle (étapes 1 à 6) ; ensuite, chaque
+release est déployée automatiquement par la CI.
 
-Trois fichiers interviennent :
+Quatre fichiers interviennent :
 
 | Fichier | Rôle |
 |---|---|
 | `docker-compose.prod.yml` | la pile de production, commité |
 | `.env.example` | les noms des variables, commité, **sans valeurs** |
 | `.env` | les valeurs réelles, **uniquement sur la VM**, jamais commité |
+| `deploiement/deployer-linuxreco.sh` | le script de déploiement, commité, installé sur la VM |
 
 ### Un seul port public
 
@@ -250,23 +253,80 @@ curl http://<adresse-de-la-VM>/actuator/health     # attendu : {"status":"UP"}
 Puis ouvrir `http://<adresse-de-la-VM>/` dans un navigateur et lancer une
 recommandation complète.
 
-### Déployer une version suivante
+### 6. Activer le déploiement continu
+
+Après chaque release, le job `deployer` de `release-please.yml` se
+connecte en SSH à la VM et met à jour le seul service publié. La clé
+de la CI ne peut lancer **qu'une seule commande**, le script
+`deployer-linuxreco`, qui n'accepte que `<service> <version>` :
+même volée, elle ne donne pas de shell sur la VM.
+
+**Sur la VM**, installer le script (propriétaire root, l'utilisateur ne
+peut pas le modifier) :
 
 ```bash
-# sur GitHub : fusionner la pull request « chore: release main »,
-# puis attendre la fin du workflow « Publier les images »
-
-# sur la VM : mettre à jour uniquement le service publié
-sed -i 's/^CATALOG_VERSION=.*/CATALOG_VERSION=0.2.1/' .env
-docker compose -f docker-compose.prod.yml pull
-docker compose -f docker-compose.prod.yml up -d
+curl -fsSL https://raw.githubusercontent.com/KernGezondDenker/linux-recommendation/main/deploiement/deployer-linuxreco.sh -o /tmp/deployer-linuxreco.sh
+sudo install -o root -g root -m 755 /tmp/deployer-linuxreco.sh /usr/local/bin/deployer-linuxreco
 ```
 
-`pull` ne télécharge que les images dont l'étiquette a changé, et
-`up -d` ne recrée que les conteneurs concernés.
+**Sur un poste**, créer une clé réservée à la CI, sans passphrase
+(appuyer deux fois sur Entrée) :
+
+```powershell
+ssh-keygen -t ed25519 -f ci-linuxreco -C "ci-github-linuxreco"
+```
+
+Ajouter la clé publique dans `~/.ssh/authorized_keys` de l'utilisateur
+propriétaire de la pile, **précédée des restrictions**, sur une seule ligne :
+
+```
+restrict,command="/usr/local/bin/deployer-linuxreco" ssh-ed25519 AAAA... ci-github-linuxreco
+```
+
+Relever la clé d'hôte de la VM, **sur la VM** (lue localement, elle n'a
+pas besoin d'être vérifiée) :
+
+```bash
+echo "<adresse-de-la-VM> $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"
+```
+
+**Sur GitHub** : *Settings* → *Environments* → `production`, limité à
+la branche `main`, avec :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `VM_SSH_KEY` | secret | contenu complet de la clé privée `ci-linuxreco` |
+| `VM_HOST` | variable | adresse IP de la VM |
+| `VM_USER` | variable | utilisateur propriétaire de la pile |
+| `VM_KNOWN_HOSTS` | variable | la ligne relevée ci-dessus |
+
+Une fois le secret enregistré, supprimer la clé privée du poste.
+
+Contrôle depuis la VM, sans la clé :
+
+```bash
+SSH_ORIGINAL_COMMAND="ls" deployer-linuxreco     # attendu : refuse : service inconnu
+```
+
+### Déployer une version suivante
+
+Rien à faire sur la VM : fusionner la pull request « chore: release main »
+suffit. Le workflow publie l'image du service, puis le job `deployer`
+écrit la nouvelle version dans `.env`, recrée le seul conteneur
+concerné et vérifie `/actuator/health`. Un échec rend le job rouge dans
+l'onglet *Actions*.
 
 Le volume `mysql-data` survit à l'opération : les données sont
 conservées et Flyway applique les migrations manquantes au démarrage.
+
+**Déploiement manuel et retour arrière**, sur la VM, avec le même script :
+
+```bash
+SSH_ORIGINAL_COMMAND="catalog 0.2.1" deployer-linuxreco
+```
+
+La version est écrite dans `.env` : un `docker compose up -d` lancé
+ensuite à la main la conserve.
 
 ## Tests
 
