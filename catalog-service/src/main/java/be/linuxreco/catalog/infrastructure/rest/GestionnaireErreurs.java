@@ -1,54 +1,63 @@
 package be.linuxreco.catalog.infrastructure.rest;
 
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-// @RestControllerAdvice : une classe qui s'applique a TOUS les
-// controleurs du service. quand l'un d'eux laisse echapper une
-// exception, c'est ici qu'elle atterrit, et c'est ici qu'on decide
-// ce que le client voit.
+// le gestionnaire d'erreurs du service (#39).
 //
-// sans ce fichier, c'est spring qui decide, avec son propre format
+// il ETEND ResponseEntityExceptionHandler, qui sait deja traduire
+// toutes les exceptions de spring mvc avec le bon code : 404 pour une
+// route inconnue, 405 pour une methode non autorisee, 400 pour un
+// json mal forme ou un @Valid en echec.
+//
+// sans cet heritage, l'attrape-tout ci-dessous les avalait toutes et
+// repondait 500 a leur place. c'est le bug corrige ici.
+//
+// format de sortie : le ProblemDetail de la RFC 9457, celui que spring
+// produit nativement. un seul format pour toute l'api
 @RestControllerAdvice
-public class GestionnaireErreurs {
+public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
 
     private static final Logger journal =
             LoggerFactory.getLogger(GestionnaireErreurs.class);
 
-    // URL inconnue -> 404
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Map<String, String>> routeInconnue(NoResourceFoundException e) {
-        return reponse(HttpStatus.NOT_FOUND, "Cette route n'existe pas.");
-    }
-
-    // argument invalide -> 400. ici on PEUT renvoyer le message :
-    // il parle de ce que le client a envoye, pas de notre interieur
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> argumentInvalide(IllegalArgumentException e) {
-        String texte = e.getMessage() == null ? "Requete invalide." : e.getMessage();
-        return reponse(HttpStatus.BAD_REQUEST, texte);
-    }
-
-    // tout le reste -> 500, avec un message NEUTRE.
+    // PAS de handler pour IllegalArgumentException, et c'est voulu.
     //
-    // le detail part dans les journaux du serveur, ou nous seuls le
-    // lisons. le renvoyer au client exposerait les noms de tables, les
-    // chemins de fichiers, parfois des fragments de requete sql - c'est
-    // exactement ce que le §7.2 demande d'eviter
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> erreurInattendue(Exception e) {
-        journal.error("erreur inattendue", e);
-        return reponse(HttpStatus.INTERNAL_SERVER_ERROR,
-                "Une erreur interne est survenue.");
-    }
+    // dans ce service, ces exceptions viennent des invariants du
+    // domaine (Distribution.java, Application.java...), donc d'une
+    // donnee incoherente EN BASE. c'est une faute serveur, pas une
+    // faute du client : un 400 accuserait l'utilisateur d'un probleme
+    // qui est le notre. elles tombent dans l'attrape-tout et
+    // ressortent en 500, ce qui est correct.
+    //
+    // le jour ou une route du catalogue acceptera une entree du
+    // client, c'est @Valid qui s'en chargera, et la classe parente la
+    // traduira en 400.
 
-    private ResponseEntity<Map<String, String>> reponse(HttpStatus statut, String message) {
-        return ResponseEntity.status(statut).body(Map.of("message", message));
+    // tout ce que la classe parente ne traite pas -> 500.
+    //
+    // Exception.class est le match le MOINS specifique : spring
+    // choisit toujours le handler le plus proche dans la hierarchie,
+    // donc les exceptions de spring mvc continuent de partir chez le
+    // parent. c'est ce qui permet aux deux de coexister.
+    //
+    // le detail renvoye est NEUTRE. la trace complete va dans les
+    // journaux du serveur : la renvoyer au client exposerait les noms
+    // de tables, les chemins de fichiers, parfois des fragments de
+    // requete sql (cahier §7.2)
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail erreurInattendue(Exception e) {
+        journal.error("erreur inattendue", e);
+
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Une erreur interne est survenue.");
+        probleme.setTitle("Internal Server Error");
+        return probleme;
     }
 }
