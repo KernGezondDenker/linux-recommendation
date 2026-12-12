@@ -490,5 +490,26 @@ private static DistributionCandidate fedora() {
 
             assertThat(first).isEqualTo(second);
         }
+
+        @Test
+        @DisplayName("Un ecart de competence nul produit un motif (§2.3 v2.9)")
+        void aZeroSkillGapProducesAReason() {
+            // mint() a une difficulte de 2, referenceProfile() un niveau de
+            // 2 : l'ecart est nul, donc le critere vaut 0
+            var result = ScoringEngine.score(mint(), referenceProfile());
+
+            assertThat(result.reasons()).anyMatch(r -> r.contains("correspond a votre niveau declare"));
+        }
+
+        @Test
+        @DisplayName("Un critere nul sur une echelle ascendante reste muet (§2.3 v2.9)")
+        void aZeroUsageScoreStaysSilent() {
+            // aucun usage coche : le critere d'usage vaut 0, et son echelle
+            // commence a zero - il ne doit donc produire aucun motif
+            var sansUsage = new UserProfile(8192, 256, 8000, 4, false, true, 2, Set.of());
+            var result = ScoringEngine.score(mint(), sansUsage);
+
+            assertThat(result.reasons()).noneMatch(r -> r.contains("correspond a vos usages"));
+        }
     }
 }

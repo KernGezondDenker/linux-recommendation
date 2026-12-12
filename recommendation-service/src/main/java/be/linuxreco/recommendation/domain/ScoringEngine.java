@@ -139,6 +139,12 @@ public final class ScoringEngine
         if (usage   > 0) reasons.add("correspond a vos usages (+" + usage + ")");
         if (skill   < 0) reasons.add("ecart avec votre niveau declare (" + skill + ")");
         if (skill  == 0) reasons.add("correspond a votre niveau declare");
+        // skill == 0 produit un motif, contrairement aux autres criteres
+        // nuls (§2.3, v2.9). son echelle va de -40 a 0 : zero n'y est pas
+        // l'absence de contribution mais la correspondance EXACTE entre la
+        // difficulte et le niveau declare - l'information la plus
+        // favorable du bareme. la taire reviendrait a cacher la meilleure
+        // nouvelle
         if (comfort > 0) reasons.add("votre machine depasse la configuration recommandee (+" + comfort + ")");
         if (driver  > 0) reasons.add("pilotes graphiques inclus (+" + driver + ")");
         if (driver  < 0) reasons.add("pilotes graphiques a installer manuellement (" + driver + ")");
