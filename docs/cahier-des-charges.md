@@ -16,6 +16,7 @@
 | 2.5 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V5 (exigences matérielles de Fedora et de Linux Mint, difficulté d'Ubuntu Studio) |
 | 2.6 | Publication des images enchaînée à release-please, une version par service (§9.1, §9.2, annexe B.6) |
 | 2.7 | Publication des images sur Docker Hub, fin de l'état transitoire GHCR (§5.1, §9.1, §9.2) |
+| 2.8 | Déploiement continu sur la VM par SSH, après chaque release (§9.1, §9.3, annexe B.6) |
 
 **Documents associés**
 
@@ -577,6 +578,7 @@ Push / PR ──► compilation Maven
           ──► construction des images Docker
           ──► release-please : pull request de publication, puis tag et release GitHub par service
           ──► publication sur Docker Hub de l'image du service publié
+          ──► déploiement du service publié sur la VM (SSH, commande forcée)
 ```
 
 ### 9.2 Images publiées
@@ -598,6 +600,12 @@ Chaque image porte le numéro de version de son service, issu de release-please,
 Déploiement par `docker-compose` sur une machine virtuelle issue d'une offre d'essai gratuite. Les conditions de ces offres évoluent régulièrement et requièrent généralement une carte bancaire pour une durée limitée : elles seront vérifiées avant engagement.
 
 **Contrainte de planification.** Une version minimale est mise en ligne **au sprint 4** (19/11 → 25/11), avant le développement des écrans du parcours utilisateur. Le livrable est une URL publique répondant sur `/actuator/health`. Un déploiement repoussé en fin de projet est la principale cause d'échec du critère AA n°3 ; l'offre d'hébergement doit donc être choisie avant le début de ce sprint.
+
+**Déploiement continu.** Après la publication d'une image, le workflow `release-please.yml` se connecte en SSH à la VM et met à jour le seul service publié : la version est écrite dans `.env`, le conteneur recréé, puis `/actuator/health` contrôlé. Un échec rend le job rouge. La version en ligne suit ainsi les releases sans intervention, et chaque déploiement laisse une trace dans l'onglet *Actions* (NF-08).
+
+La clé SSH utilisée est dédiée à la CI. Dans `authorized_keys`, elle est limitée par `restrict,command=` au script `deploiement/deployer-linuxreco.sh` : elle ne peut lancer que « service version », avec une liste blanche de services et une version contrôlée au format `x.y.z` avant toute modification de fichier, ce qui ferme la porte à une injection de commande. La clé d'hôte de la VM est fixée dans la CI, et le secret n'est lisible que depuis l'environment GitHub `production`, limité à la branche `main`. Aucune approbation supplémentaire n'est exigée : la fusion de la pull request de release est déjà une décision relue par l'autre membre.
+
+**Limite reconnue.** Le port 22 de la VM reste ouvert à Internet, comme pour l'administration manuelle, et l'utilisateur de déploiement dispose de `sudo` : la commande forcée en est la seule borne. Un accès par Identity-Aware Proxy de Google Cloud fermerait le port 22 au public ; il est écarté au regard du temps restant et sera discuté dans `securite.md`.
 
 ---
 
@@ -822,6 +830,7 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 3. Vous relisez cette pull request et la fusionnez quand vous jugez la version prête.
 4. release-please pose alors le tag et crée la release GitHub.
 5. Dans la foulée, le même workflow construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
+6. Enfin, le même workflow déploie la nouvelle version de ce service sur la VM, sans intervention manuelle.
 
 Vous ne calculez donc jamais un numéro de version à la main : il découle de vos messages de commit.
 
