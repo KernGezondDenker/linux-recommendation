@@ -17,6 +17,7 @@
 | 2.6 | Publication des images enchaînée à release-please, une version par service (§9.1, §9.2, annexe B.6) |
 | 2.7 | Publication des images sur Docker Hub, fin de l'état transitoire GHCR (§5.1, §9.1, §9.2) |
 | 2.8 | Déploiement continu sur la VM par SSH, après chaque release (§9.1, §9.3, annexe B.6) |
+| 2.9 | Règle des motifs précisée : un critère nul reste muet sur une échelle ascendante, mais l'écart de compétence nul produit un motif, son échelle se terminant à zéro (§2.3, US-06) |
 
 **Documents associés**
 
@@ -171,7 +172,7 @@ score_final = (score_brut + 55) / 115 × 100
 
 Cette transformation est affine et croissante : elle **ne modifie aucun classement** et sert uniquement à l'affichage, un score négatif n'ayant pas de sens pour l'utilisateur. Le tri est d'ailleurs opéré sur le score brut.
 
-Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère nul ne produit aucun motif.
+Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère ne produit un motif que lorsqu'il porte une information. Les critères dont l'échelle commence à zéro — usage, confort matériel — restent muets quand leur contribution est nulle : il n'y a rien à annoncer à l'utilisateur. Le critère d'écart de compétence a l'échelle inverse, de −40 à 0 : une valeur nulle y signifie une correspondance exacte entre la difficulté de la distribution et le niveau déclaré, soit l'information la plus favorable du barème. Elle produit donc un motif.
 
 **Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia ». Les cinq distributions du catalogue passent la phase 1.
 
