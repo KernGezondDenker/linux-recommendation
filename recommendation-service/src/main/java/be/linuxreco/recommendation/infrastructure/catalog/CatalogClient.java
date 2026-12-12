@@ -26,8 +26,8 @@ public class CatalogClient {
     // @Value lit une propriete de application.yml, qui elle-meme lit une
     // variable d'environnement. en local ca pointe vers localhost, dans
     // docker-compose vers le nom du conteneur
-    public CatalogClient(@Value("${catalog.base-url}") String baseUrl) {
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
+    public CatalogClient(@Value("${catalog.base-url}") String baseUrl, RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder.baseUrl(baseUrl).build();
     }
 
     // la forme json qu'on recoit de catalog-service.
