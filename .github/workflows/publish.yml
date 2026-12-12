@@ -112,5 +112,7 @@ jobs:
         with:
           context: ./${{ matrix.dossier }}
           push: false
+          # Lecture seule : une PR ne peut pas écrire dans le cache de main,
+          # elle en créerait une copie par PR (~150 Mo chacune) et saturerait
+          # les 10 Go de cache du dépôt. Seul le job publier écrit le cache.
           cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,scope=${{ matrix.image }},mode=max
