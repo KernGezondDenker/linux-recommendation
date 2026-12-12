@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.1.1...web-v0.2.0) (2026-12-12)
+
+
+### Features
+
+* **web:** charger les cas d'usage depuis l'api ([#110](https://github.com/KernGezondDenker/linux-recommendation/issues/110)) ([#75](https://github.com/KernGezondDenker/linux-recommendation/issues/75)) ([79225f2](https://github.com/KernGezondDenker/linux-recommendation/commit/79225f23a682714e10f18d7c84a3969cdc505bd2))
+
 ## [0.1.1](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.1.0...web-v0.1.1) (2026-12-12)
 
 
