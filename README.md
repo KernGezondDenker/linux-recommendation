@@ -138,8 +138,11 @@ Trois fichiers interviennent :
 ### Un seul port public
 
 Le navigateur appelle l'API sur **la même origine que la page**
-(`/api/v1/...`), et nginx relaie vers `recommendation-service` par le
-réseau interne de Docker. Trois conséquences :
+(`/api/v1/...`), et nginx relaie par le réseau interne de Docker :
+vers `recommendation-service` par défaut, vers `catalog-service` pour
+les seules routes du catalogue dont le front a besoin
+(`/api/v1/use-cases`). Les autres routes du catalogue ne sont pas
+exposées au navigateur. Trois conséquences :
 
 - aucune adresse de serveur n'est inscrite dans les images, qui sont
   donc identiques quel que soit l'hébergeur ;
@@ -296,11 +299,12 @@ relèvent de tests d'intégration, pas encore écrits.
 ## Périmètre de la maquette
 
 Implémentés et exposés : le catalogue des distributions
-(`GET /api/v1/distributions`) et le moteur de recommandation
+(`GET /api/v1/distributions`), les cas d'usage du questionnaire
+(`GET /api/v1/use-cases`) et le moteur de recommandation
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
 
-Prévus mais pas encore exposés : les cas d'usage (`GET /api/v1/use-cases`),
-les applications, leurs alternatives Linux et leur disponibilité par
+Prévus mais pas encore exposés : les applications, leurs alternatives
+Linux et leur disponibilité par
 distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`),
 l'historisation des recommandations (`POST /api/v1/sessions`) et l'import
 d'un rapport DxDiag (`POST /api/v1/hardware/parse-dxdiag`). Ce découpage est
