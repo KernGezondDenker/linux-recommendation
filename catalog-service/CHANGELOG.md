@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.3.0...catalog-service-v0.4.0) (2026-12-12)
+
+
+### Features
+
+* **catalog:** gerer les erreurs sans trace de pile ([#39](https://github.com/KernGezondDenker/linux-recommendation/issues/39)) ([#62](https://github.com/KernGezondDenker/linux-recommendation/issues/62)) ([859eb4c](https://github.com/KernGezondDenker/linux-recommendation/commit/859eb4c3d901e9067fcd9b91a1695bfa3a87aace))
+* **catalog:** intercaler des dto dans les reponses rest ([#38](https://github.com/KernGezondDenker/linux-recommendation/issues/38), [#41](https://github.com/KernGezondDenker/linux-recommendation/issues/41)) ([#64](https://github.com/KernGezondDenker/linux-recommendation/issues/64)) ([dc0eea8](https://github.com/KernGezondDenker/linux-recommendation/commit/dc0eea819370e221fc20b5195d94363dfe7402c5))
+
+
+### Bug Fixes
+
+* **catalog:** deleguer les erreurs spring au gestionnaire ([#39](https://github.com/KernGezondDenker/linux-recommendation/issues/39)) ([#67](https://github.com/KernGezondDenker/linux-recommendation/issues/67)) ([5fa5069](https://github.com/KernGezondDenker/linux-recommendation/commit/5fa506954d4edf9fb419c260ba116c1dbf3c6bdb))
+
 ## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.2.1...catalog-service-v0.3.0) (2026-12-11)
 
 
