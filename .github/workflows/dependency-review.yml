@@ -29,6 +29,11 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: ${{ matrix.service }}/pom.xml
+          # Lecture seule : ce job ne télécharge que les POM, pas les plugins
+          # de test. S'il écrivait le cache en premier, la clé (calculée sur le
+          # seul pom.xml) resterait figée sur un cache incomplet et les tests
+          # retéléchargeraient tout depuis Maven Central (erreurs 429 / 403).
+          cache-read-only: true
 
       - name: Soumettre le graphe Maven
         uses: advanced-security/maven-dependency-submission-action@v6
