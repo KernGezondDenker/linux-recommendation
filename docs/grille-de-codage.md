@@ -77,6 +77,10 @@ Trois tests ont présidé à cette liste, et s'appliqueront à tout ajout ultér
 
 **Exception : `OFFICE`.** Aucun projet du catalogue n'annonce la bureautique comme sa vocation, et l'outillage correspondant (suite bureautique, navigateur) est livré par pratiquement toutes les distributions : il ne compte donc pas pour la note 5 (§4.5). L'axe n'a ainsi aucune note 5, et c'est attendu. Il est conservé parce qu'il correspond au profil le plus courant et qu'il reste discriminant par les notes 2 à 4, qui séparent les distributions abouties des distributions allégées ou à assembler soi-même.
 
+**Exception : la vocation de légèreté.** Une distribution dont la légèreté est la vocation annoncée n'obtiendra la note 5 sur aucun des cinq axes : sa force n'est pas d'exceller sur un usage, mais de rester utilisable là où les autres ne le sont plus. Xubuntu et antiX reçoivent ainsi 2 en jeu et en création — « usage exigeant en ressources sur une distribution allégée ».
+
+Le test de couverture ne les exclut pas pour autant, parce que le bonus de légèreté (§5.6, décision #72) leur ouvre une seconde voie : elles peuvent être recommandées lorsque l'utilisateur exprime cette intention, et par la phase 1 sur les machines que les autres ne passent pas. La règle garde son objet — ne pas inscrire une distribution qui ne pourrait jamais être recommandée — mais elle ne se lit plus uniquement sur les cinq axes d'usage.
+
 **Test de non-redondance.** Un cas d'usage ne doit pas mesurer ce qu'un autre critère du score mesure déjà.
 
 C'est ce test qui a conduit a écarter un axe `LEARNING` (« apprendre et maîtriser Linux »), initialement retenu. Une distribution adaptée a l'apprentissage des rouages du système est, par construction, une distribution qui impose de tout faire manuellement — donc une distribution a `difficulty_level` élevé. L'axe aurait donc mesuré la difficulté une seconde fois, et le score aurait compté deux fois le même fait.
@@ -85,7 +89,7 @@ Le premier codage du catalogue l'a confirmé empiriquement : les notes attribué
 
 **Limite assumée.** L'utilisateur qui souhaite *apprendre* Linux n'a plus d'axe pour l'exprimer. Le critère de compétence calcule un écart entre le niveau déclaré et la difficulté de la distribution : il oriente donc un débutant vers une distribution facile, même s'il souhaite progresser. Exprimer cette intention demanderait une question distincte du niveau déclaré, agissant sur la difficulté visée plutôt que sur les cas d'usage. Hors périmètre de la version 1, consigné dans les développements futurs.
 
-### 4.3 Cas d'usage en attente de décision
+### 4.3 Cas d'usage écartés après décision
 
 `LEGACY_HARDWARE` — « Je veux un système le plus léger possible ». Motif de migration fréquent, il ferait gagner les distributions allégées du catalogue.
 
@@ -94,6 +98,10 @@ Le premier codage du catalogue l'a confirmé empiriquement : les notes attribué
 **Argument contraire.** Il ne s'agit pas d'un fait matériel mais d'une **intention** : un utilisateur peut souhaiter un système léger sur une machine récente, par recherche de réactivité. À cette condition, l'axe n'est pas redondant.
 
 S'il est retenu, le label devra être formulé comme une intention et non comme une contrainte matérielle, et la distinction d'avec les filtres de la phase 1 devra être documentée ici.
+
+**Décision #72 — axe écarté, question d'intention retenue.** `LEGACY_HARDWARE` n'est pas devenu un cas d'usage. Un axe serait entré dans la moyenne des poids et aurait pu peser jusqu'à +40 points sans demande explicite de l'utilisateur, alors que la phase 1 et le critère de confort avantagent déjà les distributions peu exigeantes sur une machine modeste.
+
+L'intention est exprimée par une **case à cocher distincte** du questionnaire, qui n'agit que si l'utilisateur la coche, avec une amplitude bornée à +10 et aucun malus. Le fait correspondant est `is_lightweight`, dont le critère observable est défini au §5.6. Le cahier §2.4 porte la formulation de la question (US #170).
 
 ### 4.4 Formulation des questions
 
@@ -190,6 +198,25 @@ Dans tous les autres cas, la valeur est **non fourni**, quelle que soit la facil
 | Dépôt tiers à activer après installation | non fourni | Fedora Workstation |
 
 **Source.** La valeur est rattachée à une page officielle décrivant l'installateur, l'image ou la procédure, consignée dans l'onglet Pilotes NVIDIA de `docs/releve-des-distributions.xlsx`.
+
+### 5.6 Fait binaire : vocation de légèreté
+
+`is_lightweight` n'est pas une note : c'est un fait, relevé et non codé, au même titre que `ships_proprietary_drivers` (§5.5).
+
+**Règle.** La distribution est **légère** si le projet lui-même annonce publiquement, sur son site officiel ou sa documentation, viser le matériel modeste ou ancien, ou faire de la frugalité en ressources un objectif de conception.
+
+Dans tous les autres cas, la valeur est **non légère**, y compris lorsque ses exigences matérielles publiées sont basses. C'est la distinction décisive : des minima bas sont déjà pris en compte par la phase 1 du moteur et par le critère de confort matériel. Les compter une seconde fois ici reproduirait la redondance que le test de non-redondance (§4.2) interdit, et que la réserve du §4.3 avait identifiée.
+
+Le critère porte donc sur une **vocation annoncée**, vérifiable sur une page officielle, et non sur une mesure de consommation — qui demanderait un protocole que ce projet n'a pas les moyens d'établir.
+
+| Cas observé | Valeur |
+|---|---|
+| Le projet annonce viser le matériel ancien ou modeste | légère |
+| Le projet annonce la frugalité ou un environnement allégé comme principe de conception | légère |
+| Exigences matérielles basses, sans vocation annoncée | non légère |
+| Distribution généraliste, quelles que soient ses exigences | non légère |
+
+**Source.** La valeur est rattachée à une page officielle du projet, consignée dans `docs/registre-des-attributions.md` avec la citation sur laquelle elle s'appuie.
 
 ---
 
