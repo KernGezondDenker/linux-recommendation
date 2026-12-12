@@ -62,3 +62,50 @@ jobs:
       version: ${{ needs.release-please.outputs.web_version }}
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deployer:
+    # Apres toutes les publications : un seul job modifie le .env de la VM.
+    needs: [release-please, publier-catalog, publier-recommendation, publier-web]
+    # Un job "skipped" dans needs bloque la suite, sauf avec une fonction de statut.
+    # !failure() : ne jamais deployer si une publication a echoue.
+    if: >-
+      !cancelled() && !failure() &&
+      (needs.release-please.outputs.catalog_publie == 'true' ||
+       needs.release-please.outputs.recommendation_publie == 'true' ||
+       needs.release-please.outputs.web_publie == 'true')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploiement-production
+    permissions:
+      contents: read
+    env:
+      CIBLE: ${{ vars.VM_USER }}@${{ vars.VM_HOST }}
+    steps:
+      - name: Préparer la connexion SSH
+        env:
+          CLE_SSH: ${{ secrets.VM_SSH_KEY }}
+          HOTES_CONNUS: ${{ vars.VM_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CLE_SSH" > ~/.ssh/deploiement
+          chmod 600 ~/.ssh/deploiement
+          printf '%s\n' "$HOTES_CONNUS" > ~/.ssh/known_hosts
+
+      - name: Déployer catalog-service
+        if: needs.release-please.outputs.catalog_publie == 'true'
+        env:
+          VERSION: ${{ needs.release-please.outputs.catalog_version }}
+        run: ssh -i ~/.ssh/deploiement "$CIBLE" "catalog $VERSION"
+
+      - name: Déployer recommendation-service
+        if: needs.release-please.outputs.recommendation_publie == 'true'
+        env:
+          VERSION: ${{ needs.release-please.outputs.recommendation_version }}
+        run: ssh -i ~/.ssh/deploiement "$CIBLE" "recommendation $VERSION"
+
+      - name: Déployer web
+        if: needs.release-please.outputs.web_publie == 'true'
+        env:
+          VERSION: ${{ needs.release-please.outputs.web_version }}
+        run: ssh -i ~/.ssh/deploiement "$CIBLE" "web $VERSION"
