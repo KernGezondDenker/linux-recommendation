@@ -1,3 +1,16 @@
+# ---------------------------------------------------------------------
+# Lu UNIQUEMENT quand le profil actif vaut "mysql".
+#
+# Le starter MongoDB est sur le classpath pour l'adaptateur mongo. Sans
+# ces exclusions, Spring creerait quand meme un client Mongo et son
+# health check, meme en profil mysql. Faute de base Mongo, le health
+# check echouerait et /actuator/health passerait a DOWN, alors que le
+# deploiement et la supervision de la production s'appuient sur cette
+# URL.
+#
+# Exclure MongoAutoConfiguration suffit a supprimer le health check :
+# il ne se cree que si un client Mongo existe.
+# ---------------------------------------------------------------------
 spring:
   autoconfigure:
     exclude:
