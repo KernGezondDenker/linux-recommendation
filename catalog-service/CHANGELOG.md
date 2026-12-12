@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.4.0...catalog-service-v0.5.0) (2026-12-12)
+
+
+### Features
+
+* **catalog:** ajouter les adaptateurs mongo des trois ports ([#76](https://github.com/KernGezondDenker/linux-recommendation/issues/76)) ([4813661](https://github.com/KernGezondDenker/linux-recommendation/commit/4813661ba8730a2d8674ccdb9045e9e0cc1c5520))
+* **catalog:** ajouter les documents mongo et leur mappeur ([#70](https://github.com/KernGezondDenker/linux-recommendation/issues/70)) ([3244d1e](https://github.com/KernGezondDenker/linux-recommendation/commit/3244d1e64928eb65a88c0bdc060085ebca7a1f61))
+
+
+### Bug Fixes
+
+* **catalog:** typer l'id des applications en Long et commenter la config mongo ([#74](https://github.com/KernGezondDenker/linux-recommendation/issues/74)) ([71eaade](https://github.com/KernGezondDenker/linux-recommendation/commit/71eaadeb1e411e5979daa3e649faef9a646c2de7))
+
 ## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.3.0...catalog-service-v0.4.0) (2026-12-12)
 
 
