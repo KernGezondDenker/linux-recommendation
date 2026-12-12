@@ -1,0 +1,103 @@
+{
+  "useCases": [
+    { "id": 1, "code": "OFFICE", "label": "Bureautique et navigation" },
+    { "id": 2, "code": "GAMING", "label": "Jeux vidéo" },
+    { "id": 3, "code": "CREATIVE", "label": "Création multimédia (image, photo, vidéo)" },
+    { "id": 4, "code": "DEVELOPMENT", "label": "Développement et programmation" },
+    { "id": 5, "code": "EDUCATION", "label": "Usage scolaire et éducatif" }
+  ],
+  "distributions": [
+    {
+      "id": 1,
+      "name": "Linux Mint",
+      "version": "22.3 Zena",
+      "description": "Systeme concu pour fonctionner immediatement, livre avec les applications dont la plupart des gens ont besoin.",
+      "desktopEnvironment": "Cinnamon",
+      "minRamMb": 2048,
+      "recommendedRamMb": null,
+      "minStorageGb": 20,
+      "minCpuMhz": null,
+      "minCpuCores": null,
+      "difficultyLevel": 1,
+      "shipsProprietaryDrivers": false,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 4, "DEVELOPMENT": 4, "EDUCATION": 4 }
+    },
+    {
+      "id": 2,
+      "name": "Ubuntu Studio",
+      "version": "26.04.1",
+      "description": "Systeme destine aux creatifs : production audio, production video, graphisme, photographie et publication assistee par ordinateur.",
+      "desktopEnvironment": "KDE Plasma",
+      "minRamMb": 4096,
+      "recommendedRamMb": 16384,
+      "minStorageGb": 32,
+      "minCpuMhz": null,
+      "minCpuCores": null,
+      "difficultyLevel": 1,
+      "shipsProprietaryDrivers": true,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 5, "DEVELOPMENT": 3, "EDUCATION": 2 }
+    },
+    {
+      "id": 3,
+      "name": "Fedora Workstation",
+      "version": "45",
+      "description": "Bureau GNOME soigne, bati sur les technologies libres les plus recentes.",
+      "desktopEnvironment": "GNOME",
+      "minRamMb": 4096,
+      "recommendedRamMb": 8192,
+      "minStorageGb": 15,
+      "minCpuMhz": 2000,
+      "minCpuCores": 2,
+      "difficultyLevel": 3,
+      "shipsProprietaryDrivers": false,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 4, "CREATIVE": 2, "DEVELOPMENT": 5, "EDUCATION": 3 }
+    },
+    {
+      "id": 4,
+      "name": "CachyOS",
+      "version": "261123",
+      "description": "Bureau Arch Linux entierement optimise : paquets compiles pour le processeur, noyau ajuste, environnement de bureau au choix.",
+      "desktopEnvironment": "Au choix",
+      "minRamMb": 3072,
+      "recommendedRamMb": 8192,
+      "minStorageGb": 30,
+      "minCpuMhz": null,
+      "minCpuCores": null,
+      "difficultyLevel": 3,
+      "shipsProprietaryDrivers": true,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 5, "CREATIVE": 4, "DEVELOPMENT": 4, "EDUCATION": 1 }
+    },
+    {
+      "id": 5,
+      "name": "Zorin OS Education",
+      "version": "18.2",
+      "description": "Edition destinee aux enseignants et aux eleves, livree avec des outils pedagogiques integres.",
+      "desktopEnvironment": "GNOME",
+      "minRamMb": 2048,
+      "recommendedRamMb": null,
+      "minStorageGb": 35,
+      "minCpuMhz": 1000,
+      "minCpuCores": 2,
+      "difficultyLevel": 1,
+      "shipsProprietaryDrivers": true,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 3, "DEVELOPMENT": 4, "EDUCATION": 5 }
+    }
+  ],
+  "applications": [
+    { "id": 1,  "name": "Microsoft Word",                       "category": "Bureautique", "linuxAvailability": "NONE",            "alternativeIds": [5] },
+    { "id": 2,  "name": "Microsoft Excel",                      "category": "Bureautique", "linuxAvailability": "NONE",            "alternativeIds": [6] },
+    { "id": 3,  "name": "Adobe Photoshop",                      "category": "Graphisme",   "linuxAvailability": "NONE",            "alternativeIds": [7, 8] },
+    { "id": 4,  "name": "Adobe Premiere Pro",                   "category": "Video",       "linuxAvailability": "NONE",            "alternativeIds": [9] },
+    { "id": 5,  "name": "LibreOffice Writer",                   "category": "Bureautique", "linuxAvailability": "ALL_DISTROS",     "alternativeIds": [] },
+    { "id": 6,  "name": "LibreOffice Calc",                     "category": "Bureautique", "linuxAvailability": "ALL_DISTROS",     "alternativeIds": [] },
+    { "id": 7,  "name": "GIMP",                                 "category": "Graphisme",   "linuxAvailability": "ALL_DISTROS",     "alternativeIds": [] },
+    { "id": 8,  "name": "Krita",                                "category": "Graphisme",   "linuxAvailability": "ALL_DISTROS",     "alternativeIds": [] },
+    { "id": 9,  "name": "Kdenlive",                             "category": "Video",       "linuxAvailability": "ALL_DISTROS",     "alternativeIds": [] },
+    { "id": 10, "name": "Pilote graphique NVIDIA proprietaire", "category": "Pilote",      "linuxAvailability": "DISTRO_SPECIFIC", "alternativeIds": [] }
+  ]
+}
