@@ -26,6 +26,8 @@ public class CatalogClient {
     // @Value lit une propriete de application.yml, qui elle-meme lit une
     // variable d'environnement. en local ca pointe vers localhost, dans
     // docker-compose vers le nom du conteneur
+    // le builder est FOURNI par spring au lieu d'etre fabrique ici : c'est
+    // ce qui permet a un test de brancher un faux catalog dessus (#106)
     public CatalogClient(@Value("${catalog.base-url}") String baseUrl, RestClient.Builder restClientBuilder) {
         this.restClient = restClientBuilder.baseUrl(baseUrl).build();
     }
