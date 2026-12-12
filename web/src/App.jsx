@@ -23,9 +23,6 @@ const CHAMPS =
   { nom: 'cpuMhz',    libelle: 'Frequence du processeur (MHz)', min: 1,  max: 100000 },
   { nom: 'cpuCores',  libelle: 'Nombre de coeurs',             min: 1,   max: 256 },
 ]
-
-
-
 // les cinq descripteurs sont repris mot pour mot de la grille de codage
 // (docs/grille-de-codage.md, §3), qui fait foi. le moteur calcule
 // |difficulty_level - niveau_declare| : la soustraction n'aurait aucun
@@ -63,7 +60,9 @@ export default function App() {
   // apparait sans toucher au front (§2.4, §4.3)
   const [usages, setUsages] = useState([])
   const [erreurUsages, setErreurUsages] = useState(null)
-
+  // troisieme etat : sans lui, "liste vide" et "pas encore chargee" se
+  // confondent, et le message clignoterait au chargement
+  const [usagesCharges, setUsagesCharges] = useState(false)
   // au montage du composant, une seule fois : le tableau de dependances
   // vide dit a react de ne jamais rejouer cet effet
   useEffect(() => {
@@ -76,11 +75,17 @@ export default function App() {
         if (!r.ok) throw new Error(`Le catalogue a repondu ${r.status}.`)
         return r.json()
       })
-      .then(liste => { if (!annule) setUsages(liste) })
-      .catch(() => {
-        if (!annule) setErreurUsages(
-          "Les usages n'ont pas pu être chargés. Rechargez la page: " +
-          "sans eux, la recommandation serait calculée sans ce critère.")
+      .then(liste => { if (!annule) { setUsages(liste); setUsagesCharges(true) } })
+      .catch(err => {
+        // sans cette trace, l'erreur reelle est perdue : le message
+        // affiche ne dit pas SI c'est un 404, un 500 ou le reseau
+        console.error("chargement des cas d'usage", err)
+        if (!annule) {
+          setUsagesCharges(true)
+          setErreurUsages(
+            "Les usages n'ont pas pu être chargés. Rechargez la page\u00A0: " +
+            "sans eux, la recommandation serait calculée sans ce critère.")
+        }
       })
 
     return () => { annule = true }
@@ -161,7 +166,6 @@ export default function App() {
           ))}
         </section>
       )}
-
       <form onSubmit={envoyer}>
       <fieldset>
           <legend>Votre profil</legend>
@@ -179,7 +183,11 @@ export default function App() {
               <p role="alert" className="avertissement">{erreurUsages}</p>
             )}
 
-            {/* le CODE vient de use_case.code en base et ne change jamais ;
+            {usagesCharges && !erreurUsages && usages.length === 0 && (
+              <p role="alert" className="avertissement">
+                Aucun cas d'usage n'est disponible pour le moment.
+              </p>
+            )}{/* le CODE vient de use_case.code en base et ne change jamais ;
                 le LIBELLE est affiche et peut etre reformule sans rien
                 casser - c'est tout l'interet d'avoir separe les deux
                 colonnes (§6.2) */}
