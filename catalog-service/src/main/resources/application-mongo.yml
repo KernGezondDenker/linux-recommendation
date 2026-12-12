@@ -15,8 +15,8 @@ spring:
     exclude:
       - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
       - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
-      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration   # Spring Data JPA (les interfaces SpringData*Repository)
-      - org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration   # Flyway
+      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
 
   mongodb:
     # Meme principe que la datasource de application.yml : la variable
