@@ -124,6 +124,22 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Tests d'integration des adaptateurs mongo (Taiga #140).
+             @DataMongoTest vit dans son propre module de test en Boot 4,
+             comme @DataJpaTest. Aucune <version> : le parent les fixe. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Le conteneur MongoDB, meme famille que testcontainers-mysql -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mongodb</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
