@@ -18,10 +18,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * sans ce test, elles reposent sur la vigilance de deux etudiants
  * pendant plusieurs mois. avec lui, les enfreindre casse le build.
  *
- * deux des trois regles sont couvertes ici. la regle 2 - entites jpa
- * et documents mongo doivent rester des classes distinctes - ne peut
- * l'etre qu'a l'arrivee de l'adaptateur mongo (#110), puisqu'il n'y a
- * aujourd'hui qu'une seule technologie de persistance.
+ * les trois regles sont couvertes ici. la regle 2 - entites jpa et
+ * documents mongo doivent rester des classes distinctes - l'est depuis
+ * l'arrivee de l'adaptateur mongo (#136) : chaque adaptateur ignore
+ * l'autre, donc aucun ne peut reutiliser les classes de son voisin.
  */
 @AnalyzeClasses(
         packages = "be.linuxreco.catalog",
@@ -99,4 +99,25 @@ class ArchitectureHexagonaleTest {
                     .that().resideInAPackage("..application..")
                     .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
                     .because("un service metier manipule des ports, pas des adaptateurs (§5.3)");
+
+    /**
+     * regle 2 du §5.3 : entites jpa et documents mongo sont des classes
+     * distinctes, converties par leurs propres mappeurs.
+     *
+     * si l'adaptateur mongo reutilisait une entite jpa, il trainerait
+     * ses annotations jakarta.persistence, et le profil mongo ne
+     * demarrerait plus sans hibernate. la regle est posee dans les
+     * deux sens, car le couplage casserait la bascule dans les deux cas
+     */
+    @ArchTest
+    static final ArchRule mongo_ignore_jpa = noClasses()
+            .that().resideInAPackage("..infrastructure.persistence.mongo..")
+            .should().dependOnClassesThat().resideInAPackage("..infrastructure.persistence.jpa..")
+            .because("les documents mongo sont des classes distinctes des entites jpa (§5.3)");
+
+    @ArchTest
+    static final ArchRule jpa_ignore_mongo = noClasses()
+            .that().resideInAPackage("..infrastructure.persistence.jpa..")
+            .should().dependOnClassesThat().resideInAPackage("..infrastructure.persistence.mongo..")
+            .because("les entites jpa sont des classes distinctes des documents mongo (§5.3)");
 }
