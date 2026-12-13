@@ -57,6 +57,14 @@ public class ChargeurDonneesReference implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws IOException {
+        DonneesDeReference donnees = lire();
+
+        useCases.saveAll(donnees.useCases());
+        distributions.saveAll(donnees.distributions());
+        applications.saveAll(donnees.applications());
+    }
+
+    static DonneesDeReference lire() throws IOException {
         // deux controles que jackson 3 n'active pas par defaut :
         //   champ INCONNU (faute de frappe dans une cle)  -> echec
         //   champ ABSENT  (cle oubliee dans un element)   -> echec
@@ -68,13 +76,8 @@ public class ChargeurDonneesReference implements ApplicationRunner {
                 .build();
 
         // try-with-resources : le flux est ferme meme en cas d'erreur
-        DonneesDeReference donnees;
         try (InputStream flux = new ClassPathResource(FICHIER).getInputStream()) {
-            donnees = lecteur.readValue(flux, DonneesDeReference.class);
+            return lecteur.readValue(flux, DonneesDeReference.class);
         }
-
-        useCases.saveAll(donnees.useCases());
-        distributions.saveAll(donnees.distributions());
-        applications.saveAll(donnees.applications());
     }
 }
