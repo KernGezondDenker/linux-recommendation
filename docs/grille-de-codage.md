@@ -51,6 +51,8 @@ Critère général : quelle compétence technique l'usage courant de cette distr
 
 **Règle d'attribution** : on retient le niveau le plus élevé dont **au moins un** critère observable est vérifié. En cas d'hésitation entre deux niveaux, on documente l'hésitation (§5) plutôt que de trancher silencieusement.
 
+**Options de l'installateur.** Une opération que l'installateur propose de faire (logiciels tiers, pilotes propriétaires) n'est pas une opération courante après l'installation : elle ne déclenche pas le niveau 2, même si la documentation décrit aussi comment la faire plus tard. C'est la même règle que pour `ships_proprietary_drivers` (§5.5).
+
 ---
 
 ## 4. Grille — `weight` (pertinence pour un cas d'usage)
@@ -77,7 +79,7 @@ Trois tests ont présidé à cette liste, et s'appliqueront à tout ajout ultér
 
 **Exception : `OFFICE`.** Aucun projet du catalogue n'annonce la bureautique comme sa vocation, et l'outillage correspondant (suite bureautique, navigateur) est livré par pratiquement toutes les distributions : il ne compte donc pas pour la note 5 (§4.5). L'axe n'a ainsi aucune note 5, et c'est attendu. Il est conservé parce qu'il correspond au profil le plus courant et qu'il reste discriminant par les notes 2 à 4, qui séparent les distributions abouties des distributions allégées ou à assembler soi-même.
 
-**Exception : la vocation de légèreté.** Une distribution dont la légèreté est la vocation annoncée n'obtiendra la note 5 sur aucun des cinq axes : sa force n'est pas d'exceller sur un usage, mais de rester utilisable là où les autres ne le sont plus. Xubuntu et antiX reçoivent ainsi 2 en jeu et en création — « usage exigeant en ressources sur une distribution allégée ».
+**Exception : la vocation de légèreté.** Une distribution dont la légèreté est la vocation annoncée n'obtiendra la note 5 sur aucun des cinq axes : sa force n'est pas d'exceller sur un usage, mais de rester utilisable là où les autres ne le sont plus. Xubuntu reçoit ainsi 4 en bureautique et en développement, 3 en jeu, en création et en éducation : aucune note 5.
 
 Le test de couverture ne les exclut pas pour autant, parce que le bonus de légèreté (§5.6, décision #72) leur ouvre une seconde voie : elles peuvent être recommandées lorsque l'utilisateur exprime cette intention, et par la phase 1 sur les machines que les autres ne passent pas. La règle garde son objet — ne pas inscrire une distribution qui ne pourrait jamais être recommandée — mais elle ne se lit plus uniquement sur les cinq axes d'usage.
 
@@ -116,8 +118,10 @@ Critère général : à quel point cette distribution est-elle adaptée à **cet
 | **5** | Cible explicite | Le projet annonce lui-même cet usage comme sa vocation, ou livre préinstallé un outillage propre à cet usage, c'est-à-dire absent de l'installation par défaut de la plupart des distributions (exemple : Steam et Lutris pour `GAMING`) |
 | **4** | Pleinement adapté | L'outillage nécessaire est disponible dans les dépôts officiels et fonctionne sans configuration particulière |
 | **3** | Adapté moyennant configuration | L'outillage est disponible mais requiert l'ajout de dépôts ou une configuration manuelle documentée |
-| **2** | Possible mais à contre-emploi | L'usage fonctionne mais contredit l'orientation de la distribution (usage exigeant en ressources sur une distribution allégée, par exemple) |
+| **2** | Possible mais à contre-emploi | L'usage fonctionne mais contredit une orientation que le projet annonce lui-même (exemple : une distribution sans environnement graphique, pour un usage de bureau) |
 | **1** | Impraticable en l'état | L'usage nécessite de reconstruire une part substantielle du système |
+
+**Vocation de légèreté.** Une distribution allégée n'est pas pour autant à contre-emploi pour un usage exigeant en ressources : si l'outillage s'installe depuis les dépôts, on applique les notes 3 ou 4. La légèreté est déjà portée par le fait `is_lightweight` (§5.6) et par la phase 1 du moteur ; la compter aussi dans les poids reviendrait à la compter deux fois, ce que le test de non-redondance (§4.2) interdit. Cette règle a été précisée après le contrôle par double codage (§5.3), où les deux codeurs avaient attribué 3 à Xubuntu en jeu et en création.
 
 **Outillage commun.** Un outil livré par pratiquement toutes les distributions (suite bureautique, navigateur, éditeur de texte) ne déclenche pas la note 5 : sinon presque tout le catalogue obtiendrait 5 sur l'axe concerné, et le test de discrimination (§4.2) échouerait.
 
@@ -137,23 +141,34 @@ Dans ce document, **coder** signifie attribuer à un cas observé la valeur corr
 |---|---|---|
 | **1. Sélection** | Choisir la quinzaine de distributions du catalogue | Ensemble, une fois |
 | **2. Relevé des faits** | Lire la documentation officielle de chaque distribution et consigner les faits observables, avec leur URL | Réparti entre les deux membres |
-| **3. Codage** | Confronter les faits relevés aux grilles des §3 et §4 pour en déduire les notes | Séparément, puis comparaison (§5.3) |
+| **3. Codage** | Confronter les faits relevés aux grilles des §3 et §4 pour en déduire les notes | Ensemble, puis contrôle par double codage sur un échantillon (§5.3) |
 
 L'étape 2 est de loin la plus longue : elle représente plusieurs heures de lecture, là où le codage proprement dit est rapide une fois les faits établis. **Les URL sont consignées au moment de la lecture**, jamais reconstituées après coup.
 
-Avant de se répartir l'étape 3, les deux membres codent ensemble deux ou trois distributions en explicitant leur raisonnement, afin de vérifier qu'ils interprètent les critères de la même façon. Cette vérification préalable évite de découvrir une divergence d'interprétation une fois toutes les distributions traitées.
+Le codage est conduit ensemble, en explicitant le raisonnement à chaque note, afin que les deux membres appliquent les critères de la même façon. Les hésitations sont consignées au registre plutôt que tranchées silencieusement (§3).
 
-### 5.3 Double codage indépendant
+### 5.3 Contrôle par double codage sur un échantillon
 
-Chaque membre de l'équipe attribue **seul** les notes de l'ensemble des distributions, sans consulter celles de l'autre.
+Faute de temps, le catalogue n'a pas été codé deux fois en entier : les notes ont été attribuées ensemble (§5.2). Leur reproductibilité est contrôlée sur un échantillon, que chaque membre code seul à partir des faits relevés.
 
-Les deux jeux de notes sont ensuite comparés :
+**Échantillon.** Vingt-trois couples distribution × critère :
 
-- **Accord** → la note est retenue.
-- **Écart de 1** → discussion, arbitrage, et consignation du motif.
-- **Écart de 2 ou plus** → la grille est ambiguë sur ce point ; **on corrige la grille**, pas la note. Puis on recode les distributions concernées.
+- la colonne `EDUCATION` des cinq distributions du catalogue initial, recodée séparément le 16/11/2026 (registre §4) ;
+- la difficulté et les cinq poids de trois distributions choisies là où la grille risque le plus de diverger : Xubuntu (distribution légère, première application de la note 2 « à contre-emploi »), Fedora Workstation (hésitation 2-3 en difficulté, poids révisés au relevé), Debian avec bureau (hésitation 3-4 sur la règle du niveau le plus élevé).
 
-Cette procédure est peu coûteuse — deux fois une heure de travail — et constitue la réponse directe à l'objection d'arbitraire : elle démontre que la grille produit des résultats reproductibles indépendamment de l'évaluateur.
+L'échantillon est raisonné et non aléatoire : il vise les cas difficiles. Un accord obtenu sur ces cas est donc une estimation prudente de l'accord sur l'ensemble.
+
+**Limite.** Les deux membres avaient déjà codé ces distributions ensemble. Ce double codage n'est donc pas indépendant au sens strict : il vérifie que la grille, appliquée seul à partir des faits, reproduit les notes retenues, pas qu'un évaluateur extérieur y aboutirait.
+
+**Comparaison.** Les deux jeux de notes sont confrontés entre eux, puis aux notes retenues :
+
+- **Accord** : la note est confirmée.
+- **Écart de 1** : discussion, arbitrage, et consignation du motif au registre.
+- **Écart de 2 ou plus** : la grille est ambiguë sur ce point ; **on corrige la grille**, pas la note, puis on recode les distributions de l'échantillon concernées.
+
+**Résultat (19/12/2026).** Sur les dix-huit notes recodées, 12 accords exacts entre les deux codeurs (67 %), 18 à un point près, aucun écart de 2 ou plus ; 17 accords sur 23 en ajoutant la colonne `EDUCATION` du 16/11/2026. Sur quatre cases, les deux codeurs se sont accordés contre la note retenue. En jeu et en création pour Xubuntu, la grille a été précisée (§4.5) et la note relevée de 2 à 3. En difficulté pour Xubuntu et Fedora Workstation, la note retenue a été maintenue en application de la règle d'attribution du §3, précisée pour les options de l'installateur. Le détail et les arbitrages figurent au registre, §4.
+
+Ce contrôle ne couvre pas toutes les notes. L'analyse de sensibilité (§6) complète la réponse à l'objection d'arbitraire : elle mesure l'effet d'une erreur de ±1 sur chaque note du catalogue.
 
 ### 5.4 Registre des attributions
 
@@ -177,7 +192,7 @@ Quinze distributions et cinq cas d'usage produisent septante-cinq notes. Les jus
 
 - **les notes 5**, les plus sourçables — le projet annonce lui-même sa vocation — et les plus influentes sur le score ;
 - **les notes 1**, une affirmation d'impraticabilité appelant une preuve ;
-- **les cases ayant fait l'objet d'un désaccord** lors du double codage, avec le motif de l'arbitrage.
+- **les cases ayant fait l'objet d'un désaccord** lors du double codage de l'échantillon (§5.3), ou d'une hésitation lors du codage en commun, avec le motif de l'arbitrage.
 
 Les notes intermédiaires résultent de l'application directe de la grille du §4 et n'appellent pas de commentaire individuel.
 
