@@ -1,8 +1,9 @@
 # Registre des attributions
 
 Transcription dans le dépôt du relevé `releve-des-distributions.xlsx`.
-Vingt-et-une distributions ont été examinées ; cinq sont retenues pour
-la première version.
+Vingt-et-une distributions ont été examinées ; six sont retenues pour
+la première version, dont Xubuntu, ajoutée par l'US #170 pour sa
+vocation de légèreté.
 
 **Chaîne de justification** — rappel de `grille-de-codage.md` :
 
@@ -30,6 +31,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | Fedora Workstation 45 | 4096 | 8192 | 15 | 20 | 2000 | 2 |
 | CachyOS 261123 | 3072 | 8192 | 30 | 50 | NULL | NULL |
 | Zorin OS Education 18.2 | 2048 | NULL | 35 | NULL | 1000 ⚠ | 2 |
+| Xubuntu 26.04.1 | 1024 | 2048 | 9 | 20 | NULL | NULL |
 
 **Sources**
 
@@ -41,6 +43,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | CachyOS | `https://wiki.cachyos.org/installation/installation_prepare/` |
 | Zorin OS | `https://help.zorin.com/docs/getting-started/system-requirements/` |
 | Zorin OS Education | `https://zorin.com/os/download/18/education/` |
+| Xubuntu | `https://xubuntu.org/download/` |
 
 **Observations notables**
 
@@ -57,7 +60,10 @@ exigences publiées, et ils ne sont donc pas retenus.
   Zorin OS Education (2 chacune). Ubuntu Studio annonce « Intel Core 2
   Duo equivalent », sans fréquence ni nombre de cœurs : la valeur 2 de
   V2 était une déduction, ramenée à NULL par V5.
-- **Aucune des cinq ne publie de score de référence processeur.** Toutes
+- **Xubuntu publie un stockage minimum de 8,6 Go**, arrondi à 9
+  (entier supérieur). Les 1,5 GHz double cœur qu'elle annonce sont une
+  configuration recommandée, pas minimale : `min_cpu_mhz` reste NULL.
+- **Aucune des six ne publie de score de référence processeur.** Toutes
   annoncent une fréquence, quand elles annoncent quelque chose. La
   colonne `min_cpu_score` a donc été remplacée par `min_cpu_mhz`.
 
@@ -84,6 +90,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | Fedora Workstation | **FALSE** ⚠ | Voir ci-dessous | FALSE |
 | CachyOS | TRUE | Proposés à l'installation | FALSE |
 | Zorin OS Education | TRUE ⚠ | Hérité de l'édition Core | FALSE |
+| Xubuntu | TRUE | Nouvel installateur Ubuntu : option « logiciels tiers » ([source](https://lists.snapcraft.io/archives/technical-board/2025-May/003016.html)) | FALSE |
 
 **⚠ Contradiction résolue — Fedora Workstation.** Le relevé portait
 `yes` dans la ligne matérielle, alors que la ligne de difficulté du même
@@ -103,6 +110,19 @@ codage (§5.5). Cette nuance est portée par la colonne `install_method`
 de `application_availability` (§5), qui décrit *comment* obtenir le
 pilote sur chaque distribution.
 
+**Vocation de légèreté (`is_lightweight`).** Fait relevé, et non codé,
+selon la règle de la grille de codage (§5.6) : le projet annonce
+lui-même viser le matériel modeste ou ancien.
+
+| Distribution | `is_lightweight` | Fait observé | Source |
+|---|---|---|---|
+| Xubuntu | **TRUE** | « lightweight enough to run on moderately old machines » | [URL de la page officielle] |
+| Linux Mint, Ubuntu Studio, Fedora Workstation, CachyOS, Zorin OS Education | FALSE | Aucune vocation de légèreté annoncée | Pages officielles du §1 |
+
+MX Linux, candidate relevée, reste à FALSE faute de page officielle
+consultée (site inaccessible lors du relevé). Elle sera réexaminée avec
+l'intégration des distributions supplémentaires (US #181).
+
 ---
 
 ## 3. Niveau de difficulté
@@ -111,9 +131,10 @@ pilote sur chaque distribution.
 |---|---|---|---|---|
 | Linux Mint | 1 | Installation entièrement graphique ; aucune commande nécessaire pour un usage courant | Tout est en interface graphique, système prêt à l'emploi | Guide d'installation officiel |
 | Ubuntu Studio | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Installateur Ubuntu graphique (option logiciels tiers) ; outil graphique « Ubuntu Studio Installer » pour ajouter des flux de travail | `https://ubuntustudio.org/download/` |
-| Fedora Workstation | 3 | Configuration post-installation attendue ; la documentation suppose des notions de terminal | Mise à jour système, activation de RPM Fusion, codecs multimédias, Flathub, pilotes NVIDIA | ⚠ **non officielle** |
+| Fedora Workstation | 3 | Configuration post-installation attendue (dépôts tiers, codecs, pilotes) | Pilote NVIDIA et codecs multimédias complets dans des dépôts tiers (RPM Fusion) à activer après l'installation | `https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/` |
 | CachyOS | 3 | Configuration post-installation attendue, en ligne de commande | Liste d'étapes post-installation documentée par le projet | `https://wiki.cachyos.org/configuration/post_install_setup/` |
 | Zorin OS Education | 1 | Installation entièrement graphique ; aucune commande nécessaire | ⚠ **manquant** | `https://help.zorin.com/docs/getting-started/install-zorin-os/` |
+| Xubuntu | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Nouvel installateur Ubuntu, graphique, avec option « logiciels tiers » (pilotes, codecs) ; logithèque, mises à jour et pilotes additionnels en interface graphique | `https://docs.xubuntu.org/user/C/installation.html` ; `https://docs.xubuntu.org/user/C/software-management.html` |
 
 **⚠ Trois corrections à faire**
 
@@ -121,9 +142,9 @@ pilote sur chaque distribution.
    préinstallé peut désorienter » n'étant pas un critère de la grille
    (§3), la distribution a été recodée sur les critères existants :
    niveau 1. `V5__corriger_exigences_materielles.sql` corrige la base.
-2. **Fedora Workstation** — les sources citées sont `techhut.tv` et une
-   vidéo. La grille n'admet que les sites et documentations officiels.
-   Fedora publie sa propre documentation : la substituer.
+2. **Fedora Workstation, résolu le 19/12/2026.** Les sources
+   `techhut.tv` et une vidéo sont remplacées par la documentation
+   officielle de Fedora sur les dépôts tiers.
 3. **Zorin OS Education** — fait observé manquant. La note ne peut
    reposer sur la seule URL.
 
@@ -138,15 +159,20 @@ d'une commande, pas sur une case à cocher dans une interface.
 
 ## 4. Poids de pertinence
 
-Matrice complète : cinq distributions × cinq cas d'usage.
+Matrice complète : six distributions × cinq cas d'usage.
 
 | Distribution | `OFFICE` | `GAMING` | `CREATIVE` | `DEVELOPMENT` | `EDUCATION` |
 |---|---|---|---|---|---|
 | Linux Mint | 4 | 3 | 4 | 4 | 4 |
 | Ubuntu Studio | 4 | 3 | **5** | 3 | 2 |
-| Fedora Workstation | 4 | 4 | 2 | **5** | 3 |
+| Fedora Workstation | 4 | 3 ⚠ | 3 ⚠ | **5** | 3 |
 | CachyOS | 4 | **5** | 4 | 4 | 1 |
 | Zorin OS Education | 4 | 3 | 3 | 4 | **5** |
+| Xubuntu | 4 | 3 | 3 | 4 | 3 |
+
+**⚠ Fedora Workstation** : `GAMING` 4 → 3 et `CREATIVE` 2 → 3, valeurs
+du relevé vérifié, confirmées par le contrôle du 19/12/2026 (ci-dessous).
+La base porte encore 4 et 2 jusqu'à la migration de correction.
 
 **Notes 5 — les plus sourçables**, puisque le projet annonce lui-même sa
 vocation :
@@ -164,8 +190,72 @@ d'impraticabilité demande une preuve. Vérifier qu'aucune logithèque
 
 **Recodage de la colonne `EDUCATION` (16/11/2026).** Chaque membre a noté les distributions séparément sur le critère « usage scolaire et éducatif » (grille de codage §4.5), puis les notes ont été comparées. Le recodage confirme les valeurs du relevé (`releve-des-distributions.xlsx`). V2 les avait mal transcrites pour Linux Mint (2 au lieu de 4) et Fedora Workstation (2 au lieu de 3) ; la migration `V3__recoder_education.sql` les corrige.
 
-**Source non officielle à remplacer** : la note `GAMING` de Fedora
-citait `xda-developers.com`.
+**Source de la note `GAMING` de Fedora** : `xda-developers.com`, non
+officielle, est remplacée par `https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/` :
+Steam et le pilote NVIDIA demandent l'activation de dépôts tiers.
+
+**Contrôle par double codage (19/12/2026).** Conformément à la grille de
+codage (§5.3), chaque membre a recodé seul la difficulté et les cinq
+poids de trois distributions : Xubuntu, Fedora Workstation et Debian avec
+bureau. Les notes retenues n'ont été reportées dans les fichiers qu'après
+le codage.
+
+| Distribution | Critère | Codeur A | Codeur B | Note avant contrôle | Note retenue |
+|---|---|---|---|---|---|
+| Xubuntu | difficulté | 2 | 2 | 1 | 1 |
+| Xubuntu | `OFFICE` | 4 | 4 | 4 | 4 |
+| Xubuntu | `GAMING` | 3 | 3 | 2 | **3** |
+| Xubuntu | `CREATIVE` | 3 | 3 | 2 | **3** |
+| Xubuntu | `DEVELOPMENT` | 3 | 4 | 4 | 4 |
+| Xubuntu | `EDUCATION` | 4 | 3 | 3 | 3 |
+| Fedora Workstation | difficulté | 2 | 2 | 3 | 3 |
+| Fedora Workstation | `OFFICE` | 4 | 4 | 4 | 4 |
+| Fedora Workstation | `GAMING` | 4 | 3 | 3 (base : 4) | 3 |
+| Fedora Workstation | `CREATIVE` | 3 | 3 | 3 (base : 2) | 3 |
+| Fedora Workstation | `DEVELOPMENT` | 5 | 5 | 5 | 5 |
+| Fedora Workstation | `EDUCATION` | 3 | 4 | 3 | 3 |
+| Debian avec bureau | difficulté | 3 | 4 | 3 | **4** |
+| Debian avec bureau | `OFFICE` | 4 | 4 | 4 | 4 |
+| Debian avec bureau | `GAMING` | 3 | 3 | 3 | 3 |
+| Debian avec bureau | `CREATIVE` | 3 | 3 | 3 | 3 |
+| Debian avec bureau | `DEVELOPMENT` | 4 | 4 | 4 | 4 |
+| Debian avec bureau | `EDUCATION` | 4 | 3 | 3 | 3 |
+
+**Résultat.** Entre les deux codeurs : 12 accords exacts sur 18 (67 %),
+18 sur 18 à un point près, aucun écart de 2 ou plus. En ajoutant les cinq
+cases `EDUCATION` recodées le 16/11/2026 : 17 accords sur 23 (74 %).
+
+**Arbitrages**
+
+- **Xubuntu, `GAMING` et `CREATIVE` : 2 → 3.** Les deux codeurs donnent 3.
+  Une vocation de légèreté ne rend pas un usage exigeant « à
+  contre-emploi » : elle est déjà portée par `is_lightweight` et par la
+  phase 1 du moteur. La grille (§4.5) est précisée en ce sens.
+- **Xubuntu, difficulté : 1 maintenu.** Les deux codeurs donnent 2, parce
+  que la documentation décrit l'activation du dépôt `restricted` si
+  l'option « logiciels tiers » n'a pas été cochée. Cette option est
+  proposée par l'installateur : elle ne déclenche pas le niveau 2
+  (grille §3, options de l'installateur), comme pour Linux Mint (§3).
+- **Fedora Workstation, difficulté : 3 maintenu.** Les deux codeurs donnent
+  2. Les codecs et le pilote NVIDIA demandent des dépôts tiers après
+  l'installation, critère du niveau 3 ; la règle retient le niveau le plus
+  élevé dont un critère est vérifié.
+- **Fedora Workstation, `GAMING` : 3.** Steam et le pilote NVIDIA
+  demandent l'activation du dépôt tiers RPM Fusion : critère de la note 3.
+- **Debian avec bureau, difficulté : 3 → 4.** L'installateur impose le
+  choix de l'environnement de bureau, critère du niveau 4. L'hésitation
+  3-4 consignée au relevé est tranchée par la règle du niveau le plus
+  élevé.
+- **`EDUCATION` (Xubuntu, Fedora, Debian) : 3 maintenu.** Un logiciel
+  éducatif présent dans les dépôts officiels (GCompris) ne suffit pas pour
+  4 : il l'est dans presque tout le catalogue, et l'axe ne discriminerait
+  plus (test de discrimination, grille §4.2).
+- **Xubuntu, `DEVELOPMENT` : 4 maintenu.** L'outillage de développement
+  est disponible dans les dépôts officiels et fonctionne sans
+  configuration : critère de la note 4.
+
+**Limite.** Les deux membres avaient déjà codé ces distributions ensemble
+avant le contrôle (grille §5.3).
 
 ---
 
@@ -185,6 +275,7 @@ l'obtenir varie — et c'est cette différence que l'utilisateur ressent.
 | Fedora Workstation | oui | Dépôt tiers RPM Fusion à activer dans Logiciels, graphique |
 | CachyOS | oui | Proposé par l'installateur |
 | Zorin OS Education | oui | Intégré à l'installation |
+| Xubuntu | oui | Option « logiciels tiers » de l'installateur, graphique |
 
 **⚠ Libellés à confirmer page par page.** Ils décrivent la politique de
 chaque projet telle qu'elle ressort du relevé, mais chacun doit être
@@ -199,12 +290,15 @@ Fedora Workstation est rattachée depuis V5 :
 
 | # | À faire | Où |
 |---|---|---|
-| 1 | Remplacer les sources Fedora non officielles (difficulté et `GAMING`) | §3, §4 |
+| 1 | ~~Remplacer les sources Fedora non officielles~~ : documentation Fedora sur les dépôts tiers | §3, §4 |
 | 2 | Compléter le fait observé de Zorin OS Education | §3 |
 | 3 | ~~Trancher le critère d'Ubuntu Studio~~ : recodée à 1, base corrigée par V5 | §3 |
 | 4 | Confirmer les valeurs héritées de Zorin Core par l'édition Education | §1, §2 |
 | 5 | Rattacher chaque `install_method` à une URL officielle | §5 |
 | 6 | Justifier la note 1 de CachyOS / `EDUCATION` | §4 |
+| 7 | Corriger en base les poids de Fedora Workstation (`GAMING` 3, `CREATIVE` 3) par une migration | §4 |
+| 8 | Recoder la difficulté de CachyOS : même hésitation 3-4 que Debian, tranchée à 4 pour Debian | §3 |
+| 9 | Recoder antiX et Lubuntu en jeu et en création selon la règle de légèreté de la grille (§4.5), avant leur intégration | §4 |
 
-Les seize distributions restantes du relevé seront intégrées
+Les quinze distributions restantes du relevé seront intégrées
 ultérieurement, selon la même méthode.
