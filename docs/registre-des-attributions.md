@@ -116,7 +116,7 @@ lui-même viser le matériel modeste ou ancien.
 
 | Distribution | `is_lightweight` | Fait observé | Source |
 |---|---|---|---|
-| Xubuntu | **TRUE** | « lightweight enough to run on moderately old machines » | [URL de la page officielle] |
+| Xubuntu | **TRUE** | « lightweight enough to run on moderately old machines » | https://xubuntu.org/ |
 | Linux Mint, Ubuntu Studio, Fedora Workstation, CachyOS, Zorin OS Education | FALSE | Aucune vocation de légèreté annoncée | Pages officielles du §1 |
 
 MX Linux, candidate relevée, reste à FALSE faute de page officielle
