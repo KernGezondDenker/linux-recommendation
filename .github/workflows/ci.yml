@@ -77,7 +77,12 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-catalog-service-
 
-      - name: Lancer les tests
+      - name: Lancer les tests (profils mysql et mongo)
+        # Le contrat commun des deux bases (#143) tourne ici :
+        # JpaRepositoryAdaptersIntegrationTest (profil mysql) et
+        # MongoRepositoryAdaptersIntegrationTest (profil mongo) passent les
+        # mêmes tests, jusqu'à la réponse JSON de l'API. Testcontainers y
+        # démarre mysql:8.4 et mongo:7 : Docker est préinstallé sur ubuntu-latest.
         working-directory: catalog-service
         run: ./mvnw -B test
 
