@@ -19,6 +19,7 @@
 | 2.8 | Déploiement continu sur la VM par SSH, après chaque release (§9.1, §9.3, annexe B.6) |
 | 2.9 | Règle des motifs précisée : un critère nul reste muet sur une échelle ascendante, mais l'écart de compétence nul produit un motif, son échelle se terminant à zéro (§2.3, US-06) |
 | 2.10 | Tests lancés une seule fois par release, avant toute publication d'image (§9.2, annexe B.6) |
+| 2.11 | Critère de légèreté (US #170) : bonus de +10 sur demande explicite, étendue du score brut portée de 115 à 125 points, exemple chiffré recalculé avec Xubuntu (§2.3) ; axe `LEGACY_HARDWARE` écarté au profit d'une case à cocher (§2.4) ; colonne `is_lightweight` (§6.2) |
 
 **Documents associés**
 
@@ -131,10 +132,11 @@ si architecture 32 bits : distribution.supports_32bit = true
 | Écart de compétence | `−10 × \|difficulty_level − niveau_déclaré\|` | −40 à 0 |
 | Confort matériel | `+10` si RAM ≥ `recommended_ram_mb` | 0 à +10 |
 | Pilotes graphiques | Table de correspondance ci-dessous | −15 à +10 |
+| Légèreté | `+10` si l'utilisateur la demande et si la distribution est légère (table ci-dessous) | 0 à +10 |
 
 **Critère de l'écart de compétence — symétrie assumée.** La valeur absolue pénalise l'écart dans les deux sens : une distribution plus facile que le niveau déclaré est pénalisée autant qu'une distribution plus difficile du même écart. Le critère mesure donc l'**adéquation** et non la seule difficulté. Le meilleur résultat possible est zéro, atteint lorsque la difficulté égale exactement le niveau déclaré ; il n'existe aucun bonus sur ce critère. Un traitement asymétrique — `max(0, difficulté − niveau)`, qui ne pénaliserait que le dépassement — a été envisagé et écarté : il reviendrait à considérer qu'aucune distribution n'est jamais trop simple, ce que l'intention d'apprentissage évoquée au §11 contredit.
 
-**Critère du confort matériel — valeurs binaires.** Ce critère ne prend que deux valeurs, 0 ou +10 ; aucune valeur intermédiaire n'existe. Une machine dont la mémoire se situe entre le minimum et le recommandé obtient 0. L'effet de seuil est assumé : ce critère ne pèse que 10 points sur une étendue de 115, et lisser la transition compliquerait la formule pour un gain négligeable. Lorsque la mémoire recommandée n'est pas publiée, le critère vaut 0 : on ne peut pas affirmer qu'une machine dépasse un seuil qui n'existe pas.
+**Critère du confort matériel — valeurs binaires.** Ce critère ne prend que deux valeurs, 0 ou +10 ; aucune valeur intermédiaire n'existe. Une machine dont la mémoire se situe entre le minimum et le recommandé obtient 0. L'effet de seuil est assumé : ce critère ne pèse que 10 points sur une étendue de 125, et lisser la transition compliquerait la formule pour un gain négligeable. Lorsque la mémoire recommandée n'est pas publiée, le critère vaut 0 : on ne peut pas affirmer qu'une machine dépasse un seuil qui n'existe pas.
 
 **Critère des pilotes graphiques — table de correspondance.** Le critère est exprimé sous forme de table plutôt qu'en prose, afin qu'aucune combinaison ne reste indéfinie.
 
@@ -151,7 +153,18 @@ Justification : pour un utilisateur débutant, la fourniture du pilote fait la d
 
 Chaque case de cette table fait l'objet d'un test unitaire dédié, garantissant qu'aucune situation n'est omise.
 
-Les amplitudes constituent le véritable choix d'analyse. Usage et compétence pèsent à égalité : ce sont les deux dimensions que le questionnaire existe pour capter. Les pilotes viennent ensuite, leur effet étant réel mais limité aux possesseurs de matériel concerné. Le confort matériel ferme la marche, le matériel ne discriminant presque rien sur une machine récente — ce que les filtres de la phase 1 traitent déjà.
+**Critère de légèreté : table de correspondance.** Le questionnaire comporte une case facultative, « Je veux un système léger et réactif, quelle que soit ma machine » (§2.4). Le critère croise cette réponse avec le fait `is_lightweight` de la distribution (§6.2) :
+
+| | Distribution légère | Distribution non légère |
+|---|---|---|
+| Case cochée | **+10** | **0** |
+| Case non cochée | **0** | **0** |
+
+Le critère n'agit que sur demande et ne retire jamais de points : pour un utilisateur qui ne coche pas la case, le score brut et le classement sont exactement ceux que donneraient les quatre autres critères. L'amplitude est volontairement bornée à 10 points, le quart du critère d'usage : le souhait départage des distributions proches, il ne compense pas un écart d'usage important. Enfin, `is_lightweight` traduit une vocation annoncée par le projet et non de faibles exigences matérielles, que la phase 1 et le confort matériel prennent déjà en compte (grille de codage, §5.6).
+
+Comme pour les pilotes, chaque case de la table a son test unitaire.
+
+Les amplitudes constituent le véritable choix d'analyse. Usage et compétence pèsent à égalité : ce sont les deux dimensions que le questionnaire existe pour capter. Les pilotes viennent ensuite, leur effet étant réel mais limité aux possesseurs de matériel concerné. Le confort matériel et la légèreté ferment la marche : le premier parce que le matériel ne discrimine presque rien sur une machine récente (les filtres de la phase 1 traitent déjà ce point), la seconde parce qu'elle exprime une préférence et non un besoin.
 
 Le critère d'usage retient une **moyenne** et non une somme : une somme ferait croître le score avec le simple nombre de cases cochées, un utilisateur sélectionnant cinq usages obtenant jusqu'à 200 points sur ce seul critère et écrasant tous les autres.
 
@@ -165,34 +178,49 @@ Elle reste valable si l'étendue de l'échelle de notation venait à changer.
 
 Deux cas limites sont traités explicitement dans le code : aucun usage coché rend 0 sur ce critère, et un code d'usage absent de la matrice compte pour le poids minimal — un trou de documentation doit peser **contre** la distribution plutôt que passer inaperçu.
 
-**Phase 3 — Normalisation et restitution.** Le score brut s'étend de −55 à +60, soit une étendue de 115 points :
+**Phase 3 — Normalisation et restitution.** Le score brut s'étend de −55 à +70, soit une étendue de 125 points :
 
 ```
-score_final = (score_brut + 55) / 115 × 100
+score_final = (score_brut + 55) / 125 × 100
 ```
 
 Cette transformation est affine et croissante : elle **ne modifie aucun classement** et sert uniquement à l'affichage, un score négatif n'ayant pas de sens pour l'utilisateur. Le tri est d'ailleurs opéré sur le score brut.
 
-Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère ne produit un motif que lorsqu'il porte une information. Les critères dont l'échelle commence à zéro — usage, confort matériel — restent muets quand leur contribution est nulle : il n'y a rien à annoncer à l'utilisateur. Le critère d'écart de compétence a l'échelle inverse, de −40 à 0 : une valeur nulle y signifie une correspondance exacte entre la difficulté de la distribution et le niveau déclaré, soit l'information la plus favorable du barème. Elle produit donc un motif.
+Le minimum correspond à 0 (usage) − 40 (compétence) + 0 (confort) − 15 (pilotes) + 0 (légèreté), le maximum à 40 + 0 + 10 + 10 + 10. Avant l'ajout du critère de légèreté, le maximum était de +60 et l'étendue de 115 points : à score brut égal, le score affiché est donc légèrement plus bas qu'auparavant, sans effet sur l'ordre. Conséquence à connaître : un score de 100 suppose que tous les bonus s'appliquent. Un utilisateur qui ne coche pas la case de légèreté ne peut pas dépasser 92, soit (60 + 55) / 125.
 
-**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia ». Les cinq distributions du catalogue passent la phase 1.
+Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère ne produit un motif que lorsqu'il porte une information. Les critères dont l'échelle commence à zéro — usage, confort matériel, légèreté — restent muets quand leur contribution est nulle : il n'y a rien à annoncer à l'utilisateur. Le critère d'écart de compétence a l'échelle inverse, de −40 à 0 : une valeur nulle y signifie une correspondance exacte entre la difficulté de la distribution et le niveau déclaré, soit l'information la plus favorable du barème. Elle produit donc un motif. Le motif de légèreté, « Un système léger et réactif, comme vous l'avez demandé. », n'apparaît ainsi que lorsque le bonus est accordé.
 
-| | Ubuntu Studio | CachyOS | Zorin OS Education | Linux Mint | Fedora Workstation |
-|---|---|---|---|---|---|
-| Usage | (4,5−1)/4 × 40 = **+35** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (4−1)/4 × 40 = **+30** | (3−1)/4 × 40 = **+20** |
-| Compétence | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** |
-| Confort matériel | 0 *(recommandé : 16384)* | **+10** | 0 *(non publié)* | 0 *(non publié)* | **+10** |
-| Pilotes | **+10** | **+10** | **+10** | **−15** | **−15** |
-| Score brut | **35** | **40** | **25** | **5** | **5** |
-| **Score final** | **78** | **83** | **70** | **52** | **52** |
+**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. Les six distributions du catalogue passent la phase 1.
 
-Les trois résultats retournés sont donc CachyOS, Ubuntu Studio et Zorin OS Education. Linux Mint et Fedora Workstation sont à égalité à la quatrième place, sans effet sur les résultats retournés.
+| | Ubuntu Studio | CachyOS | Zorin OS Education | Linux Mint | Fedora Workstation | Xubuntu |
+|---|---|---|---|---|---|---|
+| Usage | (4,5−1)/4 × 40 = **+35** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (4−1)/4 × 40 = **+30** | (3−1)/4 × 40 = **+20** | (3,5−1)/4 × 40 = **+25** |
+| Compétence | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** |
+| Confort matériel | 0 *(recommandé : 16384)* | **+10** | 0 *(non publié)* | 0 *(non publié)* | **+10** | **+10** |
+| Pilotes | **+10** | **+10** | **+10** | **−15** | **−15** | **+10** |
+| Légèreté *(case non cochée)* | 0 | 0 | 0 | 0 | 0 | 0 |
+| Score brut | **35** | **40** | **25** | **5** | **5** | **35** |
+| **Score final** | **72** | **76** | **64** | **48** | **48** | **72** |
 
-**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que quatrième, à égalité avec Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
+Les trois résultats retournés sont donc CachyOS, Ubuntu Studio et Xubuntu, ces deux dernières à égalité. Zorin OS Education est quatrième ; Linux Mint et Fedora Workstation suivent, à égalité, sans effet sur les résultats retournés.
 
-**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (87), suivie de Fedora Workstation (74) et d'Ubuntu Studio (65). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur quatre. Une égalité de score n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Le cas se présente dans l'exemple ci-dessus (Linux Mint et Fedora Workstation à 52), hors des trois premiers. Cette dette est consignée.
+**Le même profil, case de légèreté cochée.** Seule Xubuntu est légère : elle seule gagne 10 points, les cinq autres scores ne bougent pas.
 
-Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
+| | Score brut | Score final | Rang |
+|---|---|---|---|
+| Xubuntu | 35 + 10 = **45** | **80** | 1 *(2ᵉ à égalité sans la case)* |
+| CachyOS | **40** | **76** | 2 |
+| Ubuntu Studio | **35** | **72** | 3 |
+
+Xubuntu passe devant CachyOS, dont elle n'était séparée que de 5 points : le souhait départage deux distributions proches, ce qui est le rôle attendu du critère.
+
+Les chiffres des deux tableaux sont vérifiés par `ScoringEngineTest`. Ils reposent sur les poids présents en base à ce jour. Le contrôle par double codage a retenu 3 au lieu de 2 pour Fedora Workstation en création (registre des attributions, §4) ; une fois la migration de correction appliquée, son score passera de 48 à 52 dans cet exemple, sans modifier les trois résultats retournés.
+
+**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que cinquième, à égalité avec Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
+
+**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (68), cinquième au niveau 2, puis d'Ubuntu Studio (60). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Une égalité de score n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Depuis l'ajout de Xubuntu, le cas touche les résultats retournés. Au niveau 2, il fixe seulement l'ordre d'Ubuntu Studio et de Xubuntu (72 chacune). Au niveau 3, les deux sont à égalité à la troisième place (60) et Xubuntu n'est pas présentée, pour la seule raison qu'elle suit Ubuntu Studio dans le catalogue. Cette dette est consignée (§11).
+
+Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
 ### 2.4 Cas d'usage du questionnaire
 
@@ -210,7 +238,13 @@ Trois tests ont présidé à cette sélection, détaillés dans `docs/grille-de-
 
 Ce troisième test a conduit à écarter un axe `LEARNING` (« apprendre et maîtriser Linux ») initialement retenu : une distribution adaptée à l'apprentissage du système est par construction une distribution exigeante, donc à `difficulty_level` élevé. L'axe aurait compté la difficulté une seconde fois. Le premier codage du catalogue l'a confirmé, les notes attribuées suivant la vocation pédagogique et non l'exigence technique. Il a été remplacé par `EDUCATION`, qui décrit ce qui était réellement mesuré.
 
-Un sixième axe, `LEGACY_HARDWARE`, reste en attente de décision : son intérêt et le risque de redondance avec les filtres de la phase 1 sont documentés dans la grille de codage.
+Un sixième axe, `LEGACY_HARDWARE` (« je veux un système le plus léger possible »), a également été écarté (décision #72, grille de codage §4.3). Entré dans la moyenne des poids, il aurait pu peser jusqu'à +40 points, alors que la phase 1 et le confort matériel avantagent déjà les distributions peu exigeantes sur une machine modeste.
+
+Le besoin est réel, mais c'est une **intention** et non un usage. Il fait donc l'objet d'une question distincte, une case à cocher facultative et décochée par défaut :
+
+> « Je veux un système léger et réactif, quelle que soit ma machine »
+
+La réponse est transmise à `POST /api/v1/recommendations` dans le champ booléen `prefersLightweight` ; un appel sans ce champ équivaut à une case non cochée. Son effet sur le score est décrit au §2.3 (critère de légèreté).
 
 ### 2.5 Contrainte de cohérence entre la difficulté et le questionnaire
 
@@ -489,13 +523,21 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Colonnes nullables pour les exigences non publiées.** Lorsqu'un projet ne documente pas une exigence minimale, la colonne vaut `NULL` et le filtre correspondant est neutralisé (§2.3). Ces colonnes sont donc déclarées `Integer` et non `int` côté Java : un `int` aurait silencieusement converti l'absence de donnée en zéro.
 
+**Vocation de légèreté : un fait, non une note.** La colonne `distribution.is_lightweight` (`BOOLEAN NOT NULL DEFAULT FALSE`, migration `V6__ajouter_is_lightweight.sql`) indique si le projet annonce lui-même viser le matériel modeste ou ancien. Le critère observable est défini dans la grille de codage (§5.6) et la citation officielle consignée au registre des attributions (§2). Trois choix :
+
+- **Un booléen sur `distribution`, non un poids dans `distribution_use_case`.** La légèreté ne dépend que de la distribution, pas d'un couple avec un cas d'usage.
+- **Non nullable, contrairement aux exigences matérielles.** Une exigence non publiée est une inconnue ; une vocation qui n'est annoncée nulle part est, par définition du critère, absente. `FALSE` est alors la valeur exacte et non un défaut par ignorance.
+- **Jamais déduite de `min_ram_mb`.** Des exigences basses ne suffisent pas : les en déduire ferait compter le matériel deux fois (§2.3).
+
+À ce stade, seule Xubuntu porte la valeur `TRUE`. Côté MongoDB, l'attribut est le champ `isLightweight` des documents de la collection `distributions`.
+
 **Actions référentielles explicites.** `CASCADE` lorsque l'enfant n'a pas d'existence propre sans son parent, `RESTRICT` sur les tables de référence pour empêcher une suppression accidentelle, `SET NULL` sur l'historique afin qu'une session conserve sa valeur de trace même si la distribution est retirée du catalogue.
 
 **Exception au typage des clés.** Les clés primaires sont des `BIGINT` (`Long` côté Java), à une exception près : `use_case.id` et la clé étrangère `distribution_use_case.use_case_id` sont des `INT` (`Integer` côté Java). Le commentaire en tête de `V1__init_schema.sql` annonce `BIGINT` pour toutes les clés ; une migration déjà appliquée ne se modifie pas, l'écart est donc consigné ici.
 
 ### 6.3 Constitution du catalogue
 
-**Volumétrie visée** : une quinzaine de distributions documentées avec soin plutôt qu'une centaine renseignées approximativement. Cinq sont documentées à ce stade.
+**Volumétrie visée** : une quinzaine de distributions documentées avec soin plutôt qu'une centaine renseignées approximativement. Six sont documentées à ce stade.
 
 **Critère de sélection** : le catalogue doit couvrir l'ensemble des axes des grilles d'évaluation - toute l'étendue des niveaux de difficulté, les deux politiques de pilotes graphiques, des distributions très légères comme des distributions exigeantes, et au moins une cible explicite par cas d'usage, à l'exception de `OFFICE` (grille de codage, §4.2). Un catalogue composé uniquement de distributions grand public produirait des scores voisins et un moteur incapable de différencier les profils.
 

@@ -86,13 +86,25 @@ private static DistributionCandidate fedora() {
                 Map.of("OFFICE", 4, "CREATIVE", 2));
     }
 
+    private static DistributionCandidate xubuntu() {
+        return xubuntu(true);
+    }
+
+    // V7. le parametre sert au test de non-regression : "le meme catalogue,
+    // sans le fait is_lightweight"
+    private static DistributionCandidate xubuntu(boolean isLightweight) {
+        return new DistributionCandidate(6L, "Xubuntu",
+                1024, 2048, 9, null, null, 1, true, false, isLightweight,
+                Map.of("OFFICE", 4, "CREATIVE", 3));
+    }
+
     /** 8192 Mo, GPU NVIDIA, niveau 2, usages bureautique + jeu. */
     private static UserProfile referenceProfile() {
         return new UserProfile(8192, 256, 8000, 4, false, true, 2,
                 Set.of("OFFICE", "GAMING"), false);
     }
 
-    /** Exemple du cahier des charges v2.3 */
+    /** Exemple du cahier des charges, section 2.3 (v2.11) */
     private static UserProfile creativeProfile() {
         return new UserProfile(8192, 256, 2400, 4, false, true, 2,
                 Set.of("OFFICE", "CREATIVE"), false);
@@ -306,12 +318,12 @@ private static DistributionCandidate fedora() {
     }
 
     @Nested
-    @DisplayName("Exemple complet du cahier des charges v2.5, section 2.3")
+    @DisplayName("Exemple complet du cahier des charges v2.11, section 2.3")
     class SpecificationExample {
         // Profil commun a tous ces tests (creativeProfile) :
         //   8192 Mo, 256 Go, 2400 MHz, 4 coeurs, GPU NVIDIA, niveau 2,
         //   usages coches : bureautique (OFFICE) + creation (CREATIVE).
-        // Les cinq distributions passent la phase 1 (filtres).
+        // Les six distributions passent la phase 1 (filtres).
         // Normalisation : score final = (brut + 55) / 125 x 100, arrondi
         // (etendue 125 depuis le bonus de legerete, us #170). La case
         // n'est pas cochee : les bruts et le classement ne bougent pas,
@@ -385,16 +397,51 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Le classement retient  CachyOS, Ubuntu Studio puis Zorin OS Education")
+        @DisplayName("Xubuntu obtient 72 (case de legerete non cochee)")
+        void xubuntuScores72() {
+            //   usage      moyenne(4, 3) = 3,5  ->  (3,5-1)/4 x 40 = +25
+            //   competence -10 x |1-2|                           = -10
+            //   confort    8192 >= 2048 (RAM recommandee)        = +10
+            //   pilotes    niveau 2, GPU proprietaire, fournis   = +10
+            //   legerete   case non cochee                       =   0
+            //   brut = 35  ->  (35+55)/125 x 100 = 72
+            var result = ScoringEngine.score(xubuntu(), creativeProfile());
+            assertThat(result.rawScore()).isEqualTo(35);
+            assertThat(result.finalScore()).isEqualTo(72);
+        }
+
+        // le catalogue dans l'ordre des id : a score egal, c'est cet ordre
+        // qui departage (tri stable, dette consignee au §2.3)
+        private List<DistributionCandidate> catalogue() {
+            return List.of(linuxMintV23(), ubuntuStudio(), fedora(), cachyOs(), zorin(), xubuntu());
+        }
+
+        @Test
+        @DisplayName("Le classement retient CachyOS, Ubuntu Studio puis Xubuntu")
         void rankingIsCorrect() {
-            // Entree volontairement melangee : si le moteur ne triait pas,
-            // le test echouerait. Seuls les trois meilleurs sont retournes
-            var result = ScoringEngine.recommend(
-                    List.of(cachyOs(), ubuntuStudio(), linuxMintV23(), zorin(), fedora()), creativeProfile()).results();
+            // cachyos est 4e en entree et 1re en sortie : si le moteur ne
+            // triait pas, le test echouerait. Ubuntu Studio et Xubuntu sont
+            // a egalite (brut 35). Seuls les trois meilleurs sont retournes
+            var result = ScoringEngine.recommend(catalogue(), creativeProfile()).results();
 
             assertThat(result)
                     .extracting(s -> s.distribution().name())
-                    .containsExactly("CachyOS", "Ubuntu Studio", "Zorin OS Education");
+                    .containsExactly("CachyOS", "Ubuntu Studio", "Xubuntu");
+        }
+
+        @Test
+        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 68, Ubuntu Studio 60 (egalite avec Xubuntu)")
+        void rankingAtSkillLevelThree() {
+            // analyse de sensibilite du §2.3 : meme profil, niveau 3
+            var niveau3 = new UserProfile(8192, 256, 2400, 4, false, true, 3,
+                    Set.of("OFFICE", "CREATIVE"), false);
+
+            var result = ScoringEngine.recommend(catalogue(), niveau3).results();
+
+            assertThat(result)
+                    .extracting(s -> s.distribution().name() + " " + s.finalScore())
+                    .containsExactly("CachyOS 80", "Fedora Workstation 68", "Ubuntu Studio 60");
+            assertThat(ScoringEngine.score(xubuntu(), niveau3).finalScore()).isEqualTo(60);
         }
 
         @Test
@@ -412,18 +459,8 @@ private static DistributionCandidate fedora() {
     @DisplayName("Critere de legerete - une case de la table 2 x 2 par test (us #170)")
     class LightweightCriterion {
 
-        // xubuntu reelle (V7) pour la distribution legere, mint (V2) pour
-        // la non legere. exigences materielles reprises du catalogue, poids
-        // reduits aux cas utiles
-        private DistributionCandidate xubuntu() {
-            return xubuntu(true);
-        }
-
-        private DistributionCandidate xubuntu(boolean isLightweight) {
-            return new DistributionCandidate(6L, "Xubuntu",
-                    1024, 2048, 9, null, null, 1, true, false, isLightweight,
-                    Map.of("OFFICE", 4, "CREATIVE", 3));
-        }
+        // xubuntu (V7) pour la distribution legere, mint (V2) pour la non
+        // legere
 
         // nom, brut et score affiche de chaque resultat, dans l'ordre
         private List<String> summary(ScoringEngine.Recommendation r) {
