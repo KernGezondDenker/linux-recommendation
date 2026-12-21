@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 # Maven Central répond parfois 429 (trop de requêtes), comme sur la release PR 71.
 # Par défaut, Maven retente 3 fois (5 + 10 + 15 s) : insuffisant. 6 tentatives = 105 s max (#195).
@@ -41,7 +42,10 @@ jobs:
         run: ./mvnw -B test
 
       - name: Enregistrer le cache Maven
-        if: github.event_name == 'push' && steps.cache-restore.outputs.cache-hit != 'true'
+        # Seul le run autonome "CI" écrit le cache : appelé par release-please.yml
+        # sur le même push, ce workflow tenterait d'enregistrer la même clé (#196).
+        # Dépend du name: de la ligne 1, à garder synchronisé.
+        if: github.event_name == 'push' && github.workflow == 'CI' && steps.cache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -78,7 +82,10 @@ jobs:
         run: ./mvnw -B test
 
       - name: Enregistrer le cache Maven
-        if: github.event_name == 'push' && steps.cache-restore.outputs.cache-hit != 'true'
+        # Seul le run autonome "CI" écrit le cache : appelé par release-please.yml
+        # sur le même push, ce workflow tenterait d'enregistrer la même clé (#196).
+        # Dépend du name: de la ligne 1, à garder synchronisé.
+        if: github.event_name == 'push' && github.workflow == 'CI' && steps.cache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
