@@ -13,10 +13,10 @@ import org.testcontainers.utility.DockerImageName;
 // contexte de test mis en cache retrouve son conteneur d'une classe a
 // l'autre.
 //
-// mongo:7 comme annonce au §5.1 du cahier. le jour ou un service mongo
-// entre dans docker-compose.yml (demonstration #141), sa version doit
-// etre la meme qu'ici : tester sur une autre version ne prouverait
-// rien pour la production.
+// mongo:7 comme annonce au §5.1 du cahier, et comme le service mongo
+// de docker-compose.yml (#142). si la version change la-bas, elle
+// change ici aussi : tester sur une autre version que celle de la
+// demonstration ne prouverait rien pour elle.
 @TestConfiguration(proxyBeanMethods = false)
 public class MongoTestcontainersConfiguration {
 
