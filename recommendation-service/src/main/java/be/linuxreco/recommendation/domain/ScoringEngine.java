@@ -22,7 +22,7 @@ public final class ScoringEngine
             DistributionCandidate distribution,
             int rawScore,
             int finalScore,
-            List<String> reasons
+            List<Reason> reasons
     ) {
     }
 
@@ -135,19 +135,27 @@ public final class ScoringEngine
 
         int raw = usage + skill + comfort + driver;
 
-        List<String> reasons = new ArrayList<>();
-        if (usage   > 0) reasons.add("correspond a vos usages (+" + usage + ")");
-        if (skill   < 0) reasons.add("ecart avec votre niveau declare (" + skill + ")");
-        if (skill  == 0) reasons.add("correspond a votre niveau declare");
-        // skill == 0 produit un motif, contrairement aux autres criteres
-        // nuls (§2.3, v2.9). son echelle va de -40 a 0 : zero n'y est pas
+        List<Reason> reasons = new ArrayList<>();
+        if (usage   > 0) reasons.add(Reason.USAGE_MATCH);
+        // l'ecart de competence produit TOUJOURS un motif, y compris quand il est nul (§2.3, v2.9).
+        // Son échelle va de -40 à 0 : zéro n'y est pas
         // l'absence de contribution mais la correspondance EXACTE entre la
         // difficulte et le niveau declare - l'information la plus
         // favorable du bareme. la taire reviendrait a cacher la meilleure
         // nouvelle
-        if (comfort > 0) reasons.add("votre machine depasse la configuration recommandee (+" + comfort + ")");
-        if (driver  > 0) reasons.add("pilotes graphiques inclus (+" + driver + ")");
-        if (driver  < 0) reasons.add("pilotes graphiques a installer manuellement (" + driver + ")");
+
+        // on compare les niveaux eux-memes : skillScore() prend une valeur
+        // absolue et perd le sens de l'ecart
+        if (d.difficultyLevel() > p.skillLevel()) {
+            reasons.add(Reason.SKILL_HARDER);
+        } else if (d.difficultyLevel() < p.skillLevel()) {
+            reasons.add(Reason.SKILL_EASIER);
+        } else {
+            reasons.add(Reason.SKILL_MATCH);
+        }
+        if (comfort > 0) reasons.add(Reason.HARDWARE_COMFORT);
+        if (driver  > 0) reasons.add(Reason.DRIVERS_INCLUDED);
+        if (driver  < 0) reasons.add(Reason.DRIVERS_MANUAL);
 
         // List.copyOf rend la liste non modifiable : personne ne pourra
         // ajouter un motif apres coup

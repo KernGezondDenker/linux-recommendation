@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.EnumSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -400,7 +401,7 @@ private static DistributionCandidate fedora() {
             // NVIDIA : le motif correspondant doit apparaitre dans la reponse.
             var result = ScoringEngine.score(ubuntuStudio(), creativeProfile());
             assertThat(result.reasons()).isNotEmpty();
-            assertThat(result.reasons()).anyMatch(r -> r.contains("pilotes graphiques inclus"));
+            assertThat(result.reasons()).contains(Reason.DRIVERS_INCLUDED);
         }
     }
 
@@ -498,7 +499,7 @@ private static DistributionCandidate fedora() {
             // 2 : l'ecart est nul, donc le critere vaut 0
             var result = ScoringEngine.score(mint(), referenceProfile());
 
-            assertThat(result.reasons()).anyMatch(r -> r.contains("correspond a votre niveau declare"));
+            assertThat(result.reasons()).contains(Reason.SKILL_MATCH);
         }
 
         @Test
@@ -509,7 +510,60 @@ private static DistributionCandidate fedora() {
             var sansUsage = new UserProfile(8192, 256, 8000, 4, false, true, 2, Set.of());
             var result = ScoringEngine.score(mint(), sansUsage);
 
-            assertThat(result.reasons()).noneMatch(r -> r.contains("correspond a vos usages"));
+            assertThat(result.reasons()).doesNotContain(Reason.USAGE_MATCH);
+        }
+    }
+
+    @Nested
+    @DisplayName("RG-03 : motifs")
+    class Reasons {
+
+        @Test
+        @DisplayName("Une distribution plus difficile que le niveau declare produit SKILL_HARDER")
+        void harderDistributionProducesSkillHarder() {
+            // fedora : difficulte 3 ; referenceProfile : niveau 2 -> 3 > 2
+            var result = ScoringEngine.score(fedora(), referenceProfile());
+
+            assertThat(result.reasons()).contains(Reason.SKILL_HARDER);
+            // les deux AUTRES motifs de competence doivent etre absents
+            assertThat(result.reasons()).doesNotContain(Reason.SKILL_MATCH, Reason.SKILL_EASIER);
+        }
+
+        @Test
+        @DisplayName("Une distribution plus facile que le niveau declare produit SKILL_EASIER")
+        void easierDistributionProducesSkillEasier() {
+            // ubuntuStudio : difficulte 1 ; referenceProfile : niveau 2 -> 1 < 2
+            var result = ScoringEngine.score(ubuntuStudio(), referenceProfile());
+
+            assertThat(result.reasons()).contains(Reason.SKILL_EASIER);
+            // les deux AUTRES motifs de competence doivent etre absents
+            assertThat(result.reasons()).doesNotContain(Reason.SKILL_MATCH, Reason.SKILL_HARDER);
+        }
+
+        @Test
+        @DisplayName("Il y a toujours exactement un motif de competence")
+        void exactlyOneSkillReason() {
+            Set<Reason> skillReasons = EnumSet.of(Reason.SKILL_MATCH, Reason.SKILL_HARDER, Reason.SKILL_EASIER);
+
+            for (var distribution : List.of(mint(), fedora(), ubuntuStudio())) {
+                var result = ScoringEngine.score(distribution, referenceProfile());
+
+                assertThat(result.reasons())
+                    .as(distribution.name())
+                    .filteredOn(skillReasons::contains)
+                    .hasSize(1);
+            }
+        }
+
+        @Test
+        @DisplayName("Pilote absent pour un debutant : DRIVERS_MANUAL")
+        void beginnerWithoutDriversProducesDriversManual() {
+            // arch : pilotes non fournis ; referenceProfile : carte NVIDIA, niveau 2 (debutant, <= 2) -> -15
+            var result = ScoringEngine.score(arch(), referenceProfile());
+
+            assertThat(result.reasons()).contains(Reason.DRIVERS_MANUAL);
+            // le motif contraire doit etre absent
+            assertThat(result.reasons()).doesNotContain(Reason.DRIVERS_INCLUDED);
         }
     }
 }
