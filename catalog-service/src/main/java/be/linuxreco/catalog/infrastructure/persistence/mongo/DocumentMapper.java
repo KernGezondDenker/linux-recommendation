@@ -42,6 +42,7 @@ final class DocumentMapper {
                 d.difficultyLevel(),
                 d.shipsProprietaryDrivers(),
                 d.supports32bit(),
+                d.isLightweight(),
                 d.useCaseWeights() == null ? Map.of() : d.useCaseWeights());
     }
 

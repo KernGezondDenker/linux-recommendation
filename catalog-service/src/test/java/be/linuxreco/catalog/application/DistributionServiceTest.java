@@ -48,7 +48,7 @@ class DistributionServiceTest {
         return new Distribution(
                 1L, name, "1.0", "description", "GNOME",
                 minRamMb, 4096, 20, minCpuMhz, 2,
-                3, true, false, Map.of("OFFICE", 3));
+                3, true, false, false, Map.of("OFFICE", 3));
     }
 
     @Test
@@ -71,7 +71,7 @@ class DistributionServiceTest {
         try {
             new Distribution(1L, "invalide", "1.0", "d", "GNOME",
                     1024, 2048, 20, 1000, 2,
-                    9, false, false, Map.of());
+                    9, false, false, false, Map.of());
             throw new AssertionError("une exception aurait du etre levee");
         } catch (IllegalArgumentException expected) {
             assertThat(expected).hasMessageContaining("entre 1 et 5");

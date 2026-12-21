@@ -62,6 +62,10 @@ public class DistributionController {
             int difficultyLevel,
             boolean shipsProprietaryDrivers,
             boolean supports32bit,
+            // nouveau champ (#174), lu par recommendation-service en #175
+            // pour le bonus de legerete. ajouter un champ ne casse aucun
+            // client : CatalogClient ignore deja ceux qu'il ne lit pas
+            boolean isLightweight,
             Map<String, Integer> useCaseWeights
     ) {
 
@@ -73,7 +77,7 @@ public class DistributionController {
                     source.minStorageGb(), source.minCpuMhz(),
                     source.minCpuCores(), source.difficultyLevel(),
                     source.shipsProprietaryDrivers(), source.supports32bit(),
-                    source.useCaseWeights());
+                    source.isLightweight(), source.useCaseWeights());
         }
     }
 }

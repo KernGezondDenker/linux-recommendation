@@ -107,6 +107,18 @@ class JpaDistributionRepositoryAdapterIntegrationTest {
         assertThat(xubuntu.shipsProprietaryDrivers()).isTrue();
     }
 
+    // V6 ajoute is_lightweight (FALSE par defaut), V7 la met a TRUE pour
+    // Xubuntu (registre §2). une seule distribution legere : si on en
+    // lit zero, le champ n'est pas branche ; si on en lit six, c'est le
+    // DEFAULT qui a ete pris pour la valeur de Xubuntu
+    @Test
+    void seule_xubuntu_est_legere() {
+        assertThat(adapter.findAll())
+                .filteredOn(Distribution::isLightweight)
+                .extracting(Distribution::name)
+                .containsExactly("Xubuntu");
+    }
+
     // une exigence non publiee par l'editeur reste NULL en base (§6.2) :
     // elle doit arriver null dans le domaine, et non 0.
     // mint ne publie plus de ram recommandee pour la 22.3 (V5)

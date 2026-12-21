@@ -25,7 +25,7 @@ class DocumentMapperTest {
     @DisplayName("traduit une distribution champ par champ, poids compris")
     void distribution_complete() {
         var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", "Cinnamon",
-                2048, 4096, 20, null, null, 1, false, false,
+                2048, 4096, 20, null, null, 1, false, false, true,
                 Map.of("OFFICE", 5, "GAMING", 2));
 
         Distribution d = DocumentMapper.toDomain(doc);
@@ -34,6 +34,9 @@ class DocumentMapperTest {
         assertEquals(2048, d.minRamMb());
         assertEquals(null, d.minCpuMhz());
         assertEquals(5, d.useCaseWeights().get("OFFICE"));
+        // true dans le document : un oubli dans le mappeur rendrait la
+        // valeur par defaut false, d'ou le choix de tester true
+        assertTrue(d.isLightweight());
     }
 
     // un document saisi a la main peut oublier ses poids : la
@@ -42,7 +45,7 @@ class DocumentMapperTest {
     @DisplayName("des poids absents deviennent une map vide")
     void poids_absents() {
         var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", "Cinnamon",
-                2048, 4096, 20, null, null, 1, false, false,
+                2048, 4096, 20, null, null, 1, false, false, false,
                 null);
 
         Distribution d = DocumentMapper.toDomain(doc);

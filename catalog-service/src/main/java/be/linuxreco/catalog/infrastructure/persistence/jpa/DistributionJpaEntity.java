@@ -49,6 +49,11 @@ public class DistributionJpaEntity {
     @Column(name = "supports_32bit")
     private boolean supports32bit;
 
+    // ici la regle de nommage automatique suffit : isLightweight devient
+    // is_lightweight, la colonne ajoutee par V6. hibernate (ddl-auto:
+    // validate) refuserait de demarrer si l'une manquait a l'autre
+    private boolean isLightweight;
+
     // requis par hibernate, qui instancie l'objet vide puis remplit les
     // champs par reflexion. 'protected' le signale sans l'exposer
     protected DistributionJpaEntity() {
@@ -69,4 +74,5 @@ public class DistributionJpaEntity {
     public int getDifficultyLevel() { return difficultyLevel; }
     public boolean isShipsProprietaryDrivers() { return shipsProprietaryDrivers; }
     public boolean isSupports32bit() { return supports32bit; }
+    public boolean isLightweight() { return isLightweight; }
 }
