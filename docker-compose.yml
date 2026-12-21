@@ -26,18 +26,71 @@ services:
       timeout: 3s
       retries: 20
 
+  mongo:
+    # Version alignee sur MongoTestcontainersConfiguration : les tests
+    # d'integration des adaptateurs tournent sur mongo:7. Une autre
+    # version ici ferait tourner la demonstration sur une base que les
+    # tests n'ont jamais vue.
+    image: mongo:7
+    environment:
+      # Ces deux variables ACTIVENT l'authentification : sans elles,
+      # MongoDB accepte n'importe quelle connexion sans mot de passe.
+      # Elles ne sont lues qu'au PREMIER demarrage, volume vide (comme
+      # MYSQL_ROOT_PASSWORD). Pour en changer, supprimer le seul volume
+      # mongo-data : "docker compose down -v" effacerait aussi MySQL.
+      # Compte administrateur : tolere en developpement. En production,
+      # il faudrait un utilisateur limite a linux_distro_reco.
+      # Valeur de DEVELOPPEMENT uniquement, comme pour mysql.
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-devmongo}
+    volumes:
+      # /data/db : la ou mongod ecrit ses donnees. Sans volume nomme,
+      # elles disparaitraient a chaque recreation du conteneur.
+      - mongo-data:/data/db
+    # AUCUN "ports:" ici, comme pour mysql (cahier §7.2). catalog-service
+    # joint la base par le nom "mongo", sur le reseau interne de Docker.
+    healthcheck:
+      # --host "$(hostname)" et NON localhost. Au premier demarrage,
+      # l'image lance un mongod temporaire qui n'ecoute que sur
+      # 127.0.0.1, le temps de creer le compte, puis le redemarre. Un
+      # ping sur localhost repondrait pendant cette phase : la base
+      # serait declaree saine alors que les autres conteneurs ne
+      # peuvent pas encore la joindre. Meme piege que mysqladmin dans
+      # docker-compose.prod.yml.
+      # "$$" : Compose remplace lui-meme les "$" ; le doubler transmet
+      # "$(hostname)" intact au shell du conteneur.
+      # La commande ping ne demande pas d'authentification.
+      test: ["CMD-SHELL", "mongosh --quiet --host \"$$(hostname)\" --eval 'db.adminCommand(\"ping\")'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   catalog-service:
     build: ./catalog-service
     environment:
-      # LA bascule de base de donnees se joue sur cette seule ligne.
-      # Passer "mysql" a "mongo" changera d'adaptateur, sans recompiler
-      # ni modifier une ligne de logique metier.
+      # LA bascule de base de donnees se joue sur cette seule ligne :
+      # "mysql" ou "mongo" choisit l'adaptateur au demarrage, sans
+      # recompiler ni modifier une ligne de logique metier (NF-03).
+      # Les deux bases tournent en permanence ; chaque profil ne lit
+      # que ses propres variables ci-dessous et ignore les autres.
       SPRING_PROFILES_ACTIVE: mysql
+      # --- Profil mysql uniquement (application.yml) ---
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: linux_distro_reco
       DB_USER: linuxreco
       DB_PASSWORD: ${DB_PASSWORD:-devpassword}
+      # --- Profil mongo uniquement (application-mongo.yml) ---
+      # "mongo" est le nom du service, resolu par le DNS interne de
+      # Docker, exactement comme DB_HOST: mysql.
+      # authSource=admin : l'image cree le compte root dans la base
+      # "admin". Sans ce parametre, le pilote chercherait le compte
+      # dans linux_distro_reco et l'authentification echouerait.
+      # Meme variable et meme valeur par defaut que dans le service
+      # mongo : les deux doivent rester identiques. Un caractere
+      # special dans le mot de passe (@ : / ? # %) devrait etre encode
+      # en %XX, sinon l'URI serait mal decoupee.
+      MONGO_URI: mongodb://root:${MONGO_ROOT_PASSWORD:-devmongo}@mongo:27017/linux_distro_reco?authSource=admin
     ports:
       - "8081:8081"
     depends_on:
@@ -45,6 +98,10 @@ services:
         # On attend que la base reponde VRAIMENT, et pas seulement que
         # son conteneur soit lance. Sans cela, Flyway demarrerait trop
         # tot et le service echouerait.
+        condition: service_healthy
+      # Meme garantie pour mongo : en profil mongo, le chargeur de
+      # donnees de reference y ecrit des le demarrage du service.
+      mongo:
         condition: service_healthy
 
   recommendation-service:
@@ -73,3 +130,4 @@ services:
 
 volumes:
   mysql-data:
+  mongo-data:
