@@ -71,9 +71,11 @@ services:
       # LA bascule de base de donnees se joue sur cette seule ligne :
       # "mysql" ou "mongo" choisit l'adaptateur au demarrage, sans
       # recompiler ni modifier une ligne de logique metier (NF-03).
+      # La valeur vient du terminal qui lance Compose, mysql par defaut :
+      # basculer ne modifie donc aucun fichier suivi par Git (#144).
       # Les deux bases tournent en permanence ; chaque profil ne lit
       # que ses propres variables ci-dessous et ignore les autres.
-      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-mysql}
       # --- Profil mysql uniquement (application.yml) ---
       DB_HOST: mysql
       DB_PORT: 3306
