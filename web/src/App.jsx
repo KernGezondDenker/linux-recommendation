@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CHAMPS } from './validation.js'
+import { CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
