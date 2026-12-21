@@ -29,6 +29,11 @@ on:
         required: true
         type: string
 
+# Maven Central répond parfois 429 (trop de requêtes), comme sur la release PR 71.
+# Par défaut, Maven retente 3 fois (5 + 10 + 15 s) : insuffisant. 6 tentatives = 105 s max (#195).
+env:
+  MAVEN_ARGS: -Daether.connector.http.retryHandler.count=6
+
 permissions:
   contents: read
 
