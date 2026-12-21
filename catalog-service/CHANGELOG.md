@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.6.0...catalog-service-v0.7.0) (2026-12-21)
+
+
+### Features
+
+* **catalog:** exposer is_lightweight dans le domaine et l'api ([#174](https://github.com/KernGezondDenker/linux-recommendation/issues/174)) ([#89](https://github.com/KernGezondDenker/linux-recommendation/issues/89)) ([3bfb3e0](https://github.com/KernGezondDenker/linux-recommendation/commit/3bfb3e0914409c25a5cee8ca520467df9fa18e91))
+
 ## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.5.0...catalog-service-v0.6.0) (2026-12-21)
 
 

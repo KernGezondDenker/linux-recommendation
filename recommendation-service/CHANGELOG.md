@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.1.3...recommendation-service-v0.2.0) (2026-12-21)
+
+
+### Features
+
+* **reco:** ajouter le bonus de legerete au moteur ([#175](https://github.com/KernGezondDenker/linux-recommendation/issues/175)) ([#92](https://github.com/KernGezondDenker/linux-recommendation/issues/92)) ([08e3d6f](https://github.com/KernGezondDenker/linux-recommendation/commit/08e3d6f27481e47991c6f746d0f030cbaa15e60c))
+
+
+### Documentation
+
+* **cahier:** documenter le critere de legerete ([#177](https://github.com/KernGezondDenker/linux-recommendation/issues/177)) ([#96](https://github.com/KernGezondDenker/linux-recommendation/issues/96)) ([544d0d8](https://github.com/KernGezondDenker/linux-recommendation/commit/544d0d86edf5f498dedea611cac2eb0b7ab58a2a))
+
 ## [0.1.3](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.1.2...recommendation-service-v0.1.3) (2026-12-21)
 
 
