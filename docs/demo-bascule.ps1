@@ -19,6 +19,13 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $urlCatalogue = 'http://localhost:8081'
+$urlRecommandation = 'http://localhost:8082'
+
+# Profil interroge pendant la demonstration : un debutant, bureautique et
+# ecole, qui prefere un systeme leger. Choisi parce que son top 3 n'a
+# aucune egalite de score : a egalite, l'ordre dependrait de celui que
+# rend la base, et la comparaison pourrait echouer sans vraie difference.
+$machineDemo = '{"ramMb":8192,"storageGb":256,"cpuMhz":3000,"cpuCores":4,"is32bitOnly":false,"hasProprietaryGpu":true,"skillLevel":1,"selectedUseCases":["OFFICE","EDUCATION"],"prefersLightweight":true}'
 
 # Se place a la racine du depot, ou se trouve docker-compose.yml, quel
 # que soit le dossier d'ou le script est lance.
@@ -70,5 +77,67 @@ function Start-Catalogue {
     Write-Host "catalog-service pret en profil $Profil"
 }
 
-Start-Catalogue -Profil 'mysql'
+# Interroge une adresse et rend la reponse JSON en objets PowerShell.
+# Sans $Corps : un GET. Avec $Corps : un POST de ce JSON.
+function Get-Donnees {
+    param(
+        [Parameter(Mandatory)][string]$Uri,
+        [string]$Corps
+    )
+
+    $parametres = @{ Uri = $Uri; UseBasicParsing = $true; TimeoutSec = 10 }
+    if ($Corps) {
+        $parametres.Method = 'POST'
+        $parametres.ContentType = 'application/json'
+        $parametres.Body = $Corps
+    }
+    $reponse = Invoke-WebRequest @parametres
+
+    # Decodage explicite en UTF-8 : l'API n'annonce pas d'encodage, et
+    # PowerShell 5.1 suppose alors ISO-8859-1, qui casse les accents.
+    $texte = [System.Text.Encoding]::UTF8.GetString($reponse.RawContentStream.ToArray())
+    return $texte | ConvertFrom-Json
+}
+
+# Met un objet a plat : une ligne "chemin = valeur" par valeur simple,
+# par exemple "[0].useCaseWeights.GAMING = 3". Les deux bases rendent les
+# cles de useCaseWeights dans un ordre different : avec le chemin complet
+# sur chaque ligne, cet ordre ne compte plus.
+# L'ordre des tableaux, lui, compte : c'est le classement affiche.
+function ConvertTo-Lignes {
+    param($Valeur, [string]$Chemin = '')
+
+    if ($null -eq $Valeur) {
+        # Ecrit en toutes lettres : une exigence non publiee (null) ne
+        # doit pas se confondre avec un texte vide.
+        "$Chemin = null"
+    }
+    elseif ($Valeur -is [array]) {
+        for ($i = 0; $i -lt $Valeur.Count; $i++) {
+            ConvertTo-Lignes $Valeur[$i] "$Chemin[$i]"
+        }
+    }
+    elseif ($Valeur -is [System.Management.Automation.PSCustomObject]) {
+        foreach ($p in $Valeur.PSObject.Properties) {
+            ConvertTo-Lignes $p.Value "$Chemin.$($p.Name)"
+        }
+    }
+    else {
+        "$Chemin = $Valeur"
+    }
+}
+
+# Releve les trois reponses comparees, chacune sous son nom.
+# [ordered] : l'affichage suivra toujours le meme ordre.
+function Get-Releve {
+    $releve = [ordered]@{}
+    $releve['distributions'] = ConvertTo-Lignes (Get-Donnees "$urlCatalogue/api/v1/distributions")
+    $releve['use-cases'] = ConvertTo-Lignes (Get-Donnees "$urlCatalogue/api/v1/use-cases")
+    $releve['recommandation'] = ConvertTo-Lignes (Get-Donnees "$urlRecommandation/api/v1/recommendations" $machineDemo)
+    return $releve
+}
+
 Start-Catalogue -Profil 'mongo'
+$releve = Get-Releve
+foreach ($nom in $releve.Keys) { "$nom : $($releve[$nom].Count) lignes" }
+$releve['use-cases']
