@@ -140,7 +140,7 @@ export default function App() {
 
       {resultats && (
         <section aria-live="polite">
-          <h2>Resultats</h2>
+          <h2>Résultats</h2>
           {/* RG-01 : si le moteur a utilise le repli, on previent l'utilisateur
           qu'aucune distribution ne convient vraiment a sa machine */}
           {resultats.fallbackApplied && (
