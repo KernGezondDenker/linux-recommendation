@@ -465,6 +465,7 @@ dans le cahier des charges, §4.3.
 | `docs/grille-de-codage.md` | Critères d'attribution des notes du catalogue |
 | `docs/registre-des-attributions.md` | Chaque note du catalogue, son fait observé et sa source |
 | `docs/releve-des-distributions.xlsx` | Relevé brut des 21 distributions examinées |
+| `docs/securite.md` | Revue de sécurité : surface d'attaque, preuves des parades, limites |
 | `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 
