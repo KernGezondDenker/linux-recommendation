@@ -204,15 +204,41 @@ function Compare-Releve {
     return $identique
 }
 
-Start-Catalogue -Profil 'mysql'
-$releveMysql = Get-Releve
-Start-Catalogue -Profil 'mongo'
-$releveMongo = Get-Releve
+# Le chronometre couvre toute la demonstration, premier demarrage compris.
+# Objectif de la tache #144 : moins de 5 minutes.
+$chronoStart = Get-Date
 
-if (Compare-Releve -Mysql $releveMysql -Mongo $releveMongo) {
-    Write-Host 'Les deux bases rendent les memes reponses.' -ForegroundColor Green
+try {
+    Start-Catalogue -Profil 'mysql'
+    $releveMysql = Get-Releve
+    Start-Catalogue -Profil 'mongo'
+    $releveMongo = Get-Releve
+
+    if (Compare-Releve -Mysql $releveMysql -Mongo $releveMongo) {
+        Write-Host 'Les deux bases rendent les memes reponses.' -ForegroundColor Green
+    }
+    else {
+        # throw : le script se termine en erreur, et pas seulement en rouge.
+        throw 'Les deux bases ne rendent pas les memes reponses.'
+    }
+
+    # Arrete AVANT la pause : le temps passe a montrer le site au jury ne
+    # fait pas partie de la mesure.
+    $chronoEnd = Get-Date
+    Write-Host ('Duree : {0:N0} s' -f ($chronoEnd - $chronoStart).TotalSeconds)
+
+    # Pause : le site complet tourne sur MongoDB, le jury peut l'essayer.
+    Write-Host 'Le site utilise maintenant MongoDB : http://localhost:5173'
+    Read-Host 'Entree pour revenir a mysql' | Out-Null
 }
-else {
-    # throw : le script se termine en erreur, et pas seulement en rouge.
-    throw 'Les deux bases ne rendent pas les memes reponses.'
+finally {
+    # Reussite, erreur ou Ctrl+C : la pile revient a son profil habituel.
+    # Pas de Start-Catalogue ni de throw ici : une seconde erreur
+    # cacherait la premiere, celle qui explique l'echec.
+    Write-Host 'Retour au profil mysql.'
+    $env:SPRING_PROFILES_ACTIVE = 'mysql'
+    docker compose up -d
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning 'Retour a mysql impossible. Lancer : docker compose up -d'
+    }
 }
