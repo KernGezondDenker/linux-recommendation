@@ -18,6 +18,7 @@
 | 2.7 | Publication des images sur Docker Hub, fin de l'état transitoire GHCR (§5.1, §9.1, §9.2) |
 | 2.8 | Déploiement continu sur la VM par SSH, après chaque release (§9.1, §9.3, annexe B.6) |
 | 2.9 | Règle des motifs précisée : un critère nul reste muet sur une échelle ascendante, mais l'écart de compétence nul produit un motif, son échelle se terminant à zéro (§2.3, US-06) |
+| 2.10 | Tests lancés une seule fois par release, avant toute publication d'image (§9.2, annexe B.6) |
 
 **Documents associés**
 
@@ -592,7 +593,7 @@ Push / PR ──► compilation Maven
 
 Chaque image porte le numéro de version de son service, issu de release-please, l'empreinte du commit et l'étiquette `latest`. L'exigence de deux images versionnées est ainsi dépassée.
 
-**Chaîne de publication.** Les images sont publiées sur Docker Hub, sous le compte du projet. Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. L'authentification utilise un jeton d'accès Docker Hub limité à la lecture et à l'écriture, transmis explicitement au seul workflow qui en a besoin ; le nom du compte, public, est une variable de dépôt. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`), à lancer depuis le tag de la release pour que l'image corresponde au code de la version. NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
+**Chaîne de publication.** Les images sont publiées sur Docker Hub, sous le compte du projet. Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. Avant toute publication, `release-please.yml` lance une seule fois `ci.yml` (tests des deux services Java et construction du front) : un échec bloque toutes les publications et le déploiement. Le job de tests de `publish.yml` ne sert plus qu'aux pull requests et aux publications manuelles. L'authentification utilise un jeton d'accès Docker Hub limité à la lecture et à l'écriture, transmis explicitement au seul workflow qui en a besoin ; le nom du compte, public, est une variable de dépôt. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`), à lancer depuis le tag de la release pour que l'image corresponde au code de la version. NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
 
 **Historique.** Jusqu'à la version 2.6 de ce document, les images étaient publiées sur GitHub Container Registry, sous `ghcr.io/kerngezonddenker`. La release `catalog-service-v0.2.0`, antérieure à la chaîne de publication, n'a pas d'image.
 
@@ -830,7 +831,7 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 2. **release-please** lit l'historique, en déduit le numéro de version suivant, et ouvre une *pull request de publication* contenant le journal des modifications généré.
 3. Vous relisez cette pull request et la fusionnez quand vous jugez la version prête.
 4. release-please pose alors le tag et crée la release GitHub.
-5. Dans la foulée, le même workflow construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
+5. Dans la foulée, le même workflow lance une seule fois les tests et la construction du front ; s'ils réussissent, il construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
 6. Enfin, le même workflow déploie la nouvelle version de ce service sur la VM, sans intervention manuelle.
 
 Vous ne calculez donc jamais un numéro de version à la main : il découle de vos messages de commit.
