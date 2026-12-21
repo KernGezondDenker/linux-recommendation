@@ -39,13 +39,15 @@ const NIVEAUX = [
 export default function App() {
 
   // UN seul objet d'etat pour tout le formulaire. ses cles portent les
-  // noms EXACTS attendus par le record Request : on peut donc l'envoyer
-  // tel quel, sans etape de traduction
+  // noms EXACTS attendus par le record Request. les quatre champs
+  // numeriques gardent le TEXTE saisi : Number('') vaudrait 0, et un champ
+  // vide ne pourrait plus etre signale. ils redeviennent des nombres dans
+  // envoyer(), au moment de construire corps
   const [form, setForm] = useState({
-    ramMb: 8192,
-    storageGb: 256,
-    cpuMhz: 2400,
-    cpuCores: 4,
+    ramMb: '8192',
+    storageGb: '256',
+    cpuMhz: '2400',
+    cpuCores: '4',
     is32bitOnly: false,
     hasProprietaryGpu: true,
     skillLevel: 2,
@@ -109,11 +111,19 @@ export default function App() {
     setErreur(null)
     setResultats(null)
 
+    // le corps envoye au serveur : une COPIE de form ou les quatre champs
+    // numeriques redeviennent des nombres. form garde le texte saisi, pour
+    // que l'affichage et la validation voient exactement ce qui est tape
+    const corps = {
+      ...form,
+      ...Object.fromEntries(CHAMPS.map(c => [c.nom, Number(form[c.nom])])),
+    }
+
     try {
       const r = await fetch(`${API}/api/v1/recommendations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(corps),
       })
 
       // trois cas distincts, trois messages distincts. les confondre
@@ -211,7 +221,7 @@ export default function App() {
               <span>{c.libelle}</span>
               <input type="number" required min={c.min} max={c.max}
                      value={form[c.nom]}
-                     onChange={e => majChamp(c.nom, Number(e.target.value))} />
+                     onChange={e => majChamp(c.nom, e.target.value)} />
             </label>
           ))}
 
