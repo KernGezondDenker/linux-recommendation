@@ -40,8 +40,9 @@ recommendation-service  --->  catalog-service  --->  MySQL
 |---|---|---|
 | `web` | React 18, Vite, nginx | 5173 en local, 80 en ligne |
 | `recommendation-service` | Java 21, Spring Boot | 8082 |
-| `catalog-service` | Java 21, Spring Boot, JPA, Flyway | 8081 |
-| base de données | MySQL 8.4 LTS | interne |
+| `catalog-service` | Java 21, Spring Boot, JPA, Flyway, Spring Data MongoDB | 8081 |
+| base de données | MySQL 8.4 LTS (profil `mysql`, par défaut) | interne |
+| base alternative | MongoDB 7 (profil `mongo`) | interne |
 
 ## Démarrage
 
@@ -74,6 +75,44 @@ curl -X POST http://localhost:8082/api/v1/recommendations \
        "selectedUseCases":["OFFICE","GAMING"]}'
 ```
 
+### Basculer vers MongoDB
+
+`docker compose up` démarre les deux bases, sans port publié pour l'une
+ni pour l'autre. Le profil Spring décide laquelle `catalog-service`
+utilise (exigence NF-03) :
+
+1. Dans `docker-compose.yml`, passer `SPRING_PROFILES_ACTIVE: mysql` à `mongo`.
+2. Relancer le seul service concerné :
+
+   ```bash
+   docker compose up -d --wait catalog-service
+   ```
+
+3. Attendre une vingtaine de secondes, puis interroger le catalogue :
+
+   ```bash
+   curl http://localhost:8081/api/v1/distributions
+   ```
+
+Aucune recompilation : l'image est la même, seul l'adaptateur change. Au
+démarrage, `catalog-service` charge les données de référence depuis
+`mongo/donnees-de-reference.json`.
+
+`catalog-service` n'a pas encore de healthcheck : `--wait` rend la main
+dès que son conteneur tourne, avant que Spring ait fini de démarrer.
+D'où l'attente de l'étape 3.
+
+Le mot de passe de MongoDB (`MONGO_ROOT_PASSWORD`) n'est lu qu'à la
+création du volume. Pour en changer sans perdre les données MySQL :
+
+```bash
+docker compose rm -sf mongo
+docker volume rm linux-recommendation_mongo-data
+```
+
+Le préfixe `linux-recommendation_` est le nom du dossier du dépôt :
+`docker volume ls` donne le nom exact sur ton poste.
+
 ### En cas d'erreur de checksum Flyway
 
 Si `catalog-service` refuse de démarrer avec un message de ce genre :
@@ -97,10 +136,11 @@ docker compose down -v
 docker compose up --build
 ```
 
-Le `-v` supprime le volume `mysql-data` ; Flyway rejoue alors les quatre
-migrations dans l'ordre. **Toutes les données locales sont perdues** —
-sans conséquence ici, puisque le contenu vient entièrement des fichiers
-de migration.
+Le `-v` supprime les volumes `mysql-data` et `mongo-data`. Flyway
+rejoue alors toutes les migrations dans l'ordre, et `catalog-service`
+recharge `mongo/donnees-de-reference.json` au prochain démarrage en
+profil mongo. **Toutes les données locales sont perdues**, sans
+conséquence ici : le contenu vient entièrement des fichiers du dépôt.
 
 `flyway repair` existe et met à jour l'empreinte sans toucher aux
 données, mais il suppose que la base reflète déjà le schéma corrigé. Si
