@@ -500,7 +500,7 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Sources admises** : les sites et documentations officiels des projets. Les comparatifs publiés par des tiers servent à repérer les distributions à examiner, non à justifier une note.
 
-**Attribution des notes** : la difficulté et les poids de pertinence ne proviennent d'aucune source officielle et résultent d'un jugement. Les critères observables permettant de l'exercer de façon reproductible, la méthode de double codage indépendant et le registre des attributions font l'objet du document `docs/grille-de-codage.md`.
+**Attribution des notes** : la difficulté et les poids de pertinence ne proviennent d'aucune source officielle et résultent d'un jugement. Les critères observables permettant de l'exercer de façon reproductible, le contrôle de cette reproductibilité par double codage d'un échantillon et le registre des attributions font l'objet du document `docs/grille-de-codage.md`.
 
 ---
 
@@ -562,7 +562,7 @@ Le découpage se fait **par service**, non par couche : chacun reste autonome su
 | A | `catalog-service`, modèle de données, migrations | Intégration continue |
 | B | `recommendation-service`, moteur, interface React | Docker et déploiement |
 
-Le travail de documentation du catalogue (§6.3) fait exception : il est réparti pour le relevé des faits, mais **codé séparément par les deux membres puis comparé**, selon la méthode décrite dans la grille de codage.
+Le travail de documentation du catalogue (§6.3) fait exception : il est réparti pour le relevé des faits, **codé ensemble, puis contrôlé par un double codage séparé sur un échantillon**, selon la méthode décrite dans la grille de codage.
 
 Chacun relit systématiquement le travail de l'autre : la grille exige que **les deux** membres sachent défendre l'intégralité du projet.
 
@@ -621,9 +621,9 @@ Sprints d'une semaine, du jeudi au mercredi, du 29/10/2026 au 20/01/2027. Le dé
 | **3** | 12/11 → 18/11 | Dépôt et squelettes, `catalog-service` en ports et adaptateurs, chaîne CI, moteur de scoring et **tests unitaires**, indicateur RG-01, données de référence | CI verte sur chaque PR, moteur couvert par les tests |
 | **4** | 19/11 → 25/11 | Adaptateur JPA testé sur un vrai MySQL ; **mise en ligne** | URL publique répondant sur `/actuator/health` |
 | **5** | 26/11 → 02/12 | API REST du catalogue, release-please et images versionnées, relevé des faits du catalogue, endpoint de recommandation | Recommandation calculée de bout en bout |
-| **6** | 03/12 → 09/12 | Double codage du catalogue, saisie matérielle, questionnaire, écran de résultats | Parcours utilisateur complet, registre des attributions complété |
+| **6** | 03/12 → 09/12 | Codage du catalogue, saisie matérielle, questionnaire, écran de résultats | Parcours utilisateur complet, registre des attributions complété |
 | **7** | 10/12 → 16/12 | Restitution motivée et fiche de distribution, **adaptateur MongoDB** | Motifs affichés en langage non technique |
-| **8** | 17/12 → 23/12 | Bascule de base, revue de sécurité, **analyse de sensibilité** | Démonstration de la bascule, `docs/securite.md`, robustesse du classement mesurée |
+| **8** | 17/12 → 23/12 | Bascule de base, revue de sécurité, double codage de contrôle (grille de codage §5.3), **analyse de sensibilité** | Démonstration de la bascule, `docs/securite.md`, taux d'accord publié, robustesse du classement mesurée |
 | **9** | 24/12 → 30/12 | Audit d'accessibilité | Parcours complet au clavier |
 | **10** | 31/12 → 03/01 | Gel du code, finalisation documentaire | **Dossier remis le 03/01** |
 | **11** | 07/01 → 13/01 | Préparation de l'oral | Répétition croisée |

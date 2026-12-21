@@ -14,7 +14,7 @@
 
     <groupId>be.linuxreco</groupId>
     <artifactId>recommendation-service</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <name>recommendation-service</name>
     <description>Moteur de recommandation (sans etat)</description>
 
