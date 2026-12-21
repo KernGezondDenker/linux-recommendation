@@ -11,10 +11,14 @@ public final class ScoringEngine
     static final int USAGE_AMPLITUDE         = 40;
     static final int SKILL_PENALTY_PER_LEVEL = 10;   // max 40 (ecart de 4)
     static final int COMFORT_BONUS           = 10;
+    static final int LIGHTWEIGHT_BONUS       = 10;   // us #170, decision #72
     static final int WEIGHT_MIN = 1;
     static final int WEIGHT_MAX = 5;
+    // etendue du brut : -55 a +70, soit 125 points (cahier §2.3)
+    //   min = 0 (usage) - 40 (competence) + 0 (confort) - 15 (pilotes) + 0 (legerete)
+    //   max = 40 (usage) + 0 (competence) + 10 (confort) + 10 (pilotes) + 10 (legerete)
     static final int RAW_MIN = -55;
-    static final int RAW_MAX =  60;
+    static final int RAW_MAX =  70;
     static final int MAX_RESULTS = 3;
 
     public record Scored
@@ -85,7 +89,7 @@ public final class ScoringEngine
     // critère 3: confort materiel
     // binaire : 0 ou +10, rien entre les deux. il y a bien un effet de
     // seuil (une machine juste sous la ram recommandee obtient 0), assume :
-    // le critere ne pese que 10 points sur 115 (cahier des charges §2.3)
+    // le critere ne pese que 10 points sur 125 (cahier des charges §2.3)
     static int comfortScore(DistributionCandidate d, UserProfile p) 
     {
 
@@ -118,6 +122,21 @@ public final class ScoringEngine
         return beginner ? -15 : 0;
     }
 
+    // critère 5 : vocation de legerete (us #170)
+    //
+    //                       distribution legere   non legere
+    //   case cochee                 +10                0
+    //   case non cochee               0                0
+    //
+    // jamais de malus : une case non cochee ne doit RIEN changer au
+    // classement d'avant (c'est ce qui rend le champ facultatif sans
+    // risque pour les anciens appels). borne a +10 : l'intention departage
+    // des distributions proches, elle ne renverse pas l'usage (40 points)
+    static int lightweightScore(DistributionCandidate d, UserProfile p)
+    {
+        return p.prefersLightweight() && d.isLightweight() ? LIGHTWEIGHT_BONUS : 0;
+    }
+
     // PHASE 3: ramener le brut sur 0-100 
     static int toFinalScore(int rawScore) 
     {
@@ -132,8 +151,9 @@ public final class ScoringEngine
         int skill   = skillScore(d, p);
         int comfort = comfortScore(d, p);
         int driver  = driverScore(d, p);
+        int light   = lightweightScore(d, p);
 
-        int raw = usage + skill + comfort + driver;
+        int raw = usage + skill + comfort + driver + light;
 
         List<Reason> reasons = new ArrayList<>();
         if (usage   > 0) reasons.add(Reason.USAGE_MATCH);
@@ -156,6 +176,7 @@ public final class ScoringEngine
         if (comfort > 0) reasons.add(Reason.HARDWARE_COMFORT);
         if (driver  > 0) reasons.add(Reason.DRIVERS_INCLUDED);
         if (driver  < 0) reasons.add(Reason.DRIVERS_MANUAL);
+        if (light   > 0) reasons.add(Reason.LIGHTWEIGHT_WISH);
 
         // List.copyOf rend la liste non modifiable : personne ne pourra
         // ajouter un motif apres coup

@@ -12,7 +12,10 @@ public record UserProfile(
         boolean is32bitOnly,
         boolean hasProprietaryGpu,
         int skillLevel,
-        Set<String> selectedUseCases
+        Set<String> selectedUseCases,
+        // une INTENTION (« je veux un systeme leger »), pas un fait sur la
+        // machine : la phase 1 s'occupe deja du materiel (grille §4.3)
+        boolean prefersLightweight
 ) {
     public UserProfile {
         if (skillLevel < 1 || skillLevel > 5) {

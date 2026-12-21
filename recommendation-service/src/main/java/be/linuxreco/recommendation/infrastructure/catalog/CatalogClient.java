@@ -48,6 +48,10 @@ public class CatalogClient {
             int difficultyLevel,
             boolean shipsProprietaryDrivers,
             boolean supports32bit,
+            // Boolean et pas boolean : un catalogue plus ancien que la #174
+            // n'envoie pas la cle. absente = "pas legere", comme le
+            // DEFAULT FALSE de la colonne (V6)
+            Boolean isLightweight,
             Map<String, Integer> useCaseWeights
     ) {
         // la traduction vers le modele du moteur
@@ -56,6 +60,7 @@ public class CatalogClient {
                     id, name, minRamMb, recommendedRamMb, minStorageGb,
                     minCpuMhz, minCpuCores, difficultyLevel,
                     shipsProprietaryDrivers, supports32bit,
+                    Boolean.TRUE.equals(isLightweight),
                     // si le champ manque dans le json, on met une map vide
                     // plutot que de laisser passer un null
                     useCaseWeights == null ? Map.of() : useCaseWeights);

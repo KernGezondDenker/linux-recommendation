@@ -75,4 +75,79 @@ class RecommendationIntegrationTest {
         // le faux catalogue a bien ete appele, une fois
         catalogue.verify();
     }
+
+    // us #170 : deux distributions identiques, sauf le fait de legerete.
+    // la cle isLightweight est celle que catalog-service publie (#174)
+    private static final String LEGERE_ET_STANDARD = """
+        [
+          {"id":1, "name":"Standard", "minRamMb":1024, "recommendedRamMb":null,
+           "minStorageGb":10, "minCpuMhz":null, "minCpuCores":null,
+           "difficultyLevel":1, "shipsProprietaryDrivers":true,
+           "supports32bit":false, "isLightweight":false,
+           "useCaseWeights":{"OFFICE":4}},
+          {"id":6, "name":"Legere", "minRamMb":1024, "recommendedRamMb":null,
+           "minStorageGb":10, "minCpuMhz":null, "minCpuCores":null,
+           "difficultyLevel":1, "shipsProprietaryDrivers":true,
+           "supports32bit":false, "isLightweight":true,
+           "useCaseWeights":{"OFFICE":4}}
+        ]
+        """;
+
+    @Test
+    void sans_prefersLightweight_la_requete_d_avant_marche_et_aucun_bonus_n_est_donne() throws Exception {
+        // le profil d'avant la us #170, mot pour mot : AUCUNE cle
+        // prefersLightweight. le champ doit etre facultatif (critere 3)
+        String profilSansLaCle = """
+            {"ramMb":8192, "storageGb":256, "cpuMhz":2400, "cpuCores":4,
+             "is32bitOnly":false, "hasProprietaryGpu":true, "skillLevel":2,
+             "selectedUseCases":["OFFICE"]}
+            """;
+
+        catalogue.expect(requestTo("http://localhost:8081/api/v1/distributions"))
+                 .andRespond(withSuccess(LEGERE_ET_STANDARD, MediaType.APPLICATION_JSON));
+
+        // usage OFFICE 4 -> +30 ; competence |1-2| -> -10 ; confort non
+        // publie -> 0 ; pilotes fournis, debutant -> +10. brut 30 pour
+        // les deux -> (30+55)/125 x 100 = 68 : la legerete n'a rien ajoute
+        mockMvc.perform(post("/api/v1/recommendations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(profilSansLaCle))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.results.length()").value(2))
+               .andExpect(jsonPath("$.results[0].score").value(68))
+               .andExpect(jsonPath("$.results[1].score").value(68))
+               .andExpect(jsonPath("$.results[*].reasons[*]",
+                       not(hasItem(ReasonFormatter.toText(Reason.LIGHTWEIGHT_WISH)))));
+
+        catalogue.verify();
+    }
+
+    @Test
+    void avec_prefersLightweight_la_distribution_legere_passe_devant_avec_son_motif() throws Exception {
+        String profilAvecLaCase = """
+            {"ramMb":8192, "storageGb":256, "cpuMhz":2400, "cpuCores":4,
+             "is32bitOnly":false, "hasProprietaryGpu":true, "skillLevel":2,
+             "selectedUseCases":["OFFICE"], "prefersLightweight":true}
+            """;
+
+        catalogue.expect(requestTo("http://localhost:8081/api/v1/distributions"))
+                 .andRespond(withSuccess(LEGERE_ET_STANDARD, MediaType.APPLICATION_JSON));
+
+        // Legere : brut 30 + 10 = 40 -> (40+55)/125 x 100 = 76
+        // Standard : inchangee, 68, et SANS le motif
+        mockMvc.perform(post("/api/v1/recommendations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(profilAvecLaCase))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.results[0].name").value("Legere"))
+               .andExpect(jsonPath("$.results[0].score").value(76))
+               .andExpect(jsonPath("$.results[0].reasons",
+                       hasItem(ReasonFormatter.toText(Reason.LIGHTWEIGHT_WISH))))
+               .andExpect(jsonPath("$.results[1].name").value("Standard"))
+               .andExpect(jsonPath("$.results[1].score").value(68))
+               .andExpect(jsonPath("$.results[1].reasons",
+                       not(hasItem(ReasonFormatter.toText(Reason.LIGHTWEIGHT_WISH)))));
+
+        catalogue.verify();
+    }
 }

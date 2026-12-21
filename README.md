@@ -72,8 +72,12 @@ curl -X POST http://localhost:8082/api/v1/recommendations \
   -H "Content-Type: application/json" \
   -d '{"ramMb":8192,"storageGb":256,"cpuMhz":3000,"cpuCores":4,
        "is32bitOnly":false,"hasProprietaryGpu":true,"skillLevel":2,
-       "selectedUseCases":["OFFICE","GAMING"]}'
+       "selectedUseCases":["OFFICE","GAMING"],"prefersLightweight":true}'
 ```
+
+`prefersLightweight` est facultatif (`false` par défaut) : coché, il
+ajoute un bonus aux distributions dont la légèreté est une vocation
+annoncée (Xubuntu). Sans ce champ, le classement est le même qu'avant.
 
 ### Basculer vers MongoDB
 
