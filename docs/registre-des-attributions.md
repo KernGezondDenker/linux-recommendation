@@ -165,14 +165,14 @@ Matrice complète : six distributions × cinq cas d'usage.
 |---|---|---|---|---|---|
 | Linux Mint | 4 | 3 | 4 | 4 | 4 |
 | Ubuntu Studio | 4 | 3 | **5** | 3 | 2 |
-| Fedora Workstation | 4 | 3 ⚠ | 3 ⚠ | **5** | 3 |
+| Fedora Workstation | 4 | 3 | 3 | **5** | 3 |
 | CachyOS | 4 | **5** | 4 | 4 | 1 |
 | Zorin OS Education | 4 | 3 | 3 | 4 | **5** |
 | Xubuntu | 4 | 3 | 3 | 4 | 3 |
 
-**⚠ Fedora Workstation** : `GAMING` 4 → 3 et `CREATIVE` 2 → 3, valeurs
+**Fedora Workstation** : `GAMING` 4 → 3 et `CREATIVE` 2 → 3, valeurs
 du relevé vérifié, confirmées par le contrôle du 19/12/2026 (ci-dessous).
-La base porte encore 4 et 2 jusqu'à la migration de correction.
+`V8__corriger_poids_fedora.sql` corrige la base.
 
 **Notes 5 — les plus sourçables**, puisque le projet annonce lui-même sa
 vocation :
