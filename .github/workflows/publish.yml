@@ -47,8 +47,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          cache-dependency-path: ${{ matrix.dossier }}/pom.xml
+          # TODO A : commentaire court, renvoie à ci.yml
+
+      - name: Restaurer le cache Maven
+        # TODO B : une ligne qui explique pourquoi ce job ne sauvegarde pas
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: maven-${{ runner.os }}-${{ matrix.dossier }}-${{ hashFiles(format('{0}/pom.xml', matrix.dossier)) }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ matrix.dossier }}-
 
       - name: Lancer les tests
         working-directory: ${{ matrix.dossier }}
