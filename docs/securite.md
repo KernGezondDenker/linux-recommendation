@@ -4,6 +4,27 @@ Ce document rend compte de la revue de sécurité du projet (US #145). Le
 cahier des charges (§7) annonce les parades ; ici, chacune est vérifiée
 dans le code ou sur la pile en marche.
 
+**En bref.** L'application n'a ni compte, ni donnée personnelle, ni
+écriture en base depuis le web : sa surface d'attaque est petite. Les onze
+risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
+pendant la revue ; un ne s'applique pas encore. Les principales limites
+restantes sont l'absence de HTTPS et de limitation de débit.
+
+## Surface d'attaque
+
+En production, trois entrées sont accessibles depuis Internet.
+
+| Entrée | Qui peut l'atteindre | Ce qui la protège |
+|---|---|---|
+| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
+| Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
+| La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
+
+La seule donnée envoyée par un visiteur est le formulaire, reçu par
+`POST /api/v1/recommendations`. Elle sert au calcul puis disparaît : rien
+n'est enregistré. L'import DxDiag, cité au §7.1 du cahier, n'existe pas
+encore.
+
 ## Vérification des risques du §7.2
 
 Revue du 21/12/2026, sur la branche `main` au commit `186de1c`, plus les
@@ -62,3 +83,49 @@ manuelle a donc complété le scan : les seules valeurs trouvées sont les
 anciens défauts de développement de `docker-compose.yml` (retirés, voir
 #147) et `changeme`, valeur de repli dans `application.yml` de
 `catalog-service`, qu'aucun fichier Compose n'utilise.
+
+## Parades hors du tableau §7.2
+
+- **Clé de déploiement bridée.** Dans `authorized_keys`, `restrict` et
+  `command=` imposent `deploiement/deployer-linuxreco.sh`. Le script
+  n'accepte qu'un service de sa liste et une version `x.y.z` : une clé
+  volée permet au pire de redéployer une version déjà publiée.
+- **Droits minimaux dans la CI.** Le jeton Docker Hub n'est transmis qu'à
+  `publish.yml`, et la clé SSH n'est lisible que depuis l'environment
+  `production`, limité à `main`.
+- **En-têtes HTTP.** nginx envoie `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.
+- **Démarrage refusé sans secret.** Les deux fichiers Compose utilisent
+  `${VAR:?}` : une variable absente arrête tout, au lieu de laisser place
+  à un mot de passe connu.
+
+## Limites reconnues
+
+Classées de la plus gênante à la moins gênante.
+
+| Limite | Conséquence | Amélioration possible |
+|---|---|---|
+| **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un nom de domaine et un certificat Let's Encrypt |
+| **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
+| **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
+| **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
+| **CI non exigée par le ruleset** de `main` | Une pull request aux tests rouges peut être fusionnée par erreur | Exiger les jobs de `ci.yml` |
+| **Actions GitHub fixées par étiquette** (`@v7`) et non par empreinte | Une étiquette déplacée par un attaquant changerait le code exécuté par la CI | Fixer l'empreinte complète du commit |
+| **Pas de `Content-Security-Policy`** | Si une faille XSS apparaissait, le navigateur ne la limiterait pas | Un en-tête CSP dans `nginx.conf` |
+| **Compte root de MongoDB** utilisé par `catalog-service` | Droits plus larges que nécessaire ; en développement seulement, car la production ne démarre pas MongoDB | Un compte limité à `linux_distro_reco` |
+| **Ports 8081 et 8082 publiés en développement** | Les deux services sont joignables depuis le réseau local du poste | Publier sur `127.0.0.1` |
+
+### Le port 22 et Identity-Aware Proxy
+
+Google Cloud propose Identity-Aware Proxy (IAP) : le pare-feu n'accepte
+plus le port 22 que depuis la plage `35.235.240.0/20` de Google, et
+chaque connexion exige d'abord un compte Google autorisé. Une clé volée
+ne suffirait plus.
+
+La solution est écartée pour ce projet. La CI devrait s'authentifier
+auprès de Google Cloud avant chaque déploiement, ce qui ajoute une
+identité et des droits à gérer dans une chaîne qui fonctionne, à quelques
+jours de la remise. La commande forcée limite déjà la clé de la CI ; le
+risque restant porte sur les clés d'administration des deux membres.
+
+Référence : [Using IAP for TCP forwarding](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding).
