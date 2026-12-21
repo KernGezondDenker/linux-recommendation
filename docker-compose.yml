@@ -1,6 +1,8 @@
 # =====================================================================
 # Pile complete : base de donnees + deux services + interface.
 #
+#   cp .env.example .env      (une seule fois, puis y mettre les trois
+#                              mots de passe : voir le README)
 #   docker compose up --build
 #   http://localhost:5173
 # =====================================================================
@@ -11,11 +13,13 @@ services:
     environment:
       MYSQL_DATABASE: linux_distro_reco
       MYSQL_USER: linuxreco
-      # Valeurs de DEVELOPPEMENT uniquement. En production, elles
-      # viennent des GitHub Secrets et des variables d'environnement
-      # du serveur, jamais d'un fichier commite.
-      MYSQL_PASSWORD: ${DB_PASSWORD:-devpassword}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-devroot}
+      # Aucun mot de passe par defaut (#147, cahier §7.3) : le depot est
+      # public. ${VAR:?message} fait ECHOUER le demarrage en nommant la
+      # variable absente. Les valeurs viennent du fichier .env, que
+      # .gitignore exclut. Meme syntaxe que docker-compose.prod.yml.
+      # Elles ne sont lues qu'a la creation du volume mysql-data.
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent du .env}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD absent du .env}"
     volumes:
       - mysql-data:/var/lib/mysql
     # AUCUN "ports:" ici. La base n'est joignable que depuis le reseau
@@ -40,9 +44,8 @@ services:
       # mongo-data : "docker compose down -v" effacerait aussi MySQL.
       # Compte administrateur : tolere en developpement. En production,
       # il faudrait un utilisateur limite a linux_distro_reco.
-      # Valeur de DEVELOPPEMENT uniquement, comme pour mysql.
       MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-devmongo}
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD absent du .env}"
     volumes:
       # /data/db : la ou mongod ecrit ses donnees. Sans volume nomme,
       # elles disparaitraient a chaque recreation du conteneur.
@@ -81,18 +84,18 @@ services:
       DB_PORT: 3306
       DB_NAME: linux_distro_reco
       DB_USER: linuxreco
-      DB_PASSWORD: ${DB_PASSWORD:-devpassword}
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent du .env}"
       # --- Profil mongo uniquement (application-mongo.yml) ---
       # "mongo" est le nom du service, resolu par le DNS interne de
       # Docker, exactement comme DB_HOST: mysql.
       # authSource=admin : l'image cree le compte root dans la base
       # "admin". Sans ce parametre, le pilote chercherait le compte
       # dans linux_distro_reco et l'authentification echouerait.
-      # Meme variable et meme valeur par defaut que dans le service
-      # mongo : les deux doivent rester identiques. Un caractere
-      # special dans le mot de passe (@ : / ? # %) devrait etre encode
-      # en %XX, sinon l'URI serait mal decoupee.
-      MONGO_URI: mongodb://root:${MONGO_ROOT_PASSWORD:-devmongo}@mongo:27017/linux_distro_reco?authSource=admin
+      # Meme variable que dans le service mongo. Un caractere special
+      # dans le mot de passe (@ : / ? # %) devrait etre encode en %XX,
+      # sinon l'URI serait mal decoupee : d'ou "openssl rand -hex"
+      # dans le README, qui ne produit que des chiffres et a-f.
+      MONGO_URI: "mongodb://root:${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD absent du .env}@mongo:27017/linux_distro_reco?authSource=admin"
     ports:
       - "8081:8081"
     depends_on:

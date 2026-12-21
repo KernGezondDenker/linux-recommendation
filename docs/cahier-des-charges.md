@@ -577,7 +577,7 @@ L'absence de publicité et de traçage écarte par ailleurs toute obligation de 
 
 ### 7.3 Limites reconnues
 
-Le fichier `docker-compose.yml` versionné contient un mot de passe de base de données en clair, à titre de valeur par défaut de développement. Ce n'est pas un secret de production, mais sa présence sur un dépôt public est à relever : le déploiement s'appuiera sur des variables d'environnement alimentées par des GitHub Secrets, et cette valeur par défaut sera retirée avant la mise en ligne.
+Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
 Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter.
 
