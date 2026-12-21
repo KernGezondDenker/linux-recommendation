@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -12,17 +14,6 @@ import { useEffect, useState } from 'react'
 // distante depuis un poste de dev, sans passer par docker.
 const API = import.meta.env.VITE_RECOMMENDATION_URL ?? ''
 
-// les quatre champs numeriques, decrits une fois au lieu d'etre recopies
-// quatre fois. 'min' et 'max' reprennent EXACTEMENT les @Min/@Max du
-// record Request cote java : si les deux listes divergent, le navigateur
-// laisse passer une valeur que le serveur refusera par un 400
-const CHAMPS = 
-[
-  { nom: 'ramMb',     libelle: 'Memoire vive (Mo)',            min: 128, max: 1048576 },
-  { nom: 'storageGb', libelle: 'Stockage disponible (Go)',     min: 1,   max: 1048576 },
-  { nom: 'cpuMhz',    libelle: 'Frequence du processeur (MHz)', min: 1,  max: 100000 },
-  { nom: 'cpuCores',  libelle: 'Nombre de coeurs',             min: 1,   max: 256 },
-]
 // les cinq descripteurs sont repris mot pour mot de la grille de codage
 // (docs/grille-de-codage.md, §3), qui fait foi. le moteur calcule
 // |difficulty_level - niveau_declare| : la soustraction n'aurait aucun
@@ -39,13 +30,15 @@ const NIVEAUX = [
 export default function App() {
 
   // UN seul objet d'etat pour tout le formulaire. ses cles portent les
-  // noms EXACTS attendus par le record Request : on peut donc l'envoyer
-  // tel quel, sans etape de traduction
+  // noms EXACTS attendus par le record Request. les quatre champs
+  // numeriques gardent le TEXTE saisi : Number('') vaudrait 0, et un champ
+  // vide ne pourrait plus etre signale. ils redeviennent des nombres dans
+  // envoyer(), au moment de construire corps
   const [form, setForm] = useState({
-    ramMb: 8192,
-    storageGb: 256,
-    cpuMhz: 2400,
-    cpuCores: 4,
+    ramMb: '8192',
+    storageGb: '256',
+    cpuMhz: '2400',
+    cpuCores: '4',
     is32bitOnly: false,
     hasProprietaryGpu: true,
     skillLevel: 2,
@@ -55,6 +48,10 @@ export default function App() {
   const [resultats, setResultats] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
+
+  // les champs que l'utilisateur a deja quittes une fois : { ramMb: true, ... }.
+  // un message n'apparait qu'apres, pour ne pas gronder pendant la frappe
+  const [touches, setTouches] = useState({})
 
   // les usages viennent de l'api : un cas d'usage ajoute en base
   // apparait sans toucher au front (§2.4, §4.3)
@@ -105,15 +102,39 @@ export default function App() {
 
   async function envoyer(e) {
     e.preventDefault()          // sinon le navigateur recharge la page
+
+    // garde le formulaire sous la main : apres un await, React aura vide e.currentTarget
+    const formulaire = e.currentTarget
+
+    const premier = CHAMPS.find(c => erreurs[c.nom])
+
+    if (premier) {
+      // tous les champs passent en « touches » : chaque message s'affiche, meme
+      // pour un champ jamais visite. flushSync met le DOM a jour AVANT le focus,
+      // pour que le lecteur d'ecran lise le message relie au champ
+      flushSync(() => setTouches(Object.fromEntries(CHAMPS.map(c => [c.nom, true]))))
+      // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher
+      formulaire.elements[premier.nom].focus()
+      return                    // rien n'est envoye
+    }
+
     setChargement(true)
     setErreur(null)
     setResultats(null)
+
+    // le corps envoye au serveur : une COPIE de form ou les quatre champs
+    // numeriques redeviennent des nombres. form garde le texte saisi, pour
+    // que l'affichage et la validation voient exactement ce qui est tape
+    const corps = {
+      ...form,
+      ...Object.fromEntries(CHAMPS.map(c => [c.nom, Number(form[c.nom])])),
+    }
 
     try {
       const r = await fetch(`${API}/api/v1/recommendations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(corps),
       })
 
       // trois cas distincts, trois messages distincts. les confondre
@@ -132,6 +153,10 @@ export default function App() {
       setChargement(false)      // execute dans les deux cas
     }
   }
+
+  // les erreurs se DEDUISENT de form : on les recalcule a chaque affichage
+  // au lieu de les ranger dans un useState, qui pourrait se desynchroniser
+  const erreurs = erreursDuFormulaire(form)
 
   return (
     <main>
@@ -166,13 +191,13 @@ export default function App() {
           ))}
         </section>
       )}
-      <form onSubmit={envoyer}>
-      <fieldset>
+      <form onSubmit={envoyer} noValidate>
+        <fieldset>
           <legend>Votre profil</legend>
 
           <label>
             <span>Votre niveau</span>
-            <select value={form.skillLevel}onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
+            <select value={form.skillLevel} onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
             </select>
           </label>
 
@@ -194,43 +219,62 @@ export default function App() {
             {usages.map(u => (
               <label key={u.code}>
                 <input type="checkbox"
-                       checked={form.selectedUseCases.includes(u.code)}
-                       onChange={() => basculerUsage(u.code)} />
+                  checked={form.selectedUseCases.includes(u.code)}
+                  onChange={() => basculerUsage(u.code)} />
                 <span>{u.label}</span>
               </label>
             ))}
           </div>
         </fieldset>
 
-      
+
         <fieldset>
           <legend>Votre materiel</legend>
 
-          {CHAMPS.map(c => (
-            <label key={c.nom}>
-              <span>{c.libelle}</span>
-              <input type="number" required min={c.min} max={c.max}
-                     value={form[c.nom]}
-                     onChange={e => majChamp(c.nom, Number(e.target.value))} />
-            </label>
-          ))}
+          {CHAMPS.map(c => {
+            // le message de CE champ, seulement s'il a deja ete quitte.
+            // erreurs[c.nom] vaut deja undefined quand le champ est valide
+            const message = touches[c.nom] ? erreurs[c.nom] : undefined
+            // relie le champ a son message, via aria-describedby
+            const idErreur = `erreur-${c.nom}`
+            return (
+              <div key={c.nom} className="champ">
+                <label>
+                  <span>{c.libelle}</span>
+                  <input type="number" name={c.nom} required min={c.min} max={c.max}
+                    value={form[c.nom]}
+                    onChange={e => majChamp(c.nom, e.target.value)}
+                    onBlur={e => {
+                      // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
+                      // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
+                      if (e.relatedTarget?.type === 'submit') return
+                      setTouches(t => ({ ...t, [c.nom]: true }))
+                    }}
+                    aria-invalid={message ? true : undefined}
+                    aria-describedby={message ? idErreur : undefined} />
+                </label>
+                {message && <p id={idErreur} className="erreur-champ">{message}</p>}
+              </div>
+            )
+          })}
+
 
           <div className="cases">
-            <label>         
-            
+            <label>
+
               <input type="checkbox" checked={form.hasProprietaryGpu}
-                     onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
+                onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
             <label>
               <input type="checkbox" checked={form.is32bitOnly}
-                     onChange={e => majChamp('is32bitOnly', e.target.checked)} />
+                onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
           </div>
         </fieldset>
 
-        
+
 
         <button type="submit" disabled={chargement || usages.length === 0}>
           {chargement ? 'Calcul en cours…' : 'Obtenir une recommandation'}
@@ -239,7 +283,7 @@ export default function App() {
 
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
 
-      
+
     </main>
   )
 }

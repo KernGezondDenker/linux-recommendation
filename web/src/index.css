@@ -103,3 +103,19 @@ article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); fon
   padding: .75rem 1rem;
   font-weight: 600;
 }
+
+/* tache 76 : un champ numerique et son message. le message est HORS du
+   label, sinon le lecteur d'ecran le lirait deux fois (nom + description) */
+.champ { margin-bottom: .9rem; }
+.champ label { margin-bottom: 0; }
+
+/* memes couleurs que .erreur : contraste d'environ 10:1, au-dela du 4,5:1 exige */
+.erreur-champ {
+  margin: .35rem 0 0;
+  padding: .4rem .7rem;
+  border-radius: 6px;
+  background: #241618;
+  color: #ffb4b4;
+  font-size: .85rem;
+}
+input[aria-invalid="true"] { border-color: #ffb4b4; }
