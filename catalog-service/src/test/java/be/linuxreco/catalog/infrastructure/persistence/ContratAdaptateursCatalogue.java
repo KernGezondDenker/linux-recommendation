@@ -159,6 +159,27 @@ public abstract class ContratAdaptateursCatalogue {
                 .containsExactly("Xubuntu");
     }
 
+    // V8 corrige GAMING (4 -> 3) et CREATIVE (2 -> 3) pour Fedora
+    // Workstation, d'apres le controle par double codage du 19/12/2026
+    // (registre des attributions §4). les cinq poids sont verifies, et
+    // pas seulement les deux corriges : un UPDATE au WHERE trop large
+    // modifierait un autre axe sans erreur. cote mysql, 4 ou 2 voudrait
+    // dire que l'UPDATE n'a touche aucune ligne ; cote mongo, que le
+    // json n'a pas suivi la migration
+    @Test
+    void les_poids_refletent_la_migration_v8() {
+        Distribution fedora = parNom("Fedora Workstation");
+        assertThat(fedora.useCaseWeights()).containsExactlyInAnyOrderEntriesOf(Map.of(
+                // TODO : les cinq paires code -> poids de Fedora apres V8,
+                // dans l'ordre OFFICE, GAMING, CREATIVE, DEVELOPMENT, EDUCATION
+                "OFFICE", 4,
+                "GAMING", 3,
+                "CREATIVE", 3,
+                "DEVELOPMENT", 5,
+                "EDUCATION", 3
+        ));
+    }
+
     // une exigence non publiee par l'editeur reste NULL en base (§6.2) :
     // elle doit arriver null dans le domaine, et non 0.
     // mint ne publie plus de ram recommandee pour la 22.3 (V5)

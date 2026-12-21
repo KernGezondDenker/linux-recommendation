@@ -56,7 +56,7 @@
       "shipsProprietaryDrivers": false,
       "supports32bit": false,
       "isLightweight": false,
-      "useCaseWeights": { "OFFICE": 4, "GAMING": 4, "CREATIVE": 2, "DEVELOPMENT": 5, "EDUCATION": 3 }
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 3, "DEVELOPMENT": 5, "EDUCATION": 3 }
     },
     {
       "id": 4,
