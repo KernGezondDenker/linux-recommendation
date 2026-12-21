@@ -380,8 +380,21 @@ cd catalog-service        && ./mvnw test
 
 Sous Windows (PowerShell) : `.\mvnw.cmd test` dans chaque service.
 
-Les deux suites s'exécutent sans base de données ni serveur : le code
-métier ne dépend que d'interfaces.
+`recommendation-service` se teste sans base de données ni serveur : le
+moteur ne dépend que d'interfaces. `catalog-service` demande Docker
+(Docker Desktop sous Windows) : Testcontainers y démarre un vrai
+MySQL 8.4 et un vrai MongoDB 7, le temps des tests.
+
+Les mêmes tests d'intégration tournent sur les deux bases (NF-03) :
+`ContratAdaptateursCatalogue` les déclare une seule fois,
+`JpaRepositoryAdaptersIntegrationTest` les joue en profil `mysql` et
+`MongoRepositoryAdaptersIntegrationTest` en profil `mongo`, jusqu'à la
+réponse JSON de l'API, comparée aux fichiers de
+`src/test/resources/attendu/`. La CI les exécute à chaque pull request
+(job `test-catalog`).
+
+Une migration qui change le catalogue met à jour, dans la même pull
+request, `mongo/donnees-de-reference.json` et les fichiers `attendu/`.
 
 ### Couverture (NF-05)
 
