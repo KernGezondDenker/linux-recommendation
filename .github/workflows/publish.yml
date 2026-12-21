@@ -29,6 +29,11 @@ on:
         required: true
         type: string
 
+# Maven Central répond parfois 429 (trop de requêtes), comme sur la release PR 71.
+# Par défaut, Maven retente 3 fois (5 + 10 + 15 s) : insuffisant. 6 tentatives = 105 s max (#195).
+env:
+  MAVEN_ARGS: -Daether.connector.http.retryHandler.count=6
+
 permissions:
   contents: read
 
@@ -47,8 +52,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          cache-dependency-path: ${{ matrix.dossier }}/pom.xml
+          # Pas de cache: maven ici : cache Maven géré par actions/cache,
+          # avec les mêmes clés que ci.yml (voir ci.yml, #195).
+
+      - name: Restaurer le cache Maven
+        # Lecture seule, voulue : ci.yml sauvegarde déjà ce cache sur le même
+        # push vers main. Une PR ne doit pas consommer de quota de cache.
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: maven-${{ runner.os }}-${{ matrix.dossier }}-${{ hashFiles(format('{0}/pom.xml', matrix.dossier)) }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ matrix.dossier }}-
 
       - name: Lancer les tests
         working-directory: ${{ matrix.dossier }}

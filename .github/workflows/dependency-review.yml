@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
 
+# Maven Central répond parfois 429 (trop de requêtes), comme sur la release PR 71.
+# Par défaut, Maven retente 3 fois (5 + 10 + 15 s) : insuffisant. 6 tentatives = 105 s max (#195).
+env:
+  MAVEN_ARGS: -Daether.connector.http.retryHandler.count=6
+
 # Par défaut, aucun droit. Chaque job déclare ce dont il a besoin.
 permissions: {}
 
@@ -27,13 +32,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          cache-dependency-path: ${{ matrix.service }}/pom.xml
-          # Lecture seule : ce job ne télécharge que les POM, pas les plugins
-          # de test. S'il écrivait le cache en premier, la clé (calculée sur le
-          # seul pom.xml) resterait figée sur un cache incomplet et les tests
-          # retéléchargeraient tout depuis Maven Central (erreurs 429 / 403).
-          cache-read-only: true
+
+      - name: Restaurer le cache Maven
+        # Lecture seule, voulue : ce job ne télécharge que les POM, pas les plugins
+        # de test. S'il écrivait le cache en premier, la clé (calculée sur le
+        # seul pom.xml) resterait figée sur un cache incomplet et les tests
+        # retéléchargeraient tout depuis Maven Central (erreurs 429 / 403).
+        # Pas d'étape save : c'est ci.yml qui écrit ce cache (#195).
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: maven-${{ runner.os }}-${{ matrix.service }}-${{ hashFiles(format('{0}/pom.xml', matrix.service)) }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ matrix.service }}-
 
       - name: Soumettre le graphe Maven
         uses: advanced-security/maven-dependency-submission-action@v6
