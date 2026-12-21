@@ -20,12 +20,14 @@
 | 2.9 | Règle des motifs précisée : un critère nul reste muet sur une échelle ascendante, mais l'écart de compétence nul produit un motif, son échelle se terminant à zéro (§2.3, US-06) |
 | 2.10 | Tests lancés une seule fois par release, avant toute publication d'image (§9.2, annexe B.6) |
 | 2.11 | Critère de légèreté (US #170) : bonus de +10 sur demande explicite, étendue du score brut portée de 115 à 125 points, exemple chiffré recalculé avec Xubuntu (§2.3) ; axe `LEGACY_HARDWARE` écarté au profit d'une case à cocher (§2.4) ; colonne `is_lightweight` (§6.2) |
+| 2.12 | Analyse de sensibilité étendue à vingt profils et à toutes les notes du catalogue (US #113, NF-06) : synthèse au §2.3, détail dans `docs/mesures/nf-06.md` ; règle de départage précisée (§11) |
 
 **Documents associés**
 
 - `docs/note-technique-algorithme-et-base.md` — conception initiale (octobre 2026), conservée à titre historique ; la référence à jour est le présent document (§2.3 et §6)
 - `docs/grille-de-codage.md` — critères d'attribution des notes de difficulté et de pertinence
 - `docs/registre-des-attributions.md` — notes attribuées à chaque distribution, avec leurs sources
+- `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
 - `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma commenté
 - `CONTRIBUTING.md` — règles de contribution : branches, commits, pull requests
@@ -219,6 +221,8 @@ Les chiffres des deux tableaux sont vérifiés par `ScoringEngineTest`. Ils repo
 **Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que cinquième, à égalité avec Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
 
 **Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (68), cinquième au niveau 2, puis d'Ubuntu Studio (60). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Une égalité de score n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Depuis l'ajout de Xubuntu, le cas touche les résultats retournés. Au niveau 2, il fixe seulement l'ordre d'Ubuntu Studio et de Xubuntu (72 chacune). Au niveau 3, les deux sont à égalité à la troisième place (60) et Xubuntu n'est pas présentée, pour la seule raison qu'elle suit Ubuntu Studio dans le catalogue. Cette dette est consignée (§11).
+
+**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 76 essais sur 1 260 (6,0 %) changent les trois distributions recommandées. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 4 essais. Une erreur sur la difficulté est cinq fois plus risquée qu'une erreur sur un poids d'usage (20 % des essais contre 4 %). Les égalités à la troisième place concernent cinq profils sur vingt. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
@@ -683,7 +687,7 @@ Pistes identifiées mais délibérément écartées du périmètre :
 
 - Externalisation des coefficients du moteur dans un fichier de configuration, afin de les modifier sans recompilation
 - Échelle à trois niveaux pour la politique de pilotes graphiques, en remplacement du booléen actuel (voir §2.3)
-- Règle de départage explicite en cas d'égalité de score brut
+- Règle de départage explicite en cas d'égalité de score brut : la troisième place en dépend pour cinq des vingt profils représentatifs (`docs/mesures/nf-06.md`)
 - Passage de l'interface à TypeScript
 - Comptes utilisateurs et historique personnel de recommandations
 - Détection matérielle automatisée sous Linux pour les utilisateurs déjà migrés
