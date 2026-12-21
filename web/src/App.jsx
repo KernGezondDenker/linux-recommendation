@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CHAMPS } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -12,17 +13,6 @@ import { useEffect, useState } from 'react'
 // distante depuis un poste de dev, sans passer par docker.
 const API = import.meta.env.VITE_RECOMMENDATION_URL ?? ''
 
-// les quatre champs numeriques, decrits une fois au lieu d'etre recopies
-// quatre fois. 'min' et 'max' reprennent EXACTEMENT les @Min/@Max du
-// record Request cote java : si les deux listes divergent, le navigateur
-// laisse passer une valeur que le serveur refusera par un 400
-const CHAMPS = 
-[
-  { nom: 'ramMb',     libelle: 'Memoire vive (Mo)',            min: 128, max: 1048576 },
-  { nom: 'storageGb', libelle: 'Stockage disponible (Go)',     min: 1,   max: 1048576 },
-  { nom: 'cpuMhz',    libelle: 'Frequence du processeur (MHz)', min: 1,  max: 100000 },
-  { nom: 'cpuCores',  libelle: 'Nombre de coeurs',             min: 1,   max: 256 },
-]
 // les cinq descripteurs sont repris mot pour mot de la grille de codage
 // (docs/grille-de-codage.md, §3), qui fait foi. le moteur calcule
 // |difficulty_level - niveau_declare| : la soustraction n'aurait aucun
