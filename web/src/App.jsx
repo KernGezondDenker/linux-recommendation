@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CHAMPS, erreursDuFormulaire } from './validation.js'
 import { flushSync } from 'react-dom'
+import { CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -48,7 +48,7 @@ export default function App() {
   const [resultats, setResultats] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
-  
+
   // les champs que l'utilisateur a deja quittes une fois : { ramMb: true, ... }.
   // un message n'apparait qu'apres, pour ne pas gronder pendant la frappe
   const [touches, setTouches] = useState({})
@@ -107,13 +107,13 @@ export default function App() {
     const formulaire = e.currentTarget
 
     const premier = CHAMPS.find(c => erreurs[c.nom])
-    
+
     if (premier) {
       // tous les champs passent en « touches » : chaque message s'affiche, meme
       // pour un champ jamais visite. flushSync met le DOM a jour AVANT le focus,
       // pour que le lecteur d'ecran lise le message relie au champ
       flushSync(() => setTouches(Object.fromEntries(CHAMPS.map(c => [c.nom, true]))))
-     // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher
+      // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher
       formulaire.elements[premier.nom].focus()
       return                    // rien n'est envoye
     }
@@ -192,12 +192,12 @@ export default function App() {
         </section>
       )}
       <form onSubmit={envoyer} noValidate>
-      <fieldset>
+        <fieldset>
           <legend>Votre profil</legend>
 
           <label>
             <span>Votre niveau</span>
-            <select value={form.skillLevel}onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
+            <select value={form.skillLevel} onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
             </select>
           </label>
 
@@ -219,15 +219,15 @@ export default function App() {
             {usages.map(u => (
               <label key={u.code}>
                 <input type="checkbox"
-                       checked={form.selectedUseCases.includes(u.code)}
-                       onChange={() => basculerUsage(u.code)} />
+                  checked={form.selectedUseCases.includes(u.code)}
+                  onChange={() => basculerUsage(u.code)} />
                 <span>{u.label}</span>
               </label>
             ))}
           </div>
         </fieldset>
 
-      
+
         <fieldset>
           <legend>Votre materiel</legend>
 
@@ -242,16 +242,16 @@ export default function App() {
                 <label>
                   <span>{c.libelle}</span>
                   <input type="number" name={c.nom} required min={c.min} max={c.max}
-                         value={form[c.nom]}
-                         onChange={e => majChamp(c.nom, e.target.value)}
-                         onBlur={e => {
-  // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
-  // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
-  if (e.relatedTarget?.type === 'submit') return
-  setTouches(t => ({ ...t, [c.nom]: true }))
-}}
-                         aria-invalid={message ? true : undefined}
-                         aria-describedby={message ? idErreur : undefined} />
+                    value={form[c.nom]}
+                    onChange={e => majChamp(c.nom, e.target.value)}
+                    onBlur={e => {
+                      // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
+                      // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
+                      if (e.relatedTarget?.type === 'submit') return
+                      setTouches(t => ({ ...t, [c.nom]: true }))
+                    }}
+                    aria-invalid={message ? true : undefined}
+                    aria-describedby={message ? idErreur : undefined} />
                 </label>
                 {message && <p id={idErreur} className="erreur-champ">{message}</p>}
               </div>
@@ -260,21 +260,21 @@ export default function App() {
 
 
           <div className="cases">
-            <label>         
-            
+            <label>
+
               <input type="checkbox" checked={form.hasProprietaryGpu}
-                     onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
+                onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
             <label>
               <input type="checkbox" checked={form.is32bitOnly}
-                     onChange={e => majChamp('is32bitOnly', e.target.checked)} />
+                onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
           </div>
         </fieldset>
 
-        
+
 
         <button type="submit" disabled={chargement || usages.length === 0}>
           {chargement ? 'Calcul en cours…' : 'Obtenir une recommandation'}
@@ -283,7 +283,7 @@ export default function App() {
 
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
 
-      
+
     </main>
   )
 }
