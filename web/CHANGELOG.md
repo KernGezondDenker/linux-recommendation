@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.3.0...web-v0.4.0) (2026-12-21)
+
+
+### Features
+
+* **web:** ajouter la case systeme leger au formulaire ([#176](https://github.com/KernGezondDenker/linux-recommendation/issues/176)) ([#95](https://github.com/KernGezondDenker/linux-recommendation/issues/95)) ([39c124c](https://github.com/KernGezondDenker/linux-recommendation/commit/39c124ce645f561b21a40b08d70385e3d8ced240))
+
 ## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.2.0...web-v0.3.0) (2026-12-21)
 
 
