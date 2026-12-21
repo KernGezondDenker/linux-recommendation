@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.2.0...web-v0.3.0) (2026-12-21)
+
+
+### Features
+
+* **web:** signaler les saisies hors bornes avant l'envoi ([#76](https://github.com/KernGezondDenker/linux-recommendation/issues/76)) ([#84](https://github.com/KernGezondDenker/linux-recommendation/issues/84)) ([21ced33](https://github.com/KernGezondDenker/linux-recommendation/commit/21ced332dbb1db34c7bdf160baac9956f728e6f1))
+
+
+### Bug Fixes
+
+* **reco:** reformuler les motifs en langage non technique ([#122](https://github.com/KernGezondDenker/linux-recommendation/issues/122)) ([#82](https://github.com/KernGezondDenker/linux-recommendation/issues/82)) ([70d7f76](https://github.com/KernGezondDenker/linux-recommendation/commit/70d7f766854c6abe092a543614e2a4fdbe817839))
+
 ## [0.2.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.1.1...web-v0.2.0) (2026-12-19)
 
 
