@@ -43,6 +43,10 @@ export default function App() {
     hasProprietaryGpu: true,
     skillLevel: 2,
     selectedUseCases: ['OFFICE', 'CREATIVE'],
+    // #176 : une INTENTION de l'utilisateur, pas un fait sur sa machine.
+    // decochee par defaut : sans elle, le classement est celui d'avant
+    // (le serveur traite aussi un champ absent comme false, #175)
+    prefersLightweight: false,
   })
 
   const [resultats, setResultats] = useState(null)
@@ -161,7 +165,7 @@ export default function App() {
   return (
     <main>
       <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
-      <p className="sous-titre">Maquette technique. Le catalogue compte cinq distributions.</p>
+      <p className="sous-titre">Maquette technique. Le catalogue compte six distributions.</p>
 
       {resultats && (
         <section aria-live="polite">
@@ -224,6 +228,21 @@ export default function App() {
                 <span>{u.label}</span>
               </label>
             ))}
+          </div>
+
+          {/* #176 : rangee dans « Votre profil » et non dans « Votre materiel » :
+              c'est un souhait, valable quelle que soit la machine. l'input est
+              DANS le label : l'etiquette lui est associee sans id, un clic sur
+              le texte coche la case, et la barre d'espace la bascule au
+              clavier (NF-04), comme les autres cases du formulaire.
+              son propre intitule, sinon elle passe pour un sixieme usage */}
+          <div className="cases">
+            <span>Votre souhait</span>
+            <label>
+              <input type="checkbox" checked={form.prefersLightweight}
+                onChange={e => majChamp('prefersLightweight', e.target.checked)} />
+              <span>Je veux un système léger et réactif, quelle que soit ma machine</span>
+            </label>
           </div>
         </fieldset>
 
