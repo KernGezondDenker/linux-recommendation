@@ -39,7 +39,7 @@ function Wait-Catalogue {
     param([int]$DelaiMaxSecondes = 90)
 
     $limite = (Get-Date).AddSeconds($DelaiMaxSecondes)
-    while ((Get-Date) -lt $limite) {                 # TODO 1 : tant que la limite n'est pas atteinte
+    while ((Get-Date) -lt $limite) {
         try {
             # -UseBasicParsing : sans lui, PowerShell 5.1 passe par le
             # moteur d'Internet Explorer pour lire la reponse.
@@ -96,7 +96,15 @@ function Get-Donnees {
     # Decodage explicite en UTF-8 : l'API n'annonce pas d'encodage, et
     # PowerShell 5.1 suppose alors ISO-8859-1, qui casse les accents.
     $texte = [System.Text.Encoding]::UTF8.GetString($reponse.RawContentStream.ToArray())
-    return $texte | ConvertFrom-Json
+    $donnees = $texte | ConvertFrom-Json
+
+    # Une liste vide des deux cotes serait jugee "identique" sans rien
+    # prouver : on s'arrete ici. Les deux tests sont utiles : pour "[]",
+    # PowerShell 7 rend $null et la version 5.1 un tableau vide.
+    if ($null -eq $donnees -or @($donnees).Count -eq 0) {
+        throw "$Uri : reponse vide"
+    }
+    return $donnees
 }
 
 # Met un objet a plat : une ligne "chemin = valeur" par valeur simple,
@@ -137,7 +145,44 @@ function Get-Releve {
     return $releve
 }
 
-Start-Catalogue -Profil 'mongo'
-$releve = Get-Releve
-foreach ($nom in $releve.Keys) { "$nom : $($releve[$nom].Count) lignes" }
-$releve['use-cases']
+# Compare deux releves, reponse par reponse, et affiche chaque ecart avec
+# la base d'ou il vient. Rend $true si tout est identique.
+function Compare-Releve {
+    param($Mysql, $Mongo)
+
+    $identique = $true
+    foreach ($nom in $Mysql.Keys) {
+        # -CaseSensitive : par defaut, "OFFICE" et "office" seraient egaux.
+        # @(...) : garantit un tableau, meme avec zero ou un seul ecart.
+        $ecarts = @(Compare-Object -ReferenceObject $Mysql[$nom] -DifferenceObject $Mongo[$nom] -CaseSensitive)
+
+        if ($ecarts.Count -eq 0) {
+            Write-Host "$nom : identique ($($Mysql[$nom].Count) valeurs)" -ForegroundColor Green
+        }
+        else {
+            Write-Host "$nom : DIFFERENT" -ForegroundColor Red
+            foreach ($ecart in $ecarts) {
+                # "<=" : ligne presente seulement dans la reference (mysql)
+                $base = if ($ecart.SideIndicator -eq '<=') { 'mysql' } else { 'mongo' }
+                Write-Host "  $base : $($ecart.InputObject)"
+            }
+            # Pas de return ici : on veut voir les ecarts des trois
+            # reponses, et pas seulement ceux de la premiere.
+            $identique = $false
+        }
+    }
+    return $identique
+}
+
+Start-Catalogue -Profil mysql
+$releveMysql = Get-Releve
+Start-Catalogue -Profil mongo
+$releveMongo = Get-Releve
+
+if (Compare-Releve -Mysql $releveMysql -Mongo $releveMongo) {
+    Write-Host 'Les deux bases rendent les memes reponses.' -ForegroundColor Green
+}
+else {
+    # throw : le script se termine en erreur, et pas seulement en rouge.
+    throw 'Les deux bases ne rendent pas les memes reponses.'
+}
