@@ -24,8 +24,25 @@ jobs:
       - uses: googleapis/release-please-action@v5
         id: release
 
-  publier-catalog:
+  # Tests une seule fois par release, avant toute publication (#196) :
+  # ci.yml lance les tests Java des deux services et le build du front.
+  # Un échec bloque les trois publier-* et, par !failure(), deployer.
+  tester:
+    # release-please fournit les sorties *_publie lues dans le if.
     needs: release-please
+    # Rien à tester si aucune release n'a été créée.
+    if: >-
+      needs.release-please.outputs.catalog_publie == 'true' ||
+      needs.release-please.outputs.recommendation_publie == 'true' ||
+      needs.release-please.outputs.web_publie == 'true'
+    # Les tests ne font que lire le code : pas de droits d'écriture hérités.
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  publier-catalog:
+    # Ne publier qu'après des tests verts (#196).
+    needs: [release-please, tester]
     if: needs.release-please.outputs.catalog_publie == 'true'
     permissions:
       contents: read
@@ -38,7 +55,8 @@ jobs:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   publier-recommendation:
-    needs: release-please
+    # Ne publier qu'après des tests verts (#196).
+    needs: [release-please, tester]
     if: needs.release-please.outputs.recommendation_publie == 'true'
     permissions:
       contents: read
@@ -51,7 +69,8 @@ jobs:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   publier-web:
-    needs: release-please
+    # Ne publier qu'après des tests verts (#196).
+    needs: [release-please, tester]
     if: needs.release-please.outputs.web_publie == 'true'
     permissions:
       contents: read

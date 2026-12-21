@@ -39,6 +39,9 @@ permissions:
 
 jobs:
   tests:
+    # Sur une release, les tests tournent une seule fois dans release-please.yml
+    # (job tester, #196) : ici, seulement pour une PR ou une publication manuelle.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -72,7 +75,10 @@ jobs:
         run: ./mvnw -B test
 
   publier:
-    if: github.event_name != 'pull_request'
+    # tests est "skipped" quand release-please.yml appelle ce workflow : sans
+    # fonction de statut, publier serait skipped aussi. !failure() garde le
+    # blocage si tests échoue (PR ou publication manuelle).
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     needs: tests
 
