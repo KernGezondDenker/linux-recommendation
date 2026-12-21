@@ -434,7 +434,7 @@ environment:
 2. Les entités JPA et les documents Mongo sont des classes **distinctes**, converties vers le domaine par des mappeurs dédiés. Mutualiser une même classe pour les deux technologies rétablirait le couplage que l'architecture vise à supprimer.
 3. Le code métier ne référence jamais qu'une interface de port.
 
-**Démonstration prévue pour la défense.** Redémarrer la pile avec `SPRING_PROFILES_ACTIVE=mongo` et constater un comportement fonctionnel identique, sans recompilation ni modification d'une seule ligne de logique métier.
+**Démonstration prévue pour la défense.** Redémarrer la pile avec `SPRING_PROFILES_ACTIVE=mongo` et constater un comportement fonctionnel identique, sans recompilation ni modification d'une seule ligne de logique métier. Le script `docs/demo-bascule.ps1` l'automatise ; son déroulé est dans `docs/demo-bascule.md`.
 
 ### 5.4 Gestion de l'évolution du schéma
 

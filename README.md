@@ -82,29 +82,34 @@ annoncée (Xubuntu). Sans ce champ, le classement est le même qu'avant.
 ### Basculer vers MongoDB
 
 `docker compose up` démarre les deux bases, sans port publié pour l'une
-ni pour l'autre. Le profil Spring décide laquelle `catalog-service`
-utilise (exigence NF-03) :
+ni pour l'autre. La variable d'environnement `SPRING_PROFILES_ACTIVE`
+décide laquelle `catalog-service` utilise (exigence NF-03) : `mysql` par
+défaut, ou `mongo`.
 
-1. Dans `docker-compose.yml`, passer `SPRING_PROFILES_ACTIVE: mysql` à `mongo`.
-2. Relancer le seul service concerné :
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "mongo"      # PowerShell
+docker compose up -d
+Remove-Item Env:SPRING_PROFILES_ACTIVE     # le prochain "up" reviendra à mysql
+```
 
-   ```bash
-   docker compose up -d --wait catalog-service
-   ```
-
-3. Attendre une vingtaine de secondes, puis interroger le catalogue :
-
-   ```bash
-   curl http://localhost:8081/api/v1/distributions
-   ```
+```bash
+SPRING_PROFILES_ACTIVE=mongo docker compose up -d     # Linux / macOS
+```
 
 Aucune recompilation : l'image est la même, seul l'adaptateur change. Au
 démarrage, `catalog-service` charge les données de référence depuis
-`mongo/donnees-de-reference.json`.
+`mongo/donnees-de-reference.json`. `docker compose up -d` rend la main
+avant que Spring ait fini de démarrer : attendre que
+http://localhost:8081/actuator/health réponde `UP`.
 
-`catalog-service` n'a pas encore de healthcheck : `--wait` rend la main
-dès que son conteneur tourne, avant que Spring ait fini de démarrer.
-D'où l'attente de l'étape 3.
+**Démonstration automatique** (Windows) : le script démarre en mysql,
+bascule en mongo, compare les réponses de l'API, puis revient à mysql.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\docs\demo-bascule.ps1
+```
+
+Le déroulé pour la défense est dans `docs/demo-bascule.md`.
 
 Le mot de passe de MongoDB (`MONGO_ROOT_PASSWORD`) n'est lu qu'à la
 création du volume. Pour en changer sans perdre les données MySQL :
@@ -438,6 +443,7 @@ dans le cahier des charges, §4.3.
 | `docs/grille-de-codage.md` | Critères d'attribution des notes du catalogue |
 | `docs/registre-des-attributions.md` | Chaque note du catalogue, son fait observé et sa source |
 | `docs/releve-des-distributions.xlsx` | Relevé brut des 21 distributions examinées |
+| `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 
 ## Licence
