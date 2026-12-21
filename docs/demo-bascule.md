@@ -14,6 +14,8 @@ de code.
 La veille, avec une connexion internet :
 
 - [ ] `git checkout main`, `git pull`, puis `git status` : rien à committer
+- [ ] Le fichier `.env` existe à la racine, avec ses trois mots de passe
+      (README, « Démarrage ») : sans lui, la pile refuse de démarrer
 - [ ] `docker compose up -d --build` : construit les images. C'est la seule
       étape longue (environ 2 minutes si les dépendances sont à
       télécharger), elle ne doit pas avoir lieu devant le jury
