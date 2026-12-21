@@ -101,7 +101,7 @@ function Start-Catalogue {
     # Ne jamais croire la seule variable : on compare avec ce que Spring
     # a reellement charge.
     $actif = Get-ProfilActif
-    if ($actif -ne $Profil) {                                # TODO 5 : le profil actif n'est pas celui demande
+    if ($actif -ne $Profil) {
         throw "profil actif : $actif, attendu : $Profil"
     }
     Write-Host "catalog-service pret, profil actif annonce par Spring : $actif"
