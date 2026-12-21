@@ -246,7 +246,9 @@ L'objection d'arbitraire se traite définitivement en mesurant l'effet réel de 
 - **Classement stable** → l'imprécision des notes n'affecte pas le résultat. L'arbitraire résiduel est sans conséquence pratique, et c'est démontré plutôt qu'affirmé.
 - **Classement instable** → l'algorithme est trop sensible. Deux corrections possibles : réduire l'écart entre les coefficients, ou resserrer les critères d'attribution des notes concernées.
 
-Ce test automatisé, prévu au sprint 8 (cahier des charges, §10), complétera les tests unitaires du moteur de recommandation.
+Ce test automatisé, `SensitivityAnalysisTest`, complète les tests unitaires du moteur de recommandation.
+
+**Résultat (21/12/2026).** Sur vingt profils et 63 perturbations, 76 essais sur 1 260 (6,0 %) changent les trois distributions recommandées : le classement n'est pas stable au sens strict. La difficulté est la note la plus sensible (20 % des essais, contre 4 % pour les poids d'usage). Des deux corrections ci-dessus, la seconde est à privilégier : consolider d'abord la difficulté de Xubuntu et celle de Zorin OS Education. Le détail figure dans `docs/mesures/nf-06.md`.
 
 ---
 
