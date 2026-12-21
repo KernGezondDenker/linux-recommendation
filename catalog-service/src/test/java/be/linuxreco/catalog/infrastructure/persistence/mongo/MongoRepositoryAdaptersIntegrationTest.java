@@ -110,6 +110,18 @@ class MongoRepositoryAdaptersIntegrationTest {
         assertThat(mint.minRamMb()).isEqualTo(2048);
     }
 
+    // miroir de V6/V7 cote json : isLightweight vaut true pour Xubuntu
+    // seule (registre §2). si on en lit zero, le champ n'est pas branche
+    // dans le mappeur ; si on en lit plusieurs, une valeur du json est
+    // fausse (le test de concordance le dirait aussi, mais moins vite)
+    @Test
+    void seule_xubuntu_est_legere() {
+        assertThat(adapter.findAll())
+                .filteredOn(Distribution::isLightweight)
+                .extracting(Distribution::name)
+                .containsExactly("Xubuntu");
+    }
+
     // meme forme que cote jpa : l'identifiant est relu par le nom, et
     // jamais ecrit en dur. le test reste ainsi valable meme si les
     // identifiants du json venaient a changer

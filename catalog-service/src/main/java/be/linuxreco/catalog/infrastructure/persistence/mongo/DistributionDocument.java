@@ -51,6 +51,12 @@ public record DistributionDocument(
         boolean shipsProprietaryDrivers,
         boolean supports32bit,
 
+        // boolean primitif, comme dans le domaine. attention : une cle
+        // isLightweight OUBLIEE dans le json ne deviendrait pas false en
+        // silence, le chargeur la refuse (FAIL_ON_MISSING_CREATOR_PROPERTIES).
+        // chaque entree de donnees-de-reference.json doit donc la porter
+        boolean isLightweight,
+
         // les poids sont EMBARQUES dans le document, la ou mysql les
         // range dans la table d'association distribution_use_case.
         // ils n'ont aucun sens sans leur distribution et sont toujours

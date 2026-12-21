@@ -20,6 +20,12 @@ public record Distribution
         int difficultyLevel,
         boolean shipsProprietaryDrivers,
         boolean supports32bit,
+
+        // vocation de legerete : un FAIT releve (grille §5.6), pas une
+        // note. un boolean primitif et non Boolean : la colonne est NOT
+        // NULL DEFAULT FALSE (V6), une distribution non relevee n'est
+        // donc pas "inconnue" mais "pas legere"
+        boolean isLightweight,
         Map<String, Integer> useCaseWeights
 ) 
 {

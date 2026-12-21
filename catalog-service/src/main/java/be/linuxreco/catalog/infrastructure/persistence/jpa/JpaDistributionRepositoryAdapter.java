@@ -72,7 +72,7 @@ public class JpaDistributionRepositoryAdapter implements DistributionRepository 
     // methode privee ici plutot qu'une classe a part : ca garde la
     // traduction a cote de son seul utilisateur
     private Distribution toDomain(DistributionJpaEntity e, Map<String, Integer> weights) {
-        return new Distribution(e.getId(),e.getName(),e.getVersion(),e.getDescription(),e.getDesktopEnvironment(),e.getMinRamMb(),e.getRecommendedRamMb(),e.getMinStorageGb(),e.getMinCpuMhz(),e.getMinCpuCores(),e.getDifficultyLevel(),e.isShipsProprietaryDrivers(),e.isSupports32bit(),weights);
+        return new Distribution(e.getId(),e.getName(),e.getVersion(),e.getDescription(),e.getDesktopEnvironment(),e.getMinRamMb(),e.getRecommendedRamMb(),e.getMinStorageGb(),e.getMinCpuMhz(),e.getMinCpuCores(),e.getDifficultyLevel(),e.isShipsProprietaryDrivers(),e.isSupports32bit(),e.isLightweight(),weights);
     }
 
     // la requête renvoie des lignes plates (distro, code, poids).

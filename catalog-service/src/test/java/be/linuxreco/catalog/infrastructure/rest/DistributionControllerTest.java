@@ -28,7 +28,7 @@ class DistributionControllerTest {
         return new Distribution(
                 1L, "Linux Mint", "22", "une description", "Cinnamon",
                 2048, 4096, 20, 1000, 2,
-                1, true, true, Map.of("OFFICE", 5));
+                1, true, true, true, Map.of("OFFICE", 5));
     }
 
     @Test
@@ -58,5 +58,21 @@ class DistributionControllerTest {
                 "shipsProprietaryDrivers", "supports32bit", "useCaseWeights")) {
             resultat.andExpect(jsonPath("$[0]." + champ).exists());
         }
+    }
+
+    // #174 : le fait de legerete doit sortir de l'api SOUS CE NOM.
+    // un record dont le composant commence par "is" est un piege
+    // classique de jackson (il pourrait l'exposer en "lightweight") :
+    // si ce nom changeait, recommendation-service (#175) lirait false
+    // pour tout le monde, sans aucune erreur. on verifie donc la cle
+    // exacte ET la valeur, pour ne pas confondre avec un false par defaut
+    @Test
+    void la_route_expose_is_lightweight_sous_son_nom() throws Exception {
+        when(service.findAll()).thenReturn(List.of(unExemple()));
+
+        mockMvc.perform(get("/api/v1/distributions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].isLightweight").value(true))
+                .andExpect(jsonPath("$[0].lightweight").doesNotExist());
     }
 }
