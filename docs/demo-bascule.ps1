@@ -1,0 +1,74 @@
+# =====================================================================
+# Demonstration de la bascule MySQL <-> MongoDB (cahier 5.3, NF-03).
+#
+#   powershell -ExecutionPolicy Bypass -File .\docs\demo-bascule.ps1
+#
+# "powershell -File" ouvre un processus separe : la variable
+# SPRING_PROFILES_ACTIVE posee ici ne reste pas dans le terminal.
+#
+# Aucun accent dans ce fichier : PowerShell 5.1 lit un .ps1 sans BOM
+# dans l'encodage de Windows, et les accents s'afficheraient mal.
+# =====================================================================
+
+# Une erreur PowerShell arrete le script au lieu de le laisser continuer
+# sur un etat faux. Ne couvre PAS docker : voir $LASTEXITCODE plus bas.
+$ErrorActionPreference = 'Stop'
+
+# Masque la barre de progression d'Invoke-WebRequest, qui polluerait
+# l'ecran pendant la demonstration.
+$ProgressPreference = 'SilentlyContinue'
+
+$urlCatalogue = 'http://localhost:8081'
+
+# Se place a la racine du depot, ou se trouve docker-compose.yml, quel
+# que soit le dossier d'ou le script est lance.
+Set-Location (Split-Path $PSScriptRoot -Parent)
+
+# Attend que catalog-service soit pret. "docker compose up -d" rend la
+# main des que le conteneur tourne, avant que Spring ait demarre.
+# /actuator/health ne rend 200 qu'une fois le service pret, donnees de
+# reference chargees comprises en profil mongo.
+function Wait-Catalogue {
+    param([int]$DelaiMaxSecondes = 90)
+
+    $limite = (Get-Date).AddSeconds($DelaiMaxSecondes)
+    while ((Get-Date) -lt $limite) {                 # TODO 1 : tant que la limite n'est pas atteinte
+        try {
+            # -UseBasicParsing : sans lui, PowerShell 5.1 passe par le
+            # moteur d'Internet Explorer pour lire la reponse.
+            # -TimeoutSec : une requete bloquee ne fige pas la boucle.
+            $reponse = Invoke-WebRequest -Uri "$urlCatalogue/actuator/health" -UseBasicParsing -TimeoutSec 2
+            if ($reponse.StatusCode -eq 200) { return }
+        }
+        catch {
+            # Attendu pendant le demarrage : connexion refusee, puis 503.
+            # Visible seulement si $VerbosePreference vaut 'Continue'.
+            Write-Verbose "pas encore pret : $($_.Exception.Message)"
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    throw "catalog-service ne repond pas apres $DelaiMaxSecondes s. Voir : docker compose logs catalog-service"
+}
+
+# Demarre (ou recree) catalog-service dans le profil demande. Seul ce
+# conteneur est recree : les deux bases continuent de tourner.
+function Start-Catalogue {
+    param(
+        # Une faute de frappe est refusee ici. Sinon, docker compose
+        # reussirait et le service s'arreterait juste apres.
+        [Parameter(Mandatory)]
+        [ValidateSet('mysql', 'mongo')]
+        [string]$Profil
+    )
+
+    $env:SPRING_PROFILES_ACTIVE = $Profil
+    docker compose up -d catalog-service
+    if ($LASTEXITCODE -ne 0) {
+        throw "docker compose a echoue (code $LASTEXITCODE)"
+    }
+    Wait-Catalogue
+    Write-Host "catalog-service pret en profil $Profil"
+}
+
+Start-Catalogue -Profil 'mysql'
+Start-Catalogue -Profil 'mongo'
