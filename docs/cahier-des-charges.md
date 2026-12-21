@@ -21,7 +21,9 @@
 | 2.10 | Tests lancés une seule fois par release, avant toute publication d'image (§9.2, annexe B.6) |
 | 2.11 | Critère de légèreté (US #170) : bonus de +10 sur demande explicite, étendue du score brut portée de 115 à 125 points, exemple chiffré recalculé avec Xubuntu (§2.3) ; axe `LEGACY_HARDWARE` écarté au profit d'une case à cocher (§2.4) ; colonne `is_lightweight` (§6.2) |
 | 2.12 | Analyse de sensibilité étendue à vingt profils et à toutes les notes du catalogue (US #113, NF-06) : synthèse au §2.3, détail dans `docs/mesures/nf-06.md` ; règle de départage précisée (§11) |
-| 2.13 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
+| 2.13 | Revue de sécurité (US #145) : parades du §7.2 vérifiées une à une dans `docs/securite.md` ; mots de passe par défaut retirés de `docker-compose.yml` et limites complétées (§7.3) |
+| 2.14 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
+
 
 **Documents associés**
 
@@ -29,6 +31,7 @@
 - `docs/grille-de-codage.md` — critères d'attribution des notes de difficulté et de pertinence
 - `docs/registre-des-attributions.md` — notes attribuées à chaque distribution, avec leurs sources
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
+- `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
 - `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma commenté
 - `CONTRIBUTING.md` — règles de contribution : branches, commits, pull requests
@@ -398,7 +401,7 @@ linux-recommendation/
 │   ├── grille-de-codage.md
 │   ├── registre-des-attributions.md
 │   ├── releve-des-distributions.xlsx
-│   └── securite.md                  (à venir, sprint 8)
+│   └── securite.md
 ├── .github/
 │   └── workflows/
 ├── docker-compose.yml
@@ -562,6 +565,8 @@ L'absence de publicité et de traçage écarte par ailleurs toute obligation de 
 
 ### 7.2 Risques identifiés et parades
 
+La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.md`.
+
 | Risque | Vecteur | Parade |
 |---|---|---|
 | Injection SQL | Paramètres d'API | Requêtes paramétrées via Spring Data ; aucune concaténation de chaîne dans une requête |
@@ -578,9 +583,9 @@ L'absence de publicité et de traçage écarte par ailleurs toute obligation de 
 
 ### 7.3 Limites reconnues
 
-Le fichier `docker-compose.yml` versionné contient un mot de passe de base de données en clair, à titre de valeur par défaut de développement. Ce n'est pas un secret de production, mais sa présence sur un dépôt public est à relever : le déploiement s'appuiera sur des variables d'environnement alimentées par des GitHub Secrets, et cette valeur par défaut sera retirée avant la mise en ligne.
+Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
@@ -654,7 +659,7 @@ Déploiement par `docker-compose` sur une machine virtuelle issue d'une offre d'
 
 La clé SSH utilisée est dédiée à la CI. Dans `authorized_keys`, elle est limitée par `restrict,command=` au script `deploiement/deployer-linuxreco.sh` : elle ne peut lancer que « service version », avec une liste blanche de services et une version contrôlée au format `x.y.z` avant toute modification de fichier, ce qui ferme la porte à une injection de commande. La clé d'hôte de la VM est fixée dans la CI, et le secret n'est lisible que depuis l'environment GitHub `production`, limité à la branche `main`. Aucune approbation supplémentaire n'est exigée : la fusion de la pull request de release est déjà une décision relue par l'autre membre.
 
-**Limite reconnue.** Le port 22 de la VM reste ouvert à Internet, comme pour l'administration manuelle, et l'utilisateur de déploiement dispose de `sudo` : la commande forcée en est la seule borne. Un accès par Identity-Aware Proxy de Google Cloud fermerait le port 22 au public ; il est écarté au regard du temps restant et sera discuté dans `securite.md`.
+**Limite reconnue.** Le port 22 de la VM reste ouvert à Internet, comme pour l'administration manuelle, et l'utilisateur de déploiement dispose de `sudo` : la commande forcée en est la seule borne. Un accès par Identity-Aware Proxy de Google Cloud fermerait le port 22 au public ; il est écarté au regard du temps restant. La discussion figure dans `docs/securite.md`.
 
 ---
 

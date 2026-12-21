@@ -46,6 +46,22 @@ recommendation-service  --->  catalog-service  --->  MySQL
 
 ## Démarrage
 
+**La première fois**, créer le fichier `.env` à la racine du dépôt
+(Git Bash, Linux ou macOS). Le dépôt est public : il ne contient aucun
+mot de passe, chaque poste a les siens.
+
+```bash
+cp .env.example .env
+openssl rand -hex 24      # à lancer trois fois, une valeur par variable
+```
+
+Dans `.env`, renseigner `DB_PASSWORD`, `DB_ROOT_PASSWORD` et
+`MONGO_ROOT_PASSWORD`, et laisser le reste vide. Ce fichier est exclu
+par `.gitignore`. Sans lui, Docker Compose refuse de démarrer en nommant
+la variable absente.
+
+Ensuite, à chaque fois :
+
 ```bash
 docker compose up --build
 ```
@@ -121,6 +137,12 @@ docker volume rm linux-recommendation_mongo-data
 
 Le préfixe `linux-recommendation_` est le nom du dossier du dépôt :
 `docker volume ls` donne le nom exact sur ton poste.
+
+Même règle pour MySQL. Si `catalog-service` s'arrête sur
+« Access denied for user 'linuxreco' », le volume `mysql-data` a été créé
+avec un autre mot de passe que celui du `.env`. En développement,
+`docker compose down -v` puis `docker compose up --build` repart d'une
+base vide, remplie à nouveau depuis les fichiers du dépôt.
 
 ### En cas d'erreur de checksum Flyway
 
@@ -274,14 +296,14 @@ l'URL communiquée ne répondrait plus.
 mkdir -p ~/linuxreco && cd ~/linuxreco
 # y placer docker-compose.prod.yml et .env.example
 cp .env.example .env
-nano .env                          # renseigner les cinq valeurs
+nano .env                          # tout renseigner, sauf MONGO_ROOT_PASSWORD
 chmod 600 .env
 ```
 
 Pour engendrer les mots de passe :
 
 ```bash
-openssl rand -base64 24
+openssl rand -hex 24
 ```
 
 ### 4. Démarrer
@@ -443,6 +465,7 @@ dans le cahier des charges, §4.3.
 | `docs/grille-de-codage.md` | Critères d'attribution des notes du catalogue |
 | `docs/registre-des-attributions.md` | Chaque note du catalogue, son fait observé et sa source |
 | `docs/releve-des-distributions.xlsx` | Relevé brut des 21 distributions examinées |
+| `docs/securite.md` | Revue de sécurité : surface d'attaque, preuves des parades, limites |
 | `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 

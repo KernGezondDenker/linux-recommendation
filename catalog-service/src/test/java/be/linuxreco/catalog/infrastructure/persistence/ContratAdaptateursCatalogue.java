@@ -170,8 +170,6 @@ public abstract class ContratAdaptateursCatalogue {
     void les_poids_refletent_la_migration_v8() {
         Distribution fedora = parNom("Fedora Workstation");
         assertThat(fedora.useCaseWeights()).containsExactlyInAnyOrderEntriesOf(Map.of(
-                // TODO : les cinq paires code -> poids de Fedora apres V8,
-                // dans l'ordre OFFICE, GAMING, CREATIVE, DEVELOPMENT, EDUCATION
                 "OFFICE", 4,
                 "GAMING", 3,
                 "CREATIVE", 3,

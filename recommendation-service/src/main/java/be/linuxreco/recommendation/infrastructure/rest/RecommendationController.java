@@ -6,6 +6,8 @@ import be.linuxreco.recommendation.infrastructure.catalog.CatalogClient;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Set;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -66,7 +68,12 @@ public class RecommendationController {
             boolean is32bitOnly,
             boolean hasProprietaryGpu,
             @Min(1) @Max(5) int skillLevel,
-            Set<String> selectedUseCases,
+            // bornes larges (#146) : cinq cas d'usage existent aujourd'hui, et
+            // use_case.code est un VARCHAR(30). sans elles, une liste de
+            // plus d'un million de codes etait acceptee. @NotNull vise un
+            // ELEMENT null, que Set.copyOf refuserait plus loin par un 500 ;
+            // la liste elle-meme reste facultative (voir toDomain)
+            @Size(max = 50) Set<@NotNull @Size(max = 30) String> selectedUseCases,
             // facultatif (us #170, critere 3) : Boolean pour distinguer
             // "absent" de "false", puis absent -> false. un appel qui
             // ignore ce champ obtient exactement le classement d'avant
