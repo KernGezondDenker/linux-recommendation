@@ -49,13 +49,14 @@ class MongoRepositoryAdaptersIntegrationTest {
 
     // ---- partie 1 : les memes tests que cote jpa ----
 
-    // V2 insere exactement ces cinq distributions
+    // V2 insere cinq distributions, V7 ajoute Xubuntu
     @Test
-    void charge_les_cinq_distributions_de_reference() {
+    void charge_les_six_distributions_de_reference() {
         assertThat(adapter.findAll())
                 .extracting(Distribution::name)
                 .containsExactlyInAnyOrder("Linux Mint", "Ubuntu Studio",
-                        "Fedora Workstation", "CachyOS", "Zorin OS Education");
+                        "Fedora Workstation", "CachyOS", "Zorin OS Education",
+                        "Xubuntu");
     }
 
     // la jointure distribution_use_case / use_case de
@@ -187,7 +188,7 @@ class MongoRepositoryAdaptersIntegrationTest {
     void relancer_le_chargeur_ne_duplique_rien() throws Exception {
         chargeur.run(null);
 
-        assertThat(adapter.findAll()).hasSize(5);
+        assertThat(adapter.findAll()).hasSize(6);
         assertThat(useCases.findAll()).hasSize(5);
         assertThat(applications.findAll()).hasSize(10);
     }
