@@ -85,7 +85,7 @@ public class RecommendationController {
                     s.distribution().id(),
                     s.distribution().name(),
                     s.finalScore(),
-                    s.reasons());
+                    ReasonFormatter.toTexts(s.reasons()));
         }
     }
 
