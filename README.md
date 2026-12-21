@@ -110,6 +110,9 @@ docker compose rm -sf mongo
 docker volume rm linux-recommendation_mongo-data
 ```
 
+Le préfixe `linux-recommendation_` est le nom du dossier du dépôt :
+`docker volume ls` donne le nom exact sur ton poste.
+
 ### En cas d'erreur de checksum Flyway
 
 Si `catalog-service` refuse de démarrer avec un message de ce genre :
@@ -133,10 +136,11 @@ docker compose down -v
 docker compose up --build
 ```
 
-Le `-v` supprime les volumes `mysql-data` et `mongo-data` ; Flyway
-rejoue alors toutes les migrations dans l'ordre. **Toutes les données locales sont perdues** —
-sans conséquence ici, puisque le contenu vient entièrement des fichiers
-de migration.
+Le `-v` supprime les volumes `mysql-data` et `mongo-data`. Flyway
+rejoue alors toutes les migrations dans l'ordre, et `catalog-service`
+recharge `mongo/donnees-de-reference.json` au prochain démarrage en
+profil mongo. **Toutes les données locales sont perdues**, sans
+conséquence ici : le contenu vient entièrement des fichiers du dépôt.
 
 `flyway repair` existe et met à jour l'empreinte sans toucher aux
 données, mais il suppose que la base reflète déjà le schéma corrigé. Si
