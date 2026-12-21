@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CHAMPS, erreursDuFormulaire } from './validation.js'
+import { flushSync } from 'react-dom'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -101,6 +102,22 @@ export default function App() {
 
   async function envoyer(e) {
     e.preventDefault()          // sinon le navigateur recharge la page
+
+    // garde le formulaire sous la main : apres un await, React aura vide e.currentTarget
+    const formulaire = e.currentTarget
+
+    const premier = CHAMPS.find(c => erreurs[c.nom])
+    
+    if (premier) {
+      // tous les champs passent en « touches » : chaque message s'affiche, meme
+      // pour un champ jamais visite. flushSync met le DOM a jour AVANT le focus,
+      // pour que le lecteur d'ecran lise le message relie au champ
+      flushSync(() => setTouches(Object.fromEntries(CHAMPS.map(c => [c.nom, true]))))
+     // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher
+      formulaire.elements[premier.nom].focus()
+      return                    // rien n'est envoye
+    }
+
     setChargement(true)
     setErreur(null)
     setResultats(null)
@@ -174,7 +191,7 @@ export default function App() {
           ))}
         </section>
       )}
-      <form onSubmit={envoyer}>
+      <form onSubmit={envoyer} noValidate>
       <fieldset>
           <legend>Votre profil</legend>
 
@@ -224,10 +241,15 @@ export default function App() {
               <div key={c.nom} className="champ">
                 <label>
                   <span>{c.libelle}</span>
-                  <input type="number" required min={c.min} max={c.max}
+                  <input type="number" name={c.nom} required min={c.min} max={c.max}
                          value={form[c.nom]}
                          onChange={e => majChamp(c.nom, e.target.value)}
-                         onBlur={() => setTouches(t => ({ ...t, [c.nom]: true }))}
+                         onBlur={e => {
+  // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
+  // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
+  if (e.relatedTarget?.type === 'submit') return
+  setTouches(t => ({ ...t, [c.nom]: true }))
+}}
                          aria-invalid={message ? true : undefined}
                          aria-describedby={message ? idErreur : undefined} />
                 </label>
