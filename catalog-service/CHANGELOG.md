@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.5.0...catalog-service-v0.6.0) (2026-12-21)
+
+
+### Features
+
+* **db:** ajouter is_lightweight et la distribution xubuntu ([#173](https://github.com/KernGezondDenker/linux-recommendation/issues/173)) ([#86](https://github.com/KernGezondDenker/linux-recommendation/issues/86)) ([ebb54c1](https://github.com/KernGezondDenker/linux-recommendation/commit/ebb54c1eb5bcae9aabd0a0403ad81a49d2fe8aa7))
+
 ## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.4.0...catalog-service-v0.5.0) (2026-12-19)
 
 
