@@ -20,6 +20,10 @@ public record DistributionCandidate(
         int difficultyLevel,
         boolean shipsProprietaryDrivers,
         boolean supports32bit,
+        // vocation de legerete annoncee par le projet (grille §5.6) : un
+        // fait releve, pas une note. meme place que dans le record
+        // Distribution du catalogue
+        boolean isLightweight,
         Map<String, Integer> useCaseWeights
 ) {
     public DistributionCandidate {

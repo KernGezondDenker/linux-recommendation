@@ -66,12 +66,17 @@ public class RecommendationController {
             boolean is32bitOnly,
             boolean hasProprietaryGpu,
             @Min(1) @Max(5) int skillLevel,
-            Set<String> selectedUseCases
+            Set<String> selectedUseCases,
+            // facultatif (us #170, critere 3) : Boolean pour distinguer
+            // "absent" de "false", puis absent -> false. un appel qui
+            // ignore ce champ obtient exactement le classement d'avant
+            Boolean prefersLightweight
     ) {
         UserProfile toDomain() {
             return new UserProfile(ramMb, storageGb, cpuMhz, cpuCores,
                     is32bitOnly, hasProprietaryGpu, skillLevel,
-                    selectedUseCases == null ? Set.of() : selectedUseCases);
+                    selectedUseCases == null ? Set.of() : selectedUseCases,
+                    Boolean.TRUE.equals(prefersLightweight));
         }
     }
 

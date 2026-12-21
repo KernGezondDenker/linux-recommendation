@@ -31,6 +31,7 @@ final class ReasonFormatter {
             case HARDWARE_COMFORT -> "Votre ordinateur la fera fonctionner confortablement.";
             case DRIVERS_INCLUDED -> "Votre carte graphique NVIDIA fonctionnera dès l'installation.";
             case DRIVERS_MANUAL   -> "Votre carte graphique NVIDIA demandera une étape supplémentaire après l'installation.";
+            case LIGHTWEIGHT_WISH -> "Un système léger et réactif, comme vous l'avez demandé.";
         };
     }
 

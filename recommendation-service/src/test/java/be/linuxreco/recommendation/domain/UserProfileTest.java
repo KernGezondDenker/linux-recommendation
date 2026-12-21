@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UserProfileTest {
 
     private static UserProfile withSkill(int level) {
-        return new UserProfile(8192, 256, 2000, 4, false, false, level, Set.of());
+        return new UserProfile(8192, 256, 2000, 4, false, false, level, Set.of(), false);
     }
 
     @ParameterizedTest

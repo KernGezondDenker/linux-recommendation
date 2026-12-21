@@ -23,5 +23,6 @@ public enum Reason {
     SKILL_EASIER, // difficulte < niveau declare
     HARDWARE_COMFORT, // comfort > 0
     DRIVERS_INCLUDED, // driver > 0
-    DRIVERS_MANUAL // driver < 0
+    DRIVERS_MANUAL, // driver < 0
+    LIGHTWEIGHT_WISH // lightweight > 0 : case cochee ET distribution legere
 }

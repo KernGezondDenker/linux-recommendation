@@ -11,7 +11,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 // @EnumSource rejoue le test pour CHAQUE constante de Reason : un motif
-// ajoute plus tard (LIGHTWEIGHT_WISH) sera teste sans ecrire une ligne.
+// ajoute plus tard est teste sans ecrire une ligne (LIGHTWEIGHT_WISH,
+// us #170, l'a ete ainsi).
 class ReasonFormatterTest {
 
     @ParameterizedTest
