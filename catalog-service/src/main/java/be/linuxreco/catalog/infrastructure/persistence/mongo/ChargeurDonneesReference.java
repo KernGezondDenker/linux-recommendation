@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 //
 // l'equivalent mongo de V2__seed_reference_data.sql : flyway remplit
 // mysql, cette classe remplit mongo. la SOURCE DE VERITE reste les
-// migrations sql. le fichier json reproduit leur etat final (V2 a V5)
+// migrations sql. le fichier json reproduit leur etat final (V2 a V7)
 // et doit etre mis a jour a chaque nouvelle migration de donnees. le
 // test d'integration de T140 verifie que les deux concordent.
 //

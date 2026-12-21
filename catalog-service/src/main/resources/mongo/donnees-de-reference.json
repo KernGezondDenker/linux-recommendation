@@ -86,6 +86,22 @@
       "shipsProprietaryDrivers": true,
       "supports32bit": false,
       "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 3, "DEVELOPMENT": 4, "EDUCATION": 5 }
+    },
+    {
+      "id": 6,
+      "name": "Xubuntu",
+      "version": "26.04.1",
+      "description": "Variante officielle d'Ubuntu avec le bureau Xfce, assez légère pour fonctionner sur des machines modestes ou anciennes.",
+      "desktopEnvironment": "Xfce",
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "minStorageGb": 9,
+      "minCpuMhz": null,
+      "minCpuCores": null,
+      "difficultyLevel": 1,
+      "shipsProprietaryDrivers": true,
+      "supports32bit": false,
+      "useCaseWeights": { "OFFICE": 4, "GAMING": 3, "CREATIVE": 3, "DEVELOPMENT": 4, "EDUCATION": 3 }
     }
   ],
   "applications": [

@@ -3,6 +3,7 @@ package be.linuxreco.catalog.infrastructure.persistence.jpa;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import be.linuxreco.catalog.domain.model.Distribution;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -14,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 // test d'INTEGRATION de l'adaptateur jpa des distributions (Taiga #36).
 //
 // ce que les tests unitaires ne voient pas : le schema reel. ici,
-// flyway joue V1 a V5 sur un vrai mysql 8.4, puis hibernate compare
+// flyway joue V1 a V7 sur un vrai mysql 8.4, puis hibernate compare
 // chaque entite au schema obtenu (ddl-auto: validate). une coquille
 // dans une migration, ou un champ java mal accorde a sa colonne,
 // empeche le contexte de demarrer : tous les tests echouent.
@@ -36,13 +37,14 @@ class JpaDistributionRepositoryAdapterIntegrationTest {
     @Autowired
     private JpaDistributionRepositoryAdapter adapter;
 
-    // V2 insere exactement ces cinq distributions
+    // V2 insere cinq distributions, V7 ajoute Xubuntu
     @Test
-    void charge_les_cinq_distributions_de_reference() {
+    void charge_les_six_distributions_de_reference() {
         assertThat(adapter.findAll())
                 .extracting(Distribution::name)
                 .containsExactlyInAnyOrder("Linux Mint", "Ubuntu Studio",
-                        "Fedora Workstation", "CachyOS", "Zorin OS Education");
+                        "Fedora Workstation", "CachyOS", "Zorin OS Education",
+                        "Xubuntu");
     }
 
     // la jointure distribution_use_case / use_case de
@@ -84,6 +86,25 @@ class JpaDistributionRepositoryAdapterIntegrationTest {
 
         assertThat(parNom("Zorin OS Education").version()).isEqualTo("18.2");
         assertThat(parNom("CachyOS").version()).isEqualTo("261123");
+    }
+
+    // V7 insere Xubuntu. si ses poids manquent, le JOIN sur les noms n'a
+    // touche aucune ligne (nom mal orthographie), sans erreur de flyway.
+    // valeurs : registre des attributions §1 a §4 (GAMING et CREATIVE a 3
+    // apres le controle par double codage du 19/12/2026)
+    @Test
+    void xubuntu_porte_les_valeurs_du_registre() {
+        Distribution xubuntu = parNom("Xubuntu");
+        assertThat(xubuntu.useCaseWeights()).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "OFFICE", 4, "GAMING", 3, "CREATIVE", 3,
+                "DEVELOPMENT", 4, "EDUCATION", 3));
+        assertThat(xubuntu.difficultyLevel()).isEqualTo(1);
+        assertThat(xubuntu.minRamMb()).isEqualTo(1024);
+        assertThat(xubuntu.minStorageGb()).isEqualTo(9);
+        // 1,5 GHz double coeur = configuration recommandee, pas minimale
+        assertThat(xubuntu.minCpuMhz()).isNull();
+        assertThat(xubuntu.minCpuCores()).isNull();
+        assertThat(xubuntu.shipsProprietaryDrivers()).isTrue();
     }
 
     // une exigence non publiee par l'editeur reste NULL en base (§6.2) :
