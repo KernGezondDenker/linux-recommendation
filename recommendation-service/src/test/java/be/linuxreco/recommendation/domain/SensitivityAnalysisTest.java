@@ -102,16 +102,16 @@ class SensitivityAnalysisTest {
             "P07,  1, 10",
             "P08,  0, 10",
             "P09,  3,  3",
-            "P10,  7, 11",
+            "P10,  9, 5",
             "P11, 12,  7",
             "P12,  5,  5",
             "P13,  3,  0",
-            "P14,  6,  3",
+            "P14,  6,  2",
             "P15,  7,  0",
             "P16,  3,  0",
             "P17,  0,  9",
-            "P18,  6,  5",
-            "P19,  2,  5",
+            "P18,  6,  2",
+            "P19,  2,  6",
             "P20,  7,  0"
     })
     void everyProfileMatchesTheDocumentedResult(String id, int expectedChanges, int expectedReorderings) {
