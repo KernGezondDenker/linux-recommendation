@@ -1,6 +1,21 @@
 package be.linuxreco.catalog.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.json.JsonCompareMode;
+import org.springframework.test.web.servlet.MockMvc;
 
 import be.linuxreco.catalog.domain.model.Application;
 import be.linuxreco.catalog.domain.model.Distribution;
@@ -8,10 +23,6 @@ import be.linuxreco.catalog.domain.model.UseCase;
 import be.linuxreco.catalog.domain.port.ApplicationRepository;
 import be.linuxreco.catalog.domain.port.DistributionRepository;
 import be.linuxreco.catalog.domain.port.UseCaseRepository;
-import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
 // le CONTRAT commun des deux bases (Taiga #143, US #141).
 //
@@ -35,7 +46,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 // interroge l'api http, qui demande le contexte complet. elle est
 // heritee par les sous-classes, qui n'ajoutent que leur profil et
 // leur conteneur.
+//
+// @AutoConfigureMockMvc : fournit un MockMvc, un faux client http qui
+// appelle les controleurs sans ouvrir de port reseau. la requete
+// traverse tout le service (controleur, service metier, adaptateur,
+// serialisation json) : c'est le test FONCTIONNEL de la tache #143.
 @SpringBootTest
+@AutoConfigureMockMvc
 public abstract class ContratAdaptateursCatalogue {
 
     // les PORTS du domaine, jamais les adaptateurs : le contrat ignore
@@ -51,6 +68,10 @@ public abstract class ContratAdaptateursCatalogue {
 
     @Autowired
     protected ApplicationRepository applications;
+    // private : seul le contrat interroge l'api. les sous-classes ne
+    // font que choisir la base
+    @Autowired
+    private MockMvc mockMvc;
 
     // ---- distributions ----
 
@@ -216,6 +237,44 @@ public abstract class ContratAdaptateursCatalogue {
         assertThat(applications.findAlternatives(999_999L)).isEmpty();
     }
 
+    // ---- api http : la meme reponse sur les deux bases ----
+    //
+    // le client (recommendation-service, puis le front) ne voit que ce
+    // json : s'il est identique en mysql et en mongo, la bascule est
+    // invisible pour lui (NF-03). les fichiers de src/test/resources/
+    // attendu/ sont la reponse de reference, relevee le 21/12/2026 et
+    // identique octet pour octet sur les deux profils.
+    //
+    // LENIENT et non STRICT, pour deux raisons :
+    // - l'ordre du tableau n'est pas un contrat : findAll() n'a pas
+    //   d'ORDER BY, et le moteur trie lui-meme les distributions ;
+    // - un champ EN PLUS serait tolere, mais les deux profils passent
+    //   par le meme record Item : ils ne peuvent pas differer sur la
+    //   liste des champs, que DistributionControllerTest verifie deja.
+    // chaque valeur attendue, elle, doit etre exacte, null compris.
+    //
+    // a mettre a jour avec chaque migration qui change le catalogue,
+    // en meme temps que le json de mongo (DonneesDeReferenceConcordanceTest)
+
+    // GET /api/v1/distributions : les six distributions, tous champs
+    // et tous poids compris
+    @Test
+    void l_api_rend_les_distributions_attendues() throws Exception {
+        mockMvc.perform(get("/api/v1/distributions"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(lireAttendu("distributions.json"), JsonCompareMode.LENIENT));
+    }
+
+    // GET /api/v1/use-cases : les cinq cas d'usage, libelles accentues
+    // compris. un accent casse dans la chaine http se verrait ici, et
+    // non dans les_libelles_gardent_leurs_accents, qui s'arrete au port
+    @Test
+    void l_api_rend_les_cas_d_usage_attendus() throws Exception {
+        mockMvc.perform(get("/api/v1/use-cases"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(lireAttendu("cas-d-usage.json"), JsonCompareMode.LENIENT));
+    }
+
     // protected : utilisable par les sous-classes si un test propre a
     // une base en a besoin
     protected Distribution parNom(String nom) {
@@ -223,5 +282,19 @@ public abstract class ContratAdaptateursCatalogue {
                 .filter(d -> d.name().equals(nom))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("distribution absente : " + nom));
+    }
+
+    // lit une reponse de reference dans src/test/resources/attendu/.
+    // utf-8 explicite : sans lui, java prendrait l'encodage du systeme,
+    // et "Jeux vidéo" deviendrait illisible sur un poste mal regle.
+    // un fichier absent leve une AssertionError qui dit lequel, plutot
+    // qu'un NullPointerException sans indice
+    private String lireAttendu(String fichier) throws IOException {
+        try (InputStream flux = getClass().getResourceAsStream("/attendu/" + fichier)) {
+            if (flux == null) {
+                throw new AssertionError("fichier attendu absent : " + fichier);
+            }
+            return new String(flux.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 }

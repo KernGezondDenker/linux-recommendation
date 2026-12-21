@@ -1,0 +1,22 @@
+[
+  {
+    "code": "OFFICE",
+    "label": "Bureautique et navigation"
+  },
+  {
+    "code": "GAMING",
+    "label": "Jeux vidéo"
+  },
+  {
+    "code": "CREATIVE",
+    "label": "Création multimédia (image, photo, vidéo)"
+  },
+  {
+    "code": "DEVELOPMENT",
+    "label": "Développement et programmation"
+  },
+  {
+    "code": "EDUCATION",
+    "label": "Usage scolaire et éducatif"
+  }
+]
