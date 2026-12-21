@@ -47,6 +47,10 @@ export default function App() {
   const [resultats, setResultats] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
+  
+  // les champs que l'utilisateur a deja quittes une fois : { ramMb: true, ... }.
+  // un message n'apparait qu'apres, pour ne pas gronder pendant la frappe
+  const [touches, setTouches] = useState({})
 
   // les usages viennent de l'api : un cas d'usage ajoute en base
   // apparait sans toucher au front (§2.4, §4.3)
@@ -133,6 +137,10 @@ export default function App() {
     }
   }
 
+  // les erreurs se DEDUISENT de form : on les recalcule a chaque affichage
+  // au lieu de les ranger dans un useState, qui pourrait se desynchroniser
+  const erreurs = erreursDuFormulaire(form)
+
   return (
     <main>
       <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
@@ -206,14 +214,28 @@ export default function App() {
         <fieldset>
           <legend>Votre materiel</legend>
 
-          {CHAMPS.map(c => (
-            <label key={c.nom}>
-              <span>{c.libelle}</span>
-              <input type="number" required min={c.min} max={c.max}
-                     value={form[c.nom]}
-                     onChange={e => majChamp(c.nom, e.target.value)} />
-            </label>
-          ))}
+          {CHAMPS.map(c => {
+            // le message de CE champ, seulement s'il a deja ete quitte.
+            // erreurs[c.nom] vaut deja undefined quand le champ est valide
+            const message = touches[c.nom] ? erreurs[c.nom] : undefined
+            // relie le champ a son message, via aria-describedby
+            const idErreur = `erreur-${c.nom}`
+            return (
+              <div key={c.nom} className="champ">
+                <label>
+                  <span>{c.libelle}</span>
+                  <input type="number" required min={c.min} max={c.max}
+                         value={form[c.nom]}
+                         onChange={e => majChamp(c.nom, e.target.value)}
+                         onBlur={() => setTouches(t => ({ ...t, [c.nom]: true }))}
+                         aria-invalid={message ? true : undefined}
+                         aria-describedby={message ? idErreur : undefined} />
+                </label>
+                {message && <p id={idErreur} className="erreur-champ">{message}</p>}
+              </div>
+            )
+          })}
+
 
           <div className="cases">
             <label>         
