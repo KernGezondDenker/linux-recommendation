@@ -14,6 +14,10 @@
 # sur un etat faux. Ne couvre PAS docker : voir $LASTEXITCODE plus bas.
 $ErrorActionPreference = 'Stop'
 
+# Une variable jamais definie (faute de frappe dans son nom) devient une
+# erreur qui la nomme, au lieu d'une valeur vide passee en silence.
+Set-StrictMode -Version 1.0
+
 # Masque la barre de progression d'Invoke-WebRequest, qui polluerait
 # l'ecran pendant la demonstration.
 $ProgressPreference = 'SilentlyContinue'
@@ -31,20 +35,23 @@ $machineDemo = '{"ramMb":8192,"storageGb":256,"cpuMhz":3000,"cpuCores":4,"is32bi
 # que soit le dossier d'ou le script est lance.
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
-# Attend que catalog-service soit pret. "docker compose up -d" rend la
-# main des que le conteneur tourne, avant que Spring ait demarre.
+# Attend qu'un service soit pret. "docker compose up -d" rend la main des
+# que les conteneurs tournent, avant que Spring ait demarre.
 # /actuator/health ne rend 200 qu'une fois le service pret, donnees de
-# reference chargees comprises en profil mongo.
-function Wait-Catalogue {
-    param([int]$DelaiMaxSecondes = 90)
-
+# reference chargees comprises pour catalog-service en profil mongo.
+function Wait-Service {
+    param(
+        [Parameter(Mandatory)][string]$Nom,
+        [Parameter(Mandatory)][string]$Url,
+        [int]$DelaiMaxSecondes = 90
+    )
     $limite = (Get-Date).AddSeconds($DelaiMaxSecondes)
     while ((Get-Date) -lt $limite) {
         try {
             # -UseBasicParsing : sans lui, PowerShell 5.1 passe par le
             # moteur d'Internet Explorer pour lire la reponse.
             # -TimeoutSec : une requete bloquee ne fige pas la boucle.
-            $reponse = Invoke-WebRequest -Uri "$urlCatalogue/actuator/health" -UseBasicParsing -TimeoutSec 2
+            $reponse = Invoke-WebRequest -Uri "$Url/actuator/health" -UseBasicParsing -TimeoutSec 2
             if ($reponse.StatusCode -eq 200) { return }
         }
         catch {
@@ -54,11 +61,26 @@ function Wait-Catalogue {
         }
         Start-Sleep -Milliseconds 500
     }
-    throw "catalog-service ne repond pas apres $DelaiMaxSecondes s. Voir : docker compose logs catalog-service"
+    throw "$Nom ne repond pas apres $DelaiMaxSecondes s. Voir : docker compose logs $Nom"
 }
 
-# Demarre (ou recree) catalog-service dans le profil demande. Seul ce
-# conteneur est recree : les deux bases continuent de tourner.
+# Lit dans les logs le profil que Spring annonce au demarrage. C'est la
+# preuve de la bascule : la valeur vient du service, et non du script.
+# -Last 1 : apres un simple redemarrage, les logs contiennent plusieurs
+# demarrages, et seul le dernier compte.
+function Get-ProfilActif {
+    $trouve = docker compose logs --no-log-prefix catalog-service |
+        Select-String -Pattern 'profile is active: "(\w+)"' |
+        Select-Object -Last 1
+    if ($null -eq $trouve) {
+        throw 'profil actif introuvable dans les logs de catalog-service'
+    }
+    return $trouve.Matches[0].Groups[1].Value
+}
+
+# Demarre la pile avec le profil demande. Compose ne recree que les
+# conteneurs dont la configuration a change : lors de la bascule, seul
+# catalog-service l'est, et les autres restent "Running".
 function Start-Catalogue {
     param(
         # Une faute de frappe est refusee ici. Sinon, docker compose
@@ -69,12 +91,20 @@ function Start-Catalogue {
     )
 
     $env:SPRING_PROFILES_ACTIVE = $Profil
-    docker compose up -d catalog-service
+    docker compose up -d
     if ($LASTEXITCODE -ne 0) {
         throw "docker compose a echoue (code $LASTEXITCODE)"
     }
-    Wait-Catalogue
-    Write-Host "catalog-service pret en profil $Profil"
+    Wait-Service -Nom 'catalog-service' -Url $urlCatalogue
+    Wait-Service -Nom 'recommendation-service' -Url $urlRecommandation
+
+    # Ne jamais croire la seule variable : on compare avec ce que Spring
+    # a reellement charge.
+    $actif = Get-ProfilActif
+    if ($actif -ne $Profil) {                                # TODO 5 : le profil actif n'est pas celui demande
+        throw "profil actif : $actif, attendu : $Profil"
+    }
+    Write-Host "catalog-service pret, profil actif annonce par Spring : $actif"
 }
 
 # Interroge une adresse et rend la reponse JSON en objets PowerShell.
@@ -174,9 +204,9 @@ function Compare-Releve {
     return $identique
 }
 
-Start-Catalogue -Profil mysql
+Start-Catalogue -Profil 'mysql'
 $releveMysql = Get-Releve
-Start-Catalogue -Profil mongo
+Start-Catalogue -Profil 'mongo'
 $releveMongo = Get-Releve
 
 if (Compare-Releve -Mysql $releveMysql -Mongo $releveMongo) {
