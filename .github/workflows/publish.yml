@@ -47,10 +47,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          # TODO A : commentaire court, renvoie à ci.yml
+          # Pas de cache: maven ici : cache Maven géré par actions/cache,
+          # avec les mêmes clés que ci.yml (voir ci.yml, #195).
 
       - name: Restaurer le cache Maven
-        # TODO B : une ligne qui explique pourquoi ce job ne sauvegarde pas
+        # Lecture seule, voulue : ci.yml sauvegarde déjà ce cache sur le même
+        # push vers main. Une PR ne doit pas consommer de quota de cache.
         uses: actions/cache/restore@v6
         with:
           path: |
