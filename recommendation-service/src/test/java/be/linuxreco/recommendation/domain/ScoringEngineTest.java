@@ -83,7 +83,7 @@ private static DistributionCandidate linuxMintV23() {
 private static DistributionCandidate fedora() {
         return new DistributionCandidate(14L, "Fedora Workstation",
                 4096, 8192, 15, 2000, 2, 3, false, false, false,
-                Map.of("OFFICE", 4, "CREATIVE", 2));
+                Map.of("OFFICE", 4, "CREATIVE", 3));
     }
 
     private static DistributionCandidate xubuntu() {
@@ -384,16 +384,17 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Fedora Workstation obtient 48")
-        void fedoraScores48() {
-            //   usage      moyenne(4, 2) = 3    ->  (3-1)/4 x 40   = +20
+        @DisplayName("Fedora Workstation obtient 52")
+        void fedoraScores52() {
+            //   usage      moyenne(4, 3) = 3,5  ->  (3,5-1)/4 x 40 = +25
             //   competence -10 x |3-2|                           = -10
             //   confort    8192 >= 8192 (RAM recommandee)        = +10
             //   pilotes    niveau 2, GPU proprietaire, NON fournis = -15
-            //   brut = 5   ->  (5+55)/125 x 100 = 48
+            //   brut = 10  ->  (10+55)/125 x 100 = 52
+            //   (48 avant V8 : CREATIVE valait 2, moyenne(4, 2) = 3)
             var result = ScoringEngine.score(fedora(), creativeProfile());
-            assertThat(result.rawScore()).isEqualTo(5);
-            assertThat(result.finalScore()).isEqualTo(48);
+            assertThat(result.rawScore()).isEqualTo(10);
+            assertThat(result.finalScore()).isEqualTo(52);
         }
 
         @Test
@@ -430,7 +431,7 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 68, Ubuntu Studio 60 (egalite avec Xubuntu)")
+        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Ubuntu Studio 60 (egalite avec Xubuntu)")
         void rankingAtSkillLevelThree() {
             // analyse de sensibilite du §2.3 : meme profil, niveau 3
             var niveau3 = new UserProfile(8192, 256, 2400, 4, false, true, 3,
@@ -440,7 +441,7 @@ private static DistributionCandidate fedora() {
 
             assertThat(result)
                     .extracting(s -> s.distribution().name() + " " + s.finalScore())
-                    .containsExactly("CachyOS 80", "Fedora Workstation 68", "Ubuntu Studio 60");
+                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Ubuntu Studio 60");
             assertThat(ScoringEngine.score(xubuntu(), niveau3).finalScore()).isEqualTo(60);
         }
 

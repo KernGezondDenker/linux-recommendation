@@ -154,7 +154,7 @@ Faute de temps, le catalogue n'a pas été codé deux fois en entier : les notes
 **Échantillon.** Vingt-trois couples distribution × critère :
 
 - la colonne `EDUCATION` des cinq distributions du catalogue initial, recodée séparément le 16/11/2026 (registre §4) ;
-- la difficulté et les cinq poids de trois distributions choisies là où la grille risque le plus de diverger : Xubuntu (distribution légère, première application de la note 2 « à contre-emploi »), Fedora Workstation (hésitation 2-3 en difficulté, poids révisés au relevé), Debian avec bureau (hésitation 3-4 sur la règle du niveau le plus élevé).
+- la difficulté et les cinq poids de trois distributions choisies là où la grille risque le plus de diverger : Xubuntu (distribution légère, notée 2 « à contre-emploi » en jeu et en création avant le contrôle, qui a relevé ces deux notes à 3 en application de la règle de vocation de légèreté, §4), Fedora Workstation (hésitation 2-3 en difficulté, poids révisés au relevé), Debian avec bureau (hésitation 3-4 sur la règle du niveau le plus élevé).
 
 L'échantillon est raisonné et non aléatoire : il vise les cas difficiles. Un accord obtenu sur ces cas est donc une estimation prudente de l'accord sur l'ensemble.
 
