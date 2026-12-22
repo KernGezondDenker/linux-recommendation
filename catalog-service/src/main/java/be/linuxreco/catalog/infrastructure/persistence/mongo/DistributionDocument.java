@@ -35,6 +35,7 @@ public record DistributionDocument(
         String name,
         String version,
         String description,
+        String websiteUrl,
         String desktopEnvironment,
 
         // Integer et non int, comme dans l'entite jpa : une exigence

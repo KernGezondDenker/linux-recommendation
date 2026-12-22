@@ -11,6 +11,7 @@ public record Distribution
         String name,
         String version,
         String description,
+        String websiteUrl,
         String desktopEnvironment,
         Integer minRamMb,
         Integer recommendedRamMb,

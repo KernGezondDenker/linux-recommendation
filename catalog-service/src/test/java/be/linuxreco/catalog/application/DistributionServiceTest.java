@@ -46,7 +46,7 @@ class DistributionServiceTest {
     // petite fabrique pour ne pas repeter quinze arguments dans chaque test
     private static Distribution distro(String name, Integer minRamMb, Integer minCpuMhz) {
         return new Distribution(
-                1L, name, "1.0", "description", "GNOME",
+                1L, name, "1.0", "description","https://exemple.org/", "GNOME",
                 minRamMb, 4096, 20, minCpuMhz, 2,
                 3, true, false, false, Map.of("OFFICE", 3));
     }
@@ -69,7 +69,7 @@ class DistributionServiceTest {
         // le domaine se protege lui-meme : impossible de construire un
         // objet incoherent, peu importe d'ou viennent les donnees
         try {
-            new Distribution(1L, "invalide", "1.0", "d", "GNOME",
+            new Distribution(1L, "invalide", "1.0", "d", null, "GNOME",
                     1024, 2048, 20, 1000, 2,
                     9, false, false, false, Map.of());
             throw new AssertionError("une exception aurait du etre levee");

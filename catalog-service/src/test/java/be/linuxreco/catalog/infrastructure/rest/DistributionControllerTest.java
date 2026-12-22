@@ -26,7 +26,7 @@ class DistributionControllerTest {
 
     private static Distribution unExemple() {
         return new Distribution(
-                1L, "Linux Mint", "22", "une description", "Cinnamon",
+                1L, "Linux Mint", "22", "une description","https://linuxmint.com/", "Cinnamon",
                 2048, 4096, 20, 1000, 2,
                 1, true, true, true, Map.of("OFFICE", 5));
     }
