@@ -462,13 +462,14 @@ Implémentés et exposés : le catalogue des distributions
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
 Le matériel peut aussi être lu dans un rapport DxDiag collé dans le formulaire
 (`POST /api/v1/hardware/parse-dxdiag`, 64 Ko au maximum).
+`catalog-service` sait enregistrer une recommandation de façon anonyme
+(`POST /api/v1/sessions`), sans que cette route soit accessible depuis le site.
 
 Prévus mais pas encore exposés : les applications, leurs alternatives
 Linux et leur disponibilité par
-distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`) et
-l'historisation des recommandations (`POST /api/v1/sessions`). Ce découpage est
-assumé pour une première version ; l'état de chaque route est tenu à jour
-dans le cahier des charges, §4.3.
+distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`).
+Ce découpage est assumé pour une première version ; l'état de chaque route
+est tenu à jour dans le cahier des charges, §4.3.
 
 ## Documentation
 
