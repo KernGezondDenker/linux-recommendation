@@ -159,6 +159,15 @@ public abstract class ContratAdaptateursCatalogue {
                 .containsExactly("Xubuntu");
     }
 
+    // la fiche du front en fera un lien cliquable. la colonne accepte
+    // null : ce test signale une distribution ajoutee sans lien, ou avec
+    // un lien http non chiffre
+    @Test
+    void chaque_distribution_a_un_lien_officiel_en_https() {
+        assertThat(distributions.findAll())
+                .allSatisfy(d -> assertThat(d.websiteUrl()).startsWith("https://"));
+    }
+
     // V8 corrige GAMING (4 -> 3) et CREATIVE (2 -> 3) pour Fedora
     // Workstation, d'apres le controle par double codage du 19/12/2026
     // (registre des attributions §4). les cinq poids sont verifies, et

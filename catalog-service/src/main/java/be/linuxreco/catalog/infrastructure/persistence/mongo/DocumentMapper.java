@@ -33,6 +33,7 @@ final class DocumentMapper {
                 d.name(),
                 d.version(),
                 d.description(),
+                d.websiteUrl(),
                 d.desktopEnvironment(),
                 d.minRamMb(),
                 d.recommendedRamMb(),

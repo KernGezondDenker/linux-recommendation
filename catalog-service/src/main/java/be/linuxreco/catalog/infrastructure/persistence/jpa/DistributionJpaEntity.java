@@ -33,6 +33,7 @@ public class DistributionJpaEntity {
     private String name;
     private String version;
     private String description;
+    private String websiteUrl;
     private String desktopEnvironment;
     private Integer minRamMb;
     private Integer recommendedRamMb;
@@ -65,6 +66,7 @@ public class DistributionJpaEntity {
     public String getName() { return name; }
     public String getVersion() { return version; }
     public String getDescription() { return description; }
+    public String getWebsiteUrl() { return websiteUrl; }
     public String getDesktopEnvironment() { return desktopEnvironment; }
     public Integer getMinRamMb() { return minRamMb; }
     public Integer getRecommendedRamMb() { return recommendedRamMb; }

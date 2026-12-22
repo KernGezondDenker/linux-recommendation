@@ -11,6 +11,9 @@ public record Distribution
         String name,
         String version,
         String description,
+        // le site officiel, affiche par la fiche descriptive (F5).
+        // peut etre null : la colonne est facultative depuis V1
+        String websiteUrl,
         String desktopEnvironment,
         Integer minRamMb,
         Integer recommendedRamMb,

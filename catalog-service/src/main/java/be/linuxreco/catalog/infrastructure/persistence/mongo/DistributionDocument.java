@@ -35,6 +35,9 @@ public record DistributionDocument(
         String name,
         String version,
         String description,
+        // null accepte, mais la cle doit exister dans le json : le
+        // chargeur refuse une cle oubliee
+        String websiteUrl,
         String desktopEnvironment,
 
         // Integer et non int, comme dans l'entite jpa : une exigence
