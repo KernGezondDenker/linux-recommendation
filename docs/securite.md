@@ -17,7 +17,7 @@ En production, trois entrées sont accessibles depuis Internet.
 
 | Entrée | Qui peut l'atteindre | Ce qui la protège |
 |---|---|---|
-| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
+| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases`, `/api/v1/distributions` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
 | Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
 | La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
 
@@ -40,8 +40,8 @@ tous repris ici.
 
 | # | Risque | Verdict | Preuve |
 |---|---|---|---|
-| 1 | Injection SQL | Traité | Deux requêtes écrites à la main dans tout le dépôt : `SpringDataDistributionRepository` (constante, sans paramètre) et `SpringDataApplicationRepository` (paramètre nommé `:applicationId`). Aucune route de `catalog-service` ne lit de paramètre |
-| 2 | Injection XSS | Traité | `git grep dangerouslySetInnerHTML -- web` ne trouve rien ; tout l'affichage de `App.jsx` passe par React, qui échappe le texte |
+| 1 | Injection SQL | Traité | Deux requêtes écrites à la main dans tout le dépôt : `SpringDataDistributionRepository` (constante, sans paramètre) et `SpringDataApplicationRepository` (paramètre nommé `:applicationId`). Seule route de `catalog-service` à recevoir des données, `POST /api/v1/sessions` (#130) les valide par `@Valid` et les enregistre par le `save()` de Spring Data, sans requête écrite à la main |
+| 2 | Injection XSS | Traité | `git grep dangerouslySetInnerHTML -- web` ne trouve rien ; tout l'affichage passe par React, qui échappe le texte. React 18 ne bloque pas une adresse `javascript:` dans un lien : ceux de la fiche viennent des migrations, jamais d'un visiteur, et `ContratAdaptateursCatalogue` exige qu'ils commencent par `https://` |
 | 3 | Valeurs d'entrée aberrantes | **Corrigé (#146)** | `RecommendationController.Request` et `SecuriteHttpTest` : chaque borne, un cran trop loin, répond 400 sans appel au catalogue |
 | 4 | Déni de service par charge utile (DxDiag) | **Traité (#80)** | Sans objet lors de la revue, la route n'existant pas. Depuis : `HardwareController` lit au plus 64 Ko et un octet, et `nginx.conf` applique la même limite. `HardwareControllerTest` : 64 Ko acceptés, 65 Ko refusés par un 413, texte du rapport absent des journaux (RG-04). Le front n'envoie que les lignes utiles (`web/src/dxdiag.js`) : le nom du PC ne quitte pas le navigateur |
 | 5 | Fuite de secrets | **Corrigé (#147)** | Scan de l'historique ci-dessous ; aucun mot de passe par défaut dans les deux fichiers Compose ; `.env` exclu par `.gitignore` |

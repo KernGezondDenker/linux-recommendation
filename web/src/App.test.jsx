@@ -158,6 +158,20 @@ describe('envoi du formulaire', () => {
     expect(screen.getByText('Convient à votre niveau')).toBeInTheDocument()
   })
 
+  // le critere de la tache #123 : un clic sur un resultat affiche sa fiche
+  it("ouvre la fiche d'une distribution recommandee", async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+    await user.click(boutonEnvoi())
+
+    fetch.mockResolvedValueOnce(Response.json([{ id: 1, name: 'Linux Mint', description: 'La fiche de Mint.' }]))
+    await user.click(await screen.findByRole('button', { name: 'Voir la fiche de Linux Mint' }))
+
+    expect(await screen.findByText('La fiche de Mint.')).toBeInTheDocument()
+  })
+
+
   // le filet de securite : si les bornes du front et du serveur divergent un
   // jour, l'utilisateur doit savoir pourquoi rien ne s'affiche
   it('explique un refus du serveur', async () => {

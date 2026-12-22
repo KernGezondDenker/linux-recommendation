@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
+import VoirFiche from './VoirFiche.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -195,6 +196,8 @@ export default function App() {
               <ul>
                 {d.reasons.map((motif, i) => <li key={i}>{motif}</li>)}
               </ul>
+
+              <VoirFiche api={API} id={d.distributionId} nom={d.name} />
 
             </article>
           ))}

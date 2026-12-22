@@ -153,3 +153,37 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
 /* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
    case. la marge haute negative rattrape celle de .cases label */
 .cases .aide { margin: -.3rem 0 .9rem 1.8rem; }
+
+/* #123 : la fiche d'une distribution. la regle generale « button » prend
+   toute la largeur : ici le bouton est secondaire, il suit son texte */
+.voir-fiche {
+  width: auto;
+  margin-top: .9rem;
+  padding: .5rem .9rem;
+  font-size: .9rem;
+}
+
+/* --accent-title : 5,2:1 de contraste sur --carte. la couleur heritee,
+   --texte, n'atteint que 2,4:1 (4,5:1 exige) */
+.fiche {
+  margin-top: .9rem;
+  padding-top: .9rem;
+  border-top: 1px solid var(--accent-title);
+  color: var(--accent-title);
+  font-size: .92rem;
+}
+.fiche p { margin: 0 0 .8rem; }
+.fiche dl { margin: 0 0 .9rem; }
+
+/* intitule et valeur cote a cote. sur un telephone, flex-wrap fait passer
+   la valeur a la ligne */
+.fiche dl > div { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: .2rem 0; }
+.fiche dt { flex: 0 0 16rem; font-weight: 600; }
+.fiche dd { margin: 0; }
+.fiche a { color: inherit; font-weight: 600; }
+
+/* au clavier, on doit toujours voir quel element est actif */
+.voir-fiche:focus-visible, .fiche a:focus-visible {
+  outline: 3px solid var(--accent-title);
+  outline-offset: 2px;
+}
