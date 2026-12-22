@@ -48,7 +48,7 @@ export default function VoirFiche({ api, id, nom }) {
           La fiche n'a pas pu être chargée. Fermez-la puis rouvrez-la pour réessayer.
         </p>
       )}
-      {ouverte && !erreur && !distribution && <p role="status">Chargement de la fiche…</p>}
+      {ouverte && !erreur && !distribution && <p role="status" className="aide">Chargement de la fiche…</p>}
       {ouverte && distribution && <FicheDistribution distribution={distribution} />}
     </>
   )
