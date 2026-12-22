@@ -33,4 +33,35 @@ describe('VoirFiche', () => {
     expect(screen.queryByText('La fiche de Mint.')).not.toBeInTheDocument()
     expect(bouton()).toHaveAttribute('aria-expanded', 'true')
   })
+
+
+  // la fiche reste en memoire : la rouvrir ne redemande rien au serveur
+  it('masque la fiche au second clic, puis la rouvre sans la recharger', async () => {
+    const user = userEvent.setup()
+    render(<VoirFiche api="" id={6} nom="Xubuntu" />)
+
+    await user.click(bouton())
+    await screen.findByText('La fiche de Xubuntu.')
+    await user.click(bouton())
+    expect(screen.queryByText('La fiche de Xubuntu.')).not.toBeInTheDocument()
+
+    await user.click(bouton())
+    expect(screen.getByText('La fiche de Xubuntu.')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  // le catalogue en panne une seule fois : on previent, puis on peut reessayer
+  it('signale une panne du catalogue, puis permet de reessayer', async () => {
+    const user = userEvent.setup()
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+    render(<VoirFiche api="" id={6} nom="Xubuntu" />)
+
+    await user.click(bouton())
+    expect(await screen.findByRole('alert')).toHaveTextContent("La fiche n'a pas pu être chargée")
+
+    await user.click(bouton())               // ferme
+    await user.click(bouton())               // rouvre, donc recharge
+    expect(await screen.findByText('La fiche de Xubuntu.')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })
