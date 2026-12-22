@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.4.0...web-v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **web:** expliquer ou trouver chaque valeur du formulaire materiel ([#197](https://github.com/KernGezondDenker/linux-recommendation/issues/197)) ([#107](https://github.com/KernGezondDenker/linux-recommendation/issues/107)) ([72dae0d](https://github.com/KernGezondDenker/linux-recommendation/commit/72dae0d4b7d87cd88b646d6e6d4535935dddbfed))
+
 ## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.3.0...web-v0.4.0) (2026-12-21)
 
 

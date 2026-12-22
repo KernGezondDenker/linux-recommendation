@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.7.0...catalog-service-v0.7.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **db:** corriger les poids de fedora workstation issus du double codage ([#198](https://github.com/KernGezondDenker/linux-recommendation/issues/198)) ([#105](https://github.com/KernGezondDenker/linux-recommendation/issues/105)) ([459ccd8](https://github.com/KernGezondDenker/linux-recommendation/commit/459ccd8f9b31a9630b5087dd035ee729373d0305))
+
 ## [0.7.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.6.0...catalog-service-v0.7.0) (2026-12-21)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.2.0...recommendation-service-v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **reco:** departager les egalites de score par les exigences materielles ([#199](https://github.com/KernGezondDenker/linux-recommendation/issues/199)) ([#106](https://github.com/KernGezondDenker/linux-recommendation/issues/106)) ([32b623a](https://github.com/KernGezondDenker/linux-recommendation/commit/32b623a6a264b4ba7a378c077008f73fc7f8faf1))
+
+
+### Bug Fixes
+
+* **db:** corriger les poids de fedora workstation issus du double codage ([#198](https://github.com/KernGezondDenker/linux-recommendation/issues/198)) ([#105](https://github.com/KernGezondDenker/linux-recommendation/issues/105)) ([459ccd8](https://github.com/KernGezondDenker/linux-recommendation/commit/459ccd8f9b31a9630b5087dd035ee729373d0305))
+* **reco:** appliquer les parades du cahier au service ([#146](https://github.com/KernGezondDenker/linux-recommendation/issues/146)) ([#101](https://github.com/KernGezondDenker/linux-recommendation/issues/101)) ([df19813](https://github.com/KernGezondDenker/linux-recommendation/commit/df19813881c2c95ee48d8f65ab277edefc781a6c))
+
 ## [0.2.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.1.3...recommendation-service-v0.2.0) (2026-12-21)
 
 
