@@ -411,29 +411,32 @@ private static DistributionCandidate fedora() {
             assertThat(result.finalScore()).isEqualTo(72);
         }
 
-        // le catalogue dans l'ordre des id : a score egal, c'est cet ordre
-        // qui departage (tri stable, dette consignee au §2.3)
+        // le catalogue dans l'ordre des id. depuis RANKING, cet ordre ne
+        // departage plus rien : rankingIsCorrect le verifie avec une egalite
         private List<DistributionCandidate> catalogue() {
             return List.of(linuxMintV23(), ubuntuStudio(), fedora(), cachyOs(), zorin(), xubuntu());
         }
 
         @Test
-        @DisplayName("Le classement retient CachyOS, Ubuntu Studio puis Xubuntu")
+        @DisplayName("Le classement retient CachyOS, Xubuntu puis Ubuntu Studio")
         void rankingIsCorrect() {
             // cachyos est 4e en entree et 1re en sortie : si le moteur ne
             // triait pas, le test echouerait. Ubuntu Studio et Xubuntu sont
-            // a egalite (brut 35). Seuls les trois meilleurs sont retournes
+            // a egalite (brut 35) : Xubuntu passe devant (1024 Mo de RAM
+            // minimale contre 4096), alors qu'elle arrive apres dans la liste
             var result = ScoringEngine.recommend(catalogue(), creativeProfile()).results();
 
             assertThat(result)
                     .extracting(s -> s.distribution().name())
-                    .containsExactly("CachyOS", "Ubuntu Studio", "Xubuntu");
+                    .containsExactly("CachyOS", "Xubuntu", "Ubuntu Studio");
         }
 
         @Test
-        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Ubuntu Studio 60 (egalite avec Xubuntu)")
+        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Xubuntu 60 (egalite avec Ubuntu Studio)")
         void rankingAtSkillLevelThree() {
-            // analyse de sensibilite du §2.3 : meme profil, niveau 3
+            // analyse de sensibilite du §2.3 : meme profil, niveau 3. Xubuntu
+            // et Ubuntu Studio sont a 60 : la regle de departage retient
+            // Xubuntu, la moins exigeante en RAM
             var niveau3 = new UserProfile(8192, 256, 2400, 4, false, true, 3,
                     Set.of("OFFICE", "CREATIVE"), false);
 
@@ -441,7 +444,8 @@ private static DistributionCandidate fedora() {
 
             assertThat(result)
                     .extracting(s -> s.distribution().name() + " " + s.finalScore())
-                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Ubuntu Studio 60");
+                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Xubuntu 60");
+            // l'ecartee a bien le meme score : c'est une egalite, pas un ecart
             assertThat(ScoringEngine.score(xubuntu(), niveau3).finalScore()).isEqualTo(60);
         }
 
