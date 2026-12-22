@@ -1,0 +1,787 @@
+------------------
+System Information
+------------------
+      Time of this report: 1/1/2026, 12:00:00
+         Operating System: Windows 11 Pro 64-bit (10.0, Build 26300) (26100.ge_release.240331-1435)
+                 Language: English (Regional Setting: English)
+      System Manufacturer: TOP ACHAT
+             System Model: CUSTOM
+                     BIOS: 3636 (type: UEFI)
+                Processor: AMD Ryzen 7 5800X3D 8-Core Processor            (16 CPUs), ~3.4GHz
+                   Memory: 16384MB RAM
+      Available OS Memory: 16296MB RAM
+                Page File: 23790MB used, 8889MB available
+              Windows Dir: C:\WINDOWS
+          DirectX Version: DirectX 12
+      DX Setup Parameters: Not found
+         User DPI Setting: 96 DPI (100 percent)
+       System DPI Setting: 96 DPI (100 percent)
+          DWM DPI Scaling: Disabled
+                 Miracast: Available, no HDCP
+Microsoft Graphics Hybrid: Not Supported
+ DirectX Database Version: 1.9.4
+   Auto Super Res Version: Unknown
+       System Mux Support: Mux Support Inactive - Ok
+    Mux Incompatible List: Unknown
+           DxDiag Version: 10.00.26100.10248 64bit Unicode
+         OS Build Version: 10.0.26100.10251 (26300.10251)
+
+------------
+DxDiag Notes
+------------
+      Display Tab 1: No problems found.
+      Display Tab 2: No problems found.
+      Display Tab 3: No problems found.
+        Sound Tab 1: No problems found.
+        Sound Tab 2: No problems found.
+          Input Tab: No problems found.
+
+--------------------
+DirectX Debug Levels
+--------------------
+Direct3D:    0/4 (retail)
+DirectDraw:  0/4 (retail)
+DirectInput: 0/5 (retail)
+DirectMusic: 0/5 (retail)
+DirectPlay:  0/9 (retail)
+DirectSound: 0/5 (retail)
+DirectShow:  0/6 (retail)
+
+---------------
+Display Devices
+---------------
+           Card name: NVIDIA GeForce RTX 4070
+        Manufacturer: NVIDIA
+           Chip type: NVIDIA GeForce RTX 4070
+            DAC type: Integrated RAMDAC
+         Device Type: Full Device (POST)
+          Device Key: Enum\PCI\VEN_10DE&DEV_2786&SUBSYS_180010DE&REV_A1
+       Device Status: 0180200A [DN_DRIVER_LOADED|DN_STARTED|DN_DISABLEABLE|DN_NT_ENUMERATOR|DN_NT_DRIVER]
+ Device Problem Code: No Problem
+ Driver Problem Code: Unknown
+      Display Memory: 20159 MB
+    Dedicated Memory: 12012 MB
+       Shared Memory: 8147 MB
+        Current Mode: 1920 x 1080 (32 bit) (180Hz)
+         HDR Support: Supported
+    Display Topology: Extend
+ Display Color Space: DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
+     Color Primaries: Red(0.697266,0.293945), Green(0.273438,0.595703), Blue(0.143555,0.051758), White Point(0.312500,0.329102)
+   Display Luminance: Min Luminance = 0.063200, Max Luminance = 336.381500, MaxFullFrameLuminance = 336.381500
+        Monitor Name: Generic PnP Monitor
+       Monitor Model: GS27FC
+          Monitor Id: GBT271E
+         Native Mode: 1920 x 1080(p) (60.000Hz)
+         Output Type: HDMI
+Monitor Capabilities: HDR Supported (BT2020RGB BT2020YCC Eotf2084Supported )
+Display Pixel Format: DISPLAYCONFIG_PIXELFORMAT_32BPP
+      Advanced Color: AdvancedColorSupported
+      Using DDisplay: Yes
+                 WCG: Wcg Supported
+   Active Color Mode: DISPLAYCONFIG_ADVANCED_COLOR_MODE_SDR
+         Driver Name: C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispig.inf_amd64_cc526ccc3287f5cd\nvldumdx.dll,C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispig.inf_amd64_cc526ccc3287f5cd\nvldumdx.dll,C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispig.inf_amd64_cc526ccc3287f5cd\nvldumdx.dll,C:\WINDOWS\System32\DriverStore\FileRepository\nv_dispig.inf_amd64_cc526ccc3287f5cd\nvldumdx.dll
+ Driver File Version: 32.00.0016.1088 (English)
+      Driver Version: 32.0.16.1088
+         DDI Version: 12
+  Adapter Attributes: HARDWARE_TYPE_GPU,D3D11_GRAPHICS,D3D12_GRAPHICS,D3D12_CORE_COMPUTE,D3D12_GENERIC_ML,D3D12_GENERIC_MEDIA
+      Feature Levels: 12_2,12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+        Driver Model: WDDM 3.2
+ Hardware Scheduling: DriverSupportState:Stable Enabled:True
+         Displayable: Supported
+ Graphics Preemption: Pixel
+  Compute Preemption: Dispatch
+            Miracast: Not Supported
+      Detachable GPU: No
+ Hybrid Graphics GPU: Discrete
+     GPU Mux Support: Development, Uninitialized - Query driver runtime status failed
+      Power P-states: Not Supported
+      Virtualization: Paravirtualization
+          Block List: No Blocks
+  Catalog Attributes: Universal:False Declarative:True
+   Driver Attributes: Final Retail
+    Driver Date/Size: 22/07/2026 01:00:00, 842960 bytes
+         WHQL Logo'd: Yes
+     WHQL Date Stamp: Unknown
+   Device Identifier: {D7B71E3E-64C6-11CF-2E77-10380EC2ED35}
+           Vendor ID: 0x10DE
+           Device ID: 0x2786
+           SubSys ID: 0x180010DE
+         Revision ID: 0x00A1
+  Driver Strong Name: oem76.inf:0f066de3a5acd2ca:Section059:32.0.16.1088:pci\ven_10de&dev_2786
+      Adapter Family: unspecified adapter family from ddiShaderCacheGetCaps_12_0118()
+     Compiler Plugin: Unknown
+    Compiler Version: 0.0.2603.46973
+   ABI Version Range: [1, 1]
+      Rank Of Driver: 00CF2001
+         Video Accel:
+         DXVA2 Modes: {86695F12-340E-4F04-9FD3-9253DD327460}  DXVA2_ModeMPEG2_VLD  {6F3EC719-3735-42CC-8063-65CC3CB36616}  DXVA2_ModeVC1_D2010  DXVA2_ModeVC1_VLD  {32FCFE3F-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeH264_VLD_Stereo_Progressive_NoFGT  DXVA2_ModeH264_VLD_Stereo_NoFGT  DXVA2_ModeH264_VLD_NoFGT  DXVA2_ModeHEVC_VLD_Main  DXVA2_ModeHEVC_VLD_Main10  DXVA_ModeHEVC_VLD_Main12  {15DF9B21-06C4-47F1-841E-A67C97D7F312}  DXVA_ModeHEVC_VLD_Main_444  DXVA_ModeHEVC_VLD_Main10_444  DXVA_ModeHEVC_VLD_Main12_444  DXVA2_ModeMPEG4pt2_VLD_Simple  DXVA2_ModeMPEG4pt2_VLD_AdvSimple_NoGMC  {9947EC6F-689B-11DC-A320-0019DBBC4184}  {33FCFE41-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeVP9_VLD_Profile0  DXVA2_ModeVP9_VLD_10bit_Profile2  {DDA19DC7-93B5-49F5-A9B3-2BDA28A2CE6E}  DXVA_ModeAV1_VLD_Profile0  {6AFFD11E-1D96-42B1-A215-93A31F09A53D}  {914C84A3-4078-4FA9-984C-E2F262CB5C9C}  {8A1A1031-29BC-46D0-A007-E9B092CA6767}
+         D3D12 Encode Modes: { D3D12_VIDEO_ENCODER_PROFILE_H264_MAIN } { D3D12_VIDEO_ENCODER_PROFILE_H264_HIGH } { D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN }{ D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN10 }{ D3D12_VIDEO_ENCODER_AV1_PROFILE_MAIN }
+    Deinterlace Caps: {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+        D3D9 Overlay: Not Supported
+             DXVA-HD: Supported
+        DDraw Status: Enabled
+          D3D Status: Enabled
+          AGP Status: Enabled
+       MPO MaxPlanes: 1
+            MPO Caps: Not Supported
+         MPO Stretch: Not Supported
+     MPO Media Hints: Not Supported
+         MPO Formats: Not Supported
+    PanelFitter Caps: Not Supported
+ PanelFitter Stretch: Not Supported
+
+           Card name: spacedesk Graphics Adapter
+        Manufacturer: datronicsoft
+           Chip type: Unknown
+            DAC type: Unknown
+         Device Type: Display-Only Device
+          Device Key: Enum\SWD\{1BAAD4AC-CD9D-4207-B4FF-C4F160604B13}
+       Device Status: 0180600A [DN_DRIVER_LOADED|DN_STARTED|DN_DISABLEABLE|DN_REMOVABLE|DN_NT_ENUMERATOR|DN_NT_DRIVER]
+ Device Problem Code: No Problem
+ Driver Problem Code: Unknown
+      Display Memory: 20159 MB
+    Dedicated Memory: 12012 MB
+       Shared Memory: 8147 MB
+        Current Mode: 1920 x 1080 (32 bit) (30Hz)
+         HDR Support: Not Supported
+    Display Topology: Extend
+ Display Color Space: DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
+     Color Primaries: Red(0.639648,0.330078), Green(0.299805,0.599609), Blue(0.150391,0.059570), White Point(0.312500,0.329102)
+   Display Luminance: Min Luminance = 0.500000, Max Luminance = 270.000000, MaxFullFrameLuminance = 270.000000
+        Monitor Name: Generic Non-PnP Monitor
+       Monitor Model: unknown
+          Monitor Id:
+         Native Mode: unknown
+         Output Type: Unknown
+Monitor Capabilities: HDR Not Supported
+Display Pixel Format: DISPLAYCONFIG_PIXELFORMAT_32BPP
+      Advanced Color: Not Supported
+      Using DDisplay: No
+                 WCG: Wcg Not Supported
+   Active Color Mode: DISPLAYCONFIG_ADVANCED_COLOR_MODE_SDR
+         Driver Name: c:\windows\system32\drivers\umdf\spacedeskdisplayumode1_4.dll,c:\windows\system32\drivers\wudfrd.sys
+ Driver File Version: 10.02.0398.0176 (English)
+      Driver Version: 10.2.398.176
+         DDI Version: 12
+  Adapter Attributes: Unknown
+      Feature Levels: 12_2,12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+        Driver Model: WDDM 3.2
+ Hardware Scheduling: DriverSupportState:Stable Enabled:True
+         Displayable: Supported
+ Graphics Preemption: DMA
+  Compute Preemption: DMA
+            Miracast: Not Supported
+      Detachable GPU: No
+ Hybrid Graphics GPU: Not Supported
+     GPU Mux Support: None, Uninitialized - Unknown Error
+      Power P-states: Not Supported
+      Virtualization: Not Supported
+          Block List: No Blocks
+  Catalog Attributes: Universal:True Declarative:True
+   Driver Attributes: Final Retail
+    Driver Date/Size: 02/06/2025 01:00:00, 135224 bytes
+         WHQL Logo'd: Yes
+     WHQL Date Stamp: Unknown
+   Device Identifier: {D7B71E3E-64C6-11CF-2E77-10380EC2ED35}
+           Vendor ID: 0x10DE
+           Device ID: 0x2786
+           SubSys ID: 0x180010DE
+         Revision ID: 0x00A1
+  Driver Strong Name: oem87.inf:c14ce8840c48fa1f:v3DDKIndirect14_Install_W11.NT:10.2.398.176:VID_DATRONICSOFT_PID_SPACEDESK_VIRTUAL_DISPLAY_0003
+      Adapter Family: unspecified adapter family from ddiShaderCacheGetCaps_12_0118()
+     Compiler Plugin: Unknown
+    Compiler Version: 0.0.2603.46973
+   ABI Version Range: [1, 1]
+      Rank Of Driver: 00FF0000
+         Video Accel:
+         DXVA2 Modes: {86695F12-340E-4F04-9FD3-9253DD327460}  DXVA2_ModeMPEG2_VLD  {6F3EC719-3735-42CC-8063-65CC3CB36616}  DXVA2_ModeVC1_D2010  DXVA2_ModeVC1_VLD  {32FCFE3F-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeH264_VLD_Stereo_Progressive_NoFGT  DXVA2_ModeH264_VLD_Stereo_NoFGT  DXVA2_ModeH264_VLD_NoFGT  DXVA2_ModeHEVC_VLD_Main  DXVA2_ModeHEVC_VLD_Main10  DXVA_ModeHEVC_VLD_Main12  {15DF9B21-06C4-47F1-841E-A67C97D7F312}  DXVA_ModeHEVC_VLD_Main_444  DXVA_ModeHEVC_VLD_Main10_444  DXVA_ModeHEVC_VLD_Main12_444  DXVA2_ModeMPEG4pt2_VLD_Simple  DXVA2_ModeMPEG4pt2_VLD_AdvSimple_NoGMC  {9947EC6F-689B-11DC-A320-0019DBBC4184}  {33FCFE41-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeVP9_VLD_Profile0  DXVA2_ModeVP9_VLD_10bit_Profile2  {DDA19DC7-93B5-49F5-A9B3-2BDA28A2CE6E}  DXVA_ModeAV1_VLD_Profile0  {6AFFD11E-1D96-42B1-A215-93A31F09A53D}  {914C84A3-4078-4FA9-984C-E2F262CB5C9C}  {8A1A1031-29BC-46D0-A007-E9B092CA6767}
+         D3D12 Encode Modes: { D3D12_VIDEO_ENCODER_PROFILE_H264_MAIN } { D3D12_VIDEO_ENCODER_PROFILE_H264_HIGH } { D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN }{ D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN10 }{ D3D12_VIDEO_ENCODER_AV1_PROFILE_MAIN }
+    Deinterlace Caps: {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(YUY2,YUY2) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(UYVY,UYVY) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(YV12,0x32315659) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_PixelAdaptive
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(NV12,0x3231564e) Frames(Prev/Fwd/Back)=(0,0,0) Caps=VideoProcess_YUV2RGB VideoProcess_StretchX VideoProcess_StretchY DeinterlaceTech_BOBVerticalStretch
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC1,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC2,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC3,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(IMC4,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(S340,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {6CB69578-7617-4637-91E5-1C02DB810285}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {F9F19DA5-3B09-4B2F-9D89-C64753E3EAAB}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {5A54A0C9-C7EC-4BD9-8EDE-F3C75DC4393B}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+                      {335AA36E-7884-43A4-9C91-7F87FAF3E37E}: Format(In/Out)=(S342,UNKNOWN) Frames(Prev/Fwd/Back)=(0,0,0) Caps=
+        D3D9 Overlay: Not Supported
+             DXVA-HD: Supported
+        DDraw Status: Enabled
+          D3D Status: Enabled
+          AGP Status: Enabled
+       MPO MaxPlanes: 0
+            MPO Caps: Not Supported
+         MPO Stretch: Not Supported
+     MPO Media Hints: Not Supported
+         MPO Formats: Not Supported
+    PanelFitter Caps: Not Supported
+ PanelFitter Stretch: Not Supported
+
+           Card name: Parsec Virtual Display Adapter
+        Manufacturer: Parsec Cloud, Inc.
+           Chip type: Unknown
+            DAC type: Unknown
+         Device Type: Display-Only Device
+          Device Key: Enum\ROOT\DISPLAY
+       Device Status: 0180200B [DN_ROOT_ENUMERATED|DN_DRIVER_LOADED|DN_STARTED|DN_DISABLEABLE|DN_NT_ENUMERATOR|DN_NT_DRIVER]
+ Device Problem Code: No Problem
+ Driver Problem Code: Unknown
+      Display Memory: 20159 MB
+    Dedicated Memory: 12012 MB
+       Shared Memory: 8147 MB
+        Current Mode: Unknown
+         HDR Support: Unknown
+    Display Topology: Unknown
+ Display Color Space: Unknown
+     Color Primaries: Unknown
+   Display Luminance: Unknown
+         Driver Name: c:\windows\system32\drivers\umdf\mm.dll,c:\windows\system32\drivers\wudfrd.sys
+ Driver File Version: 0.45.0000.0000 (English)
+      Driver Version: 0.45.0.0
+         DDI Version: 12
+  Adapter Attributes: Unknown
+      Feature Levels: 12_2,12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+        Driver Model: WDDM 3.2
+ Hardware Scheduling: DriverSupportState:Stable Enabled:True
+         Displayable: Supported
+ Graphics Preemption: DMA
+  Compute Preemption: DMA
+            Miracast: Not Supported
+      Detachable GPU: No
+ Hybrid Graphics GPU: Not Supported
+     GPU Mux Support: None, Uninitialized - Unknown Error
+      Power P-states: Not Supported
+      Virtualization: Not Supported
+          Block List: No Blocks
+  Catalog Attributes: Universal:True Declarative:True
+   Driver Attributes: Final Retail
+    Driver Date/Size: 25/01/2024 01:00:00, 173736 bytes
+         WHQL Logo'd: Yes
+     WHQL Date Stamp: Unknown
+   Device Identifier: Unknown
+           Vendor ID: 0x10DE
+           Device ID: 0x2786
+           SubSys ID: 0x180010DE
+         Revision ID: 0x00A1
+  Driver Strong Name: oem10.inf:c14ce8840c48fa1f:ParsecVDADevice_Install.NT:0.45.0.0:Root\Parsec\VDA
+      Adapter Family: unspecified adapter family from ddiShaderCacheGetCaps_12_0118()
+     Compiler Plugin: Unknown
+    Compiler Version: 0.0.2603.46973
+   ABI Version Range: [1, 1]
+      Rank Of Driver: 00FF0000
+         Video Accel: Unknown
+         DXVA2 Modes: {86695F12-340E-4F04-9FD3-9253DD327460}  DXVA2_ModeMPEG2_VLD  {6F3EC719-3735-42CC-8063-65CC3CB36616}  DXVA2_ModeVC1_D2010  DXVA2_ModeVC1_VLD  {32FCFE3F-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeH264_VLD_Stereo_Progressive_NoFGT  DXVA2_ModeH264_VLD_Stereo_NoFGT  DXVA2_ModeH264_VLD_NoFGT  DXVA2_ModeHEVC_VLD_Main  DXVA2_ModeHEVC_VLD_Main10  DXVA_ModeHEVC_VLD_Main12  {15DF9B21-06C4-47F1-841E-A67C97D7F312}  DXVA_ModeHEVC_VLD_Main_444  DXVA_ModeHEVC_VLD_Main10_444  DXVA_ModeHEVC_VLD_Main12_444  DXVA2_ModeMPEG4pt2_VLD_Simple  DXVA2_ModeMPEG4pt2_VLD_AdvSimple_NoGMC  {9947EC6F-689B-11DC-A320-0019DBBC4184}  {33FCFE41-DE46-4A49-861B-AC71110649D5}  DXVA2_ModeVP9_VLD_Profile0  DXVA2_ModeVP9_VLD_10bit_Profile2  {DDA19DC7-93B5-49F5-A9B3-2BDA28A2CE6E}  DXVA_ModeAV1_VLD_Profile0  {6AFFD11E-1D96-42B1-A215-93A31F09A53D}  {914C84A3-4078-4FA9-984C-E2F262CB5C9C}  {8A1A1031-29BC-46D0-A007-E9B092CA6767}
+         D3D12 Encode Modes: { D3D12_VIDEO_ENCODER_PROFILE_H264_MAIN } { D3D12_VIDEO_ENCODER_PROFILE_H264_HIGH } { D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN }{ D3D12_VIDEO_ENCODER_PROFILE_HEVC_MAIN10 }{ D3D12_VIDEO_ENCODER_AV1_PROFILE_MAIN }
+      Deinterlace Caps: n/a
+        D3D9 Overlay: Unknown
+             DXVA-HD: Unknown
+        DDraw Status: Enabled
+          D3D Status: Enabled
+          AGP Status: Enabled
+       MPO MaxPlanes: 0
+            MPO Caps: Not Supported
+         MPO Stretch: Not Supported
+     MPO Media Hints: Not Supported
+         MPO Formats: Not Supported
+    PanelFitter Caps: Not Supported
+ PanelFitter Stretch: Not Supported
+
+-------------
+MCDM Devices
+-------------
+-------------
+Sound Devices
+-------------
+            Description: Headset (Logitech PRO X Gaming Headset)
+ Default Sound Playback: Yes
+ Default Voice Playback: Yes
+            Hardware ID: USB\VID_046D&PID_0AAA&REV_0031&MI_00
+        Manufacturer ID: N/A
+             Product ID: N/A
+                   Type: N/A
+            Driver Name: USBAUDIO.sys
+         Driver Version: 2024.7.60.8851 (English)
+      Driver Attributes: Final Retail
+            WHQL Logo'd: Yes
+          Date and Size: 15/08/2024 01:00:00, 303104 bytes
+            Other Files:
+        Driver Provider: Logitech
+         HW Accel Level: Emulation Only
+              Cap Flags: 0xF1F
+    Min/Max Sample Rate: 100, 200000
+Static/Strm HW Mix Bufs: 1, 0
+ Static/Strm HW 3D Bufs: 0, 0
+              HW Memory: 0
+       Voice Management: No
+ EAX(tm) 2.0 Listen/Src: No, No
+   I3DL2(tm) Listen/Src: No, No
+Sensaura(tm) ZoomFX(tm): No
+
+            Description: Speakers (Realtek(R) Audio)
+ Default Sound Playback: No
+ Default Voice Playback: No
+            Hardware ID: HDAUDIO\FUNC_01&VEN_10EC&DEV_0B00&SUBSYS_10438797&REV_1000
+        Manufacturer ID: N/A
+             Product ID: N/A
+                   Type: N/A
+            Driver Name: RTKVHD64.sys
+         Driver Version: 6.0.9238.1 (English)
+      Driver Attributes: Final Retail
+            WHQL Logo'd: Yes
+          Date and Size: 14/09/2021 01:00:00, 6519336 bytes
+            Other Files:
+        Driver Provider: Realtek Semiconductor Corp.
+         HW Accel Level: Emulation Only
+              Cap Flags: 0xF1F
+    Min/Max Sample Rate: 100, 200000
+Static/Strm HW Mix Bufs: 1, 0
+ Static/Strm HW 3D Bufs: 0, 0
+              HW Memory: 0
+       Voice Management: No
+ EAX(tm) 2.0 Listen/Src: No, No
+   I3DL2(tm) Listen/Src: No, No
+Sensaura(tm) ZoomFX(tm): No
+
+---------------------
+Sound Capture Devices
+---------------------
+            Description: Microphone (Logitech PRO X Gaming Headset)
+  Default Sound Capture: Yes
+  Default Voice Capture: Yes
+            Driver Name: USBAUDIO.sys
+         Driver Version: 2024.7.60.8851 (English)
+      Driver Attributes: Final Retail
+          Date and Size: 15/08/2024 01:00:00, 303104 bytes
+              Cap Flags: 0x1
+           Format Flags: 0xFFFFF
+
+---------------------
+Video Capture Devices
+Number of Devices: 1
+---------------------
+           FriendlyName: Trust Webcam
+               Category: Camera
+           SymbolicLink: (retire)
+               Location: n/a
+               Rotation: n/a
+      SensorOrientation: 0
+           Manufacturer: Microsoft
+             HardwareID: USB\VID_0C45&PID_62C0&REV_0000&MI_00,USB\VID_0C45&PID_62C0&MI_00
+             DriverDesc: USB Video Device
+         DriverProvider: Microsoft
+          DriverVersion: 10.0.26100.10248
+      DriverDateEnglish: 6/21/2006 00:00:00
+    DriverDateLocalized: 21/06/2006 00:00:00
+                Service: usbvideo
+                  Class: Camera
+          DevNodeStatus: 180200A[DN_DRIVER_LOADED|DN_STARTED|DN_DISABLEABLE|DN_NT_ENUMERATOR|DN_NT_DRIVER]
+            ContainerId: (retire)
+            ProblemCode: No Problem
+  BusReportedDeviceDesc: Trust Webcam
+                 Parent: (retire)
+      DriverProblemDesc: n/a
+           UpperFilters: n/a
+           LowerFilters: WdmCompanionFilter
+                  Stack: \Driver\ksthunk,\Driver\usbvideo,\Driver\usbccgp
+      ContainerCategory: n/a
+          SensorGroupID: n/a
+                   MFT0: n/a
+                   DMFT: n/a
+    CustomCaptureSource: n/a
+  DependentStillCapture: n/a
+     EnablePlatformDMFT: n/a
+              AutoMJPEG: n/a
+              DMFTChain: n/a
+ EnableDshowRedirection: n/a
+     FrameServerEnabled: n/a
+             MEPOptedIn: n/a
+             MEPVersion: n/a
+         MEPHighResMode: n/a
+        AnalogProviders: n/a
+        CompanionAppPfn: n/a
+         MSXUCapability: n/a
+            Fingerprint: 10.0.26100.10248;01C694C5A38C8000;0;0;0;0000000000000000;0000000000000000;
+        DMFTVersionInfo: n/a
+            BlockedDMFT: n/a
+             ProfileIDs: n/a
+
+-------------------
+DirectInput Devices
+-------------------
+      Device Name: Mouse
+         Attached: 1
+    Controller ID: n/a
+Vendor/Product ID: n/a
+        FF Driver: n/a
+
+      Device Name: Keyboard
+         Attached: 1
+    Controller ID: n/a
+Vendor/Product ID: n/a
+        FF Driver: n/a
+
+      Device Name: PRO X
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x046D, 0x0AAA
+        FF Driver: n/a
+
+      Device Name: PRO X
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x046D, 0x0AAA
+        FF Driver: n/a
+
+      Device Name: HID-compliant consumer control device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0xA8A4, 0x2365
+        FF Driver: n/a
+
+      Device Name: PRO X
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x046D, 0x0AAA
+        FF Driver: n/a
+
+      Device Name: FakerInput Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0xFE0F, 0x00FF
+        FF Driver: n/a
+
+      Device Name: PRO X
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x046D, 0x0AAA
+        FF Driver: n/a
+
+      Device Name: Wireless Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x3151, 0x3020
+        FF Driver: n/a
+
+      Device Name: HID-compliant system controller
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0xA8A4, 0x2365
+        FF Driver: n/a
+
+      Device Name: HID-compliant consumer control device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x1235, 0xAA22
+        FF Driver: n/a
+
+      Device Name: Wireless Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x3151, 0x3020
+        FF Driver: n/a
+
+      Device Name: HID-compliant system controller
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x1235, 0xAA22
+        FF Driver: n/a
+
+      Device Name: FakerInput Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0xFE0F, 0x00FF
+        FF Driver: n/a
+
+      Device Name: Wireless Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x3151, 0x3020
+        FF Driver: n/a
+
+      Device Name: FakerInput Device
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0xFE0F, 0x00FF
+        FF Driver: n/a
+
+      Device Name: AURA LED Controller
+         Attached: 1
+    Controller ID: 0x0
+Vendor/Product ID: 0x0B05, 0x1939
+        FF Driver: n/a
+
+Poll w/ Interrupt: No
+
+-----------
+USB Devices
+-----------
++ USB Root Hub (USB 3.0)
+| Vendor/Product ID: 0x1022, 0x43EE
+| Matching Device ID: USB\ROOT_HUB30
+| Service: USBHUB3
+| Driver: USBHUB3.SYS, 12/19/2026 12:22:44, 757128 bytes
+|
++-+ USB Composite Device
+| | Vendor/Product ID: 0x13D3, 0x3563
+| | Location: Port_#0009.Hub_#0001
+| | Matching Device ID: USB\COMPOSITE
+| | Service: usbccgp
+| | Driver: usbccgp.sys, 12/19/2026 12:22:44, 232848 bytes
+| |
+| +-+ MediaTek Bluetooth Adapter
+| | | Vendor/Product ID: 0x13D3, 0x3563
+| | | Location: 0002.0000.0000.009.000.000.000.000.000
+| | | Matching Device ID: USB\VID_13D3&PID_3563&MI_00
+| | | Lower Filters: MTKBTFilterX64
+| | | Service: BTHUSB
+| | | Driver: mtkbtfilterx.sys, 9/29/2024 09:45:15, 539608 bytes
+| | | Driver: BT_RAM_CODE_MT7961_1_2_hdr.bin, 9/29/2024 09:45:15, 531566 bytes
+| | | Driver: BT_RAM_CODE_MT7961_1a_2_hdr.bin, 9/29/2024 09:45:15, 509806 bytes
+| | | Driver: BT_RAM_CODE_MT7922_1_1_hdr.bin, 9/29/2024 09:45:15, 539923 bytes
+| | | Driver: BT_RAM_CODE_MT7902_1_1_hdr.bin, 9/29/2024 09:45:15, 512642 bytes
+| | | Driver: mtkbt_7902.dat, 9/29/2024 09:45:15, 1856 bytes
+| | | Driver: mtkbt_7920.dat, 9/29/2024 09:45:15, 1504 bytes
+| | | Driver: mtkbt_7921.dat, 9/29/2024 09:45:15, 1504 bytes
+| | | Driver: mtkbt_7922.dat, 9/29/2024 09:45:15, 1856 bytes
+| | | Driver: BTHUSB.SYS, 12/19/2026 12:22:50, 143360 bytes
+| | | Driver: bthport.sys, 12/19/2026 12:22:49, 2375680 bytes
+| | |
+| | +-+ Microsoft Bluetooth LE Enumerator
+| | | | Matching Device ID: BTH\MS_BTHLE
+| | | | Service: BthLEEnum
+| | | | Driver: Microsoft.Bluetooth.Legacy.LEEnumerator.sys, 11/14/2026 16:40:21, 159744 bytes
+| | | |
+| | | +-+ Bluetooth LE Device
+| | | | | Location: Bluetooth LE Device
+| | | | | Matching Device ID: BTHLE\GenericDevice
+| | | | | Service: BthLEEnum
+| | | | | Driver: Microsoft.Bluetooth.Legacy.LEEnumerator.sys, 11/14/2026 16:40:21, 159744 bytes
+| | | | |
+| | | | +-+ Bluetooth Low Energy GATT compliant HID device
+| | | | | | Vendor/Product ID: 0x0021, 0x0AA2
+| | | | | | Location: Bluetooth LE Device
+| | | | | | Matching Device ID: BTHLEDevice\{00001812-0000-1000-8000-00805f9b34fb}
+| | | | | | Lower Filters: WUDFRd
+| | | | | | Service: mshidumdf
+| | | | | | Driver: Microsoft.Bluetooth.Profiles.HidOverGatt.dll, 11/14/2026 16:40:21, 282624 bytes
+| | | | | |
+| | | | | +-+ HID-compliant mouse
+| | | | | | | Vendor/Product ID: 0x0021, 0x0AA2
+| | | | | | | Matching Device ID: HID_DEVICE_SYSTEM_MOUSE
+| | | | | | | Service: mouhid
+| | | | | | | Driver: mouhid.sys, 12/19/2026 12:22:49, 73728 bytes
+| | | | | | | Driver: mouclass.sys, 12/19/2026 12:22:48, 109992 bytes
+| | | | | | |
+| | | | | +-+ HID Keyboard Device
+| | | | | | | Vendor/Product ID: 0x0021, 0x0AA2
+| | | | | | | Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| | | | | | | Service: kbdhid
+| | | | | | | Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| | | | | | | Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+| | | | |
+| | | +-+ Bluetooth LE Device
+| | | | | Location: Bluetooth LE Device
+| | | | | Matching Device ID: BTHLE\GenericDevice
+| | | | | Service: BthLEEnum
+| | | | | Driver: Microsoft.Bluetooth.Legacy.LEEnumerator.sys, 11/14/2026 16:40:21, 159744 bytes
+| | | | |
+| | | | +-+ Bluetooth Low Energy GATT compliant HID device
+| | | | | | Vendor/Product ID: 0x002A, 0x0236
+| | | | | | Location: Bluetooth LE Device
+| | | | | | Matching Device ID: BTHLEDevice\{00001812-0000-1000-8000-00805f9b34fb}
+| | | | | | Lower Filters: WUDFRd
+| | | | | | Service: mshidumdf
+| | | | | | Driver: Microsoft.Bluetooth.Profiles.HidOverGatt.dll, 11/14/2026 16:40:21, 282624 bytes
+| | | | | |
+| | | | | +-+ HID Keyboard Device
+| | | | | | | Vendor/Product ID: 0x002A, 0x0236
+| | | | | | | Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| | | | | | | Service: kbdhid
+| | | | | | | Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| | | | | | | Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+|
++ USB Root Hub (USB 3.0)
+| Vendor/Product ID: 0x1022, 0x149C
+| Matching Device ID: USB\ROOT_HUB30
+| Service: USBHUB3
+| Driver: USBHUB3.SYS, 12/19/2026 12:22:44, 757128 bytes
+|
++-+ USB Composite Device
+| | Vendor/Product ID: 0x3151, 0x3020
+| | Location: Port_#0003.Hub_#0002
+| | Matching Device ID: USB\COMPOSITE
+| | Service: usbccgp
+| | Driver: usbccgp.sys, 12/19/2026 12:22:44, 232848 bytes
+| |
+| +-+ USB Input Device
+| | | Vendor/Product ID: 0x3151, 0x3020
+| | | Location: 000a.0000.0003.003.000.000.000.000.000
+| | | Matching Device ID: USB\Class_03&SubClass_01
+| | | Service: HidUsb
+| | | Driver: hidusb.sys, 12/19/2026 12:22:44, 81920 bytes
+| | | Driver: hidclass.sys, 12/19/2026 12:22:48, 323584 bytes
+| | | Driver: hidparse.sys, 12/19/2026 12:22:49, 106496 bytes
+| | |
+| | +-+ HID Keyboard Device
+| | | | Vendor/Product ID: 0x3151, 0x3020
+| | | | Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| | | | Service: kbdhid
+| | | | Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| | | | Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+| | |
+| +-+ USB Input Device
+| | | Vendor/Product ID: 0x3151, 0x3020
+| | | Location: 000a.0000.0003.003.000.000.000.000.000
+| | | Matching Device ID: USB\Class_03&SubClass_01
+| | | Service: HidUsb
+| | | Driver: hidusb.sys, 12/19/2026 12:22:44, 81920 bytes
+| | | Driver: hidclass.sys, 12/19/2026 12:22:48, 323584 bytes
+| | | Driver: hidparse.sys, 12/19/2026 12:22:49, 106496 bytes
+| | |
+| | +-+ HID-compliant mouse
+| | | | Vendor/Product ID: 0x3151, 0x3020
+| | | | Matching Device ID: HID_DEVICE_SYSTEM_MOUSE
+| | | | Service: mouhid
+| | | | Driver: mouhid.sys, 12/19/2026 12:22:49, 73728 bytes
+| | | | Driver: mouclass.sys, 12/19/2026 12:22:48, 109992 bytes
+
+----------------
+Gameport Devices
+----------------
+
+------------
+PS/2 Devices
+------------
++ HID Keyboard Device
+| Vendor/Product ID: 0x046D, 0xC232
+| Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| Service: kbdhid
+| Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+|
++ HID Keyboard Device
+| Vendor/Product ID: 0xFE0F, 0x0000
+| Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| Service: kbdhid
+| Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+|
++ HID Keyboard Device
+| Vendor/Product ID: 0xDA00, 0x00AC
+| Matching Device ID: HID_DEVICE_SYSTEM_KEYBOARD
+| Service: kbdhid
+| Driver: kbdhid.sys, 12/19/2026 12:22:49, 81920 bytes
+| Driver: kbdclass.sys, 12/19/2026 12:22:48, 114024 bytes
+|
++ HID-compliant mouse
+| Vendor/Product ID: 0xFE0F, 0x0000
+| Matching Device ID: HID_DEVICE_SYSTEM_MOUSE
+| Service: mouhid
+| Driver: mouhid.sys, 12/19/2026 12:22:49, 73728 bytes
+| Driver: mouclass.sys, 12/19/2026 12:22:48, 109992 bytes
+|
++ HID-compliant mouse
+| Vendor/Product ID: 0xFE0F, 0x0000
+| Matching Device ID: HID_DEVICE_SYSTEM_MOUSE
+| Service: mouhid
+| Driver: mouhid.sys, 12/19/2026 12:22:49, 73728 bytes
+| Driver: mouclass.sys, 12/19/2026 12:22:48, 109992 bytes
+|
++ spacedesk Mouse
+| Vendor/Product ID: 0xDA00, 0x00AC
+| Location: spacedesk virtual Bus 0
+| Matching Device ID: {0511CEC1-0EB4-4ADE-9284-CD36606C3906}\VID_DATRONICSOFT&PID_SPACEDESK_VIRTUAL_MOUSE_0001
+| Service: spacedeskKtmInputMouse
+| Driver: spacedeskKtmInputMouse.sys, 11/4/2026 16:07:50, 42552 bytes
+
+------------------------
+Disk & DVD/CD-ROM Drives
+------------------------
+      Drive: C:
+ Free Space: 265.1 GB
+Total Space: 475.9 GB
+File System: NTFS
+      Model: KINGSTON SNV2S1000G
+
+      Drive: D:
+ Free Space: 351.3 GB
+Total Space: 953.9 GB
+File System: NTFS
+      Model: KINGSTON SNV2S1000G
+
+      Drive: Z:
+ Free Space: 730.4 GB
+Total Space: 1907.7 GB
+File System: NTFS
+      Model: WDC WD20EZBX-00AYRA0
