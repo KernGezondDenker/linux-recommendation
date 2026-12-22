@@ -628,7 +628,7 @@ Chacun relit systématiquement le travail de l'autre : la grille exige que **les
 ```
 Push / PR ──► compilation Maven
           ──► tests unitaires et test d'intégration de l'adaptateur JPA (MySQL réel, Testcontainers)
-          ──► build npm du front
+          ──► tests (Vitest) et build npm du front
           ──► construction des images Docker
           ──► release-please : pull request de publication, puis tag et release GitHub par service
           ──► publication sur Docker Hub de l'image du service publié
