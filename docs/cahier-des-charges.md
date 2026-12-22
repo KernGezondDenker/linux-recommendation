@@ -23,6 +23,7 @@
 | 2.12 | Analyse de sensibilité étendue à vingt profils et à toutes les notes du catalogue (US #113, NF-06) : synthèse au §2.3, détail dans `docs/mesures/nf-06.md` ; règle de départage précisée (§11) |
 | 2.13 | Revue de sécurité (US #145) : parades du §7.2 vérifiées une à une dans `docs/securite.md` ; mots de passe par défaut retirés de `docker-compose.yml` et limites complétées (§7.3) |
 | 2.14 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
+| 2.15 | Règle de départage des égalités de score par les exigences matérielles minimales (§2.3, phase 3) ; exemple chiffré et analyse de sensibilité recalculés ; piste retirée du §11 |
 
 
 **Documents associés**
@@ -128,7 +129,7 @@ coeurs_utilisateur        >= distribution.min_cpu_cores
 si architecture 32 bits : distribution.supports_32bit = true
 ```
 
-**Exigences non publiées.** Certains projets ne documentent pas toutes leurs exigences minimales — Fedora Workstation ne publie aucune mémoire minimale, plusieurs distributions ne mentionnent ni fréquence ni nombre de cœurs. Ces colonnes sont donc nullables, et **une exigence inconnue n'élimine jamais** : `NULL` signifie « non documenté », non « zéro ». Le choix est assumé ; l'option inverse, écarter en cas de doute, aurait vidé le catalogue.
+**Exigences non publiées.** Certains projets ne documentent pas toutes leurs exigences minimales : dans le catalogue actuel, quatre distributions sur six ne publient ni fréquence ni nombre de cœurs. Ces colonnes sont donc nullables, et **une exigence inconnue n'élimine jamais** : `NULL` signifie « non documenté », non « zéro ». Le choix est assumé ; l'option inverse, écarter en cas de doute, aurait vidé le catalogue.
 
 **Phase 2 — Score pondéré** sur les distributions survivantes :
 
@@ -192,6 +193,8 @@ score_final = (score_brut + 55) / 125 × 100
 
 Cette transformation est affine et croissante : elle **ne modifie aucun classement** et sert uniquement à l'affichage, un score négatif n'ayant pas de sens pour l'utilisateur. Le tri est d'ailleurs opéré sur le score brut.
 
+**Départage des égalités.** À score brut égal, la distribution qui demande le moins de RAM passe devant, puis celle qui demande la plus faible fréquence de processeur ; le nom, puis l'identifiant, rendent l'ordre total. À mérite égal, le critère favorise la distribution qui fonctionnera sur le plus de machines. Une exigence non publiée passe en dernier. C'est l'inverse de la phase 1, où elle n'élimine jamais : faute d'information, une distribution ne doit être ni écartée ni avantagée. Le résultat ne dépend donc plus de l'ordre dans lequel la base renvoie le catalogue. La règle est implémentée par `ScoringEngine.RANKING` et vérifiée par `ScoringEngineTest`.
+
 Le minimum correspond à 0 (usage) − 40 (compétence) + 0 (confort) − 15 (pilotes) + 0 (légèreté), le maximum à 40 + 0 + 10 + 10 + 10. Avant l'ajout du critère de légèreté, le maximum était de +60 et l'étendue de 115 points : à score brut égal, le score affiché est donc légèrement plus bas qu'auparavant, sans effet sur l'ordre. Conséquence à connaître : un score de 100 suppose que tous les bonus s'appliquent. Un utilisateur qui ne coche pas la case de légèreté ne peut pas dépasser 92, soit (60 + 55) / 125.
 
 Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère ne produit un motif que lorsqu'il porte une information. Les critères dont l'échelle commence à zéro — usage, confort matériel, légèreté — restent muets quand leur contribution est nulle : il n'y a rien à annoncer à l'utilisateur. Le critère d'écart de compétence a l'échelle inverse, de −40 à 0 : une valeur nulle y signifie une correspondance exacte entre la difficulté de la distribution et le niveau déclaré, soit l'information la plus favorable du barème. Elle produit donc un motif. Le motif de légèreté, « Un système léger et réactif, comme vous l'avez demandé. », n'apparaît ainsi que lorsque le bonus est accordé.
@@ -208,7 +211,7 @@ Les trois meilleurs résultats sont retournés, accompagnés de la liste des cri
 | Score brut | **35** | **40** | **25** | **5** | **10** | **35** |
 | **Score final** | **72** | **76** | **64** | **48** | **52** | **72** |
 
-Les trois résultats retournés sont donc CachyOS, Ubuntu Studio et Xubuntu, ces deux dernières à égalité. Zorin OS Education est quatrième, Fedora Workstation cinquième et Linux Mint sixième, sans effet sur les résultats retournés.
+Les trois résultats retournés sont donc CachyOS, Xubuntu et Ubuntu Studio. Les deux dernières sont à égalité (72) : Xubuntu passe devant, car elle demande 1 024 Mo de RAM contre 4 096 (phase 3). Zorin OS Education est quatrième, Fedora Workstation cinquième et Linux Mint sixième, sans effet sur les résultats retournés.
 
 **Le même profil, case de légèreté cochée.** Seule Xubuntu est légère : elle seule gagne 10 points, les cinq autres scores ne bougent pas.
 
@@ -224,9 +227,9 @@ Les chiffres des deux tableaux sont vérifiés par `ScoringEngineTest`. Ils repo
 
 **Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que sixième et dernière, derrière Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
 
-**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (72), cinquième au niveau 2, puis d'Ubuntu Studio (60). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Une égalité de score n'est arbitrée par aucune règle explicite : le tri de Java étant stable, l'ordre du catalogue tranche. Depuis l'ajout de Xubuntu, le cas touche les résultats retournés. Au niveau 2, il fixe seulement l'ordre d'Ubuntu Studio et de Xubuntu (72 chacune). Au niveau 3, les deux sont à égalité à la troisième place (60) et Xubuntu n'est pas présentée, pour la seule raison qu'elle suit Ubuntu Studio dans le catalogue. Cette dette est consignée (§11).
+**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (72), cinquième au niveau 2, puis de Xubuntu (60), à égalité avec Ubuntu Studio. Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. L'égalité de la troisième place est tranchée par la règle de départage (phase 3) : Xubuntu demande moins de RAM. Avant cette règle, l'ordre du catalogue tranchait, et Ubuntu Studio était présentée pour la seule raison qu'elle précédait Xubuntu dans la base.
 
-**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 78 essais sur 1 260 (6,2 %) changent les trois distributions recommandées. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 4 essais. Une erreur sur la difficulté est cinq fois plus risquée qu'une erreur sur un poids d'usage (20 % des essais contre 4 %). Les égalités à la troisième place concernent cinq profils sur vingt. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
+**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 47 essais sur 1 260 (3,7 %) changent les trois distributions recommandées, contre 78 avant la règle de départage. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 1 essai. Une erreur sur la difficulté est six fois plus risquée qu'une erreur sur un poids d'usage (14 % des essais contre 2 %). Les égalités à la troisième place concernent cinq profils sur vingt ; la règle de départage les tranche, en faveur de la distribution la moins exigeante. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
@@ -693,7 +696,6 @@ Pistes identifiées mais délibérément écartées du périmètre :
 
 - Externalisation des coefficients du moteur dans un fichier de configuration, afin de les modifier sans recompilation
 - Échelle à trois niveaux pour la politique de pilotes graphiques, en remplacement du booléen actuel (voir §2.3)
-- Règle de départage explicite en cas d'égalité de score brut : la troisième place en dépend pour cinq des vingt profils représentatifs (`docs/mesures/nf-06.md`)
 - Passage de l'interface à TypeScript
 - Comptes utilisateurs et historique personnel de recommandations
 - Détection matérielle automatisée sous Linux pour les utilisateurs déjà migrés
