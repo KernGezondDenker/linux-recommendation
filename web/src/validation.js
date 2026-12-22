@@ -1,5 +1,5 @@
-// la validation des champs numeriques du formulaire : leurs bornes (CHAMPS)
-// et les messages d'erreur affiches avant l'envoi.
+// la validation des champs numeriques du formulaire : leurs bornes et leur
+// texte d'aide (CHAMPS), et les messages d'erreur affiches avant l'envoi.
 //
 // fichier separe de App.jsx, et sans react : des fonctions pures, qu'on peut
 // tester sans navigateur (tache 77). la validation du serveur reste la
@@ -13,11 +13,35 @@
 // 'nom' est la cle envoyee au serveur : ne pas y toucher. 'libelle' n'est que
 // du texte affiche. « Stockage » et non « Stockage disponible » : on demande
 // la taille du disque, pas l'espace encore libre (#197)
+//
+// 'aide' dit ou lire la valeur sous Windows 11 (#197). chaque texte se suffit
+// a lui-meme : un lecteur d'ecran le lit seul, sans celui du champ precedent.
+// \u00A0 = espace insecable, pour ne pas couper la ligne avant « : »
 export const CHAMPS = [
-  { nom: 'ramMb',     libelle: 'Mémoire vive (Mo)',  min: 128, max: 1048576 },
-  { nom: 'storageGb', libelle: 'Stockage (Go)',  min: 1,   max: 1048576 },
-  { nom: 'cpuMhz',    libelle: 'Fréquence du processeur (MHz)', min: 1,   max: 100000 },
-  { nom: 'cpuCores',  libelle: 'Nombre de cœurs',             min: 1,   max: 256 },
+  {
+    nom: 'ramMb', libelle: 'Mémoire vive (Mo)', min: 128, max: 1048576,
+    aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Mémoire. ' +
+          'Le total est affiché en haut à droite, en Go\u00A0: multipliez-le par 1024. ' +
+          'Exemple\u00A0: 16 Go = 16384 Mo.',
+  },
+  {
+    nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576,
+    aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre, " +
+          'la taille totale. Exemple\u00A0: «\u00A066,6 Go libres sur 475 Go\u00A0» = 475. ' +
+          'Si elle est en To, multipliez-la par 1024 et arrondissez.',
+  },
+  {
+    nom: 'cpuMhz', libelle: 'Fréquence du processeur (MHz)', min: 1, max: 100000,
+    aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
+          'Sous le graphique, lisez la ligne «\u00A0Vitesse de base\u00A0», en GHz\u00A0: multipliez-la par 1000. ' +
+          'Exemple\u00A0: 2,10 GHz = 2100 MHz.',
+  },
+  {
+    nom: 'cpuCores', libelle: 'Nombre de cœurs', min: 1, max: 256,
+    aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
+          'Sous le graphique, lisez la ligne «\u00A0Cœurs\u00A0», et non «\u00A0Processeurs logiques\u00A0». ' +
+          'Exemple\u00A0: Cœurs\u00A0: 6 = 6.',
+  },
 ]
 
 // affiche une borne a la francaise : 1048576 -> « 1 048 576 »
@@ -26,7 +50,7 @@ const fmt = n => n.toLocaleString('fr-FR')
 /**
  * Renvoie le message d'erreur d'un champ numerique, ou null s'il est valide.
  *
- * @param {{nom: string, libelle: string, min: number, max: number}} champ une entree de CHAMPS
+ * @param {{nom: string, libelle: string, min: number, max: number, aide: string}} champ une entree de CHAMPS
  * @param {string} brut le texte saisi, tel que range dans form
  * @returns {string | null}
  */
