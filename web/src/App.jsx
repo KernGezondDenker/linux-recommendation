@@ -273,7 +273,7 @@ export default function App() {
                     aria-invalid={message ? true : undefined}
                     aria-describedby={message ? `${idAide} ${idErreur}` : idAide} />
                 </label>
-                    {/* toujours affichee, jamais en info-bulle : le survol n'existe ni au
+                {/* toujours affichee, jamais en info-bulle : le survol n'existe ni au
                     clavier ni sur ecran tactile (NF-04, #197). HORS du label, sinon le
                     lecteur d'ecran la lirait deux fois, comme nom puis comme description */}
                 <p id={idAide} className="aide">{c.aide}</p>
