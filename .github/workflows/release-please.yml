@@ -25,7 +25,7 @@ jobs:
         id: release
 
   # Tests une seule fois par release, avant toute publication (#196) :
-  # ci.yml lance les tests Java des deux services et le build du front.
+  # ci.yml lance les tests des deux services et du front, puis le build du front.
   # Un échec bloque les trois publier-* et, par !failure(), deployer.
   tester:
     # release-please fournit les sorties *_publie lues dans le if.
