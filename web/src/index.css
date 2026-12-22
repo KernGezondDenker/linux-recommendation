@@ -9,7 +9,9 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -18,10 +20,21 @@ body {
   line-height: 1.55;
 }
 
-main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+}
 
-h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-p.sous-titre { color: var(--attenue); margin-top: 0; }
+h1 {
+  font-size: 1.6rem;
+  margin-bottom: .25rem;
+}
+
+p.sous-titre {
+  color: var(--attenue);
+  margin-top: 0;
+}
 
 /* Les champs d'un meme groupe sont regroupes dans un <fieldset> avec
    sa <legend> : c'est la structure semantique attendue d'un
@@ -33,12 +46,27 @@ fieldset {
   margin: 0 0 1.25rem;
   background: var(--carte);
 }
-legend { padding: 0 .5rem; font-weight: 600; color: var(--accent-title); }
 
-label { display: block; margin-bottom: .9rem; font-size: .92rem; }
-label span { display: block; margin-bottom: .3rem; color: var(--attenue); }
+legend {
+  padding: 0 .5rem;
+  font-weight: 600;
+  color: var(--accent-title);
+}
 
-input[type="number"], select {
+label {
+  display: block;
+  margin-bottom: .9rem;
+  font-size: .92rem;
+}
+
+label span {
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--attenue);
+}
+
+input[type="number"],
+select {
   width: 100%;
   padding: .55rem .7rem;
   border-radius: 7px;
@@ -48,13 +76,30 @@ input[type="number"], select {
   font-size: .95rem;
 }
 
-.cases label { display: flex; align-items: center; gap: .55rem; margin-bottom: .55rem; }
-.cases input { width: auto; }
-.cases span { margin: 0; color: var(--texte); }
+.cases label {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .55rem;
+}
+
+.cases input {
+  width: auto;
+}
+
+.cases span {
+  margin: 0;
+  color: var(--texte);
+}
 
 /* l'intitule « Vos usages » : seul span enfant direct de .cases,
    donc le selecteur > suffit a le distinguer de ceux des labels */
-.cases > span { display: block; margin-bottom: .4rem; color: var(--attenue); font-size: .92rem; }
+.cases>span {
+  display: block;
+  margin-bottom: .4rem;
+  color: var(--attenue);
+  font-size: .92rem;
+}
 
 button {
   width: 100%;
@@ -67,10 +112,19 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-button:disabled { opacity: .5; cursor: progress; }
 
-section { margin-top: 2rem; }
-h2 { font-size: 1.15rem; }
+button:disabled {
+  opacity: .5;
+  cursor: progress;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+}
 
 article {
   border: 1px solid var(--bord);
@@ -80,10 +134,30 @@ article {
   margin-bottom: 1rem;
   background: var(--carte);
 }
-article header { display: flex; justify-content: space-between; align-items: baseline; }
-article h3 { margin: 0; font-size: 1.1rem; }
-.score { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
-article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); font-size: .9rem; }
+
+article header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+article h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.score {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+article ul {
+  margin: .7rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--attenue);
+  font-size: .9rem;
+}
 
 .erreur {
   border: 1px solid #7a3b3b;
@@ -106,8 +180,13 @@ article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); fon
 
 /* tache 76 : un champ numerique et son message. le message est HORS du
    label, sinon le lecteur d'ecran le lirait deux fois (nom + description) */
-.champ { margin-bottom: .9rem; }
-.champ label { margin-bottom: 0; }
+.champ {
+  margin-bottom: .9rem;
+}
+
+.champ label {
+  margin-bottom: 0;
+}
 
 /* memes couleurs que .erreur : contraste d'environ 10:1, au-dela du 4,5:1 exige */
 .erreur-champ {
@@ -118,4 +197,22 @@ article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); fon
   color: #ffb4b4;
   font-size: .85rem;
 }
-input[aria-invalid="true"] { border-color: #ffb4b4; }
+
+input[aria-invalid="true"] {
+  border-color: #ffb4b4;
+}
+
+/* #197 : l'aide « ou trouver cette valeur ». plus petite que le libelle, pour
+   rester secondaire. --accent-title et non --attenue : sur --carte, le premier
+   atteint 5,2:1 de contraste, le second 2,3:1 seulement (4,5:1 exige) */
+.aide {
+  margin: .35rem 0 0;
+  font-size: .85rem;
+  color: var(--accent-title);
+}
+
+/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
+   case. la marge haute negative rattrape celle de .cases label */
+.cases .aide {
+  margin: -.3rem 0 .9rem 1.8rem;
+}
