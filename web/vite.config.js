@@ -8,6 +8,13 @@ import react from '@vitejs/plugin-react'
 // qui recharge la page a chaque sauvegarde.
 export default defineConfig({
   plugins: [react()],
+  // lu par vitest seulement, ignore par "npm run build". jsdom simule un
+  // navigateur (document, clics, focus) dans node : sans lui, react n'a
+  // nulle part ou afficher le formulaire
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.js',
+  },
   server: {
     port: 5173,
     // Equivalent du relais nginx, pour "npm run dev" hors Docker :

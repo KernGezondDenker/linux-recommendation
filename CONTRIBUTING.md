@@ -32,7 +32,7 @@ Il complète l'annexe B du cahier des charges (`docs/cahier-des-charges.md`), qu
 | 4 | **`git pull` sur `main` avant chaque nouvelle tâche** | Moins une branche diverge, moins il y a de conflits |
 | 5 | **Aucun secret dans le dépôt** (mot de passe, jeton, `.env`) | Un secret committé reste lisible dans l'historique, même supprimé ensuite |
 | 6 | **Des commits réguliers, sur toute la durée du projet** | Exigé par l'énoncé ; l'historique montre la progression réelle |
-| 7 | **Tests verts avant de pousser** du code Java (`.\mvnw.cmd test`, Docker Desktop lancé pour `catalog-service`) | On ne demande pas à l'autre de relire du code cassé |
+| 7 | **Tests verts avant de pousser** : `.\mvnw.cmd test` pour le code Java (Docker Desktop lancé pour `catalog-service`), `npm.cmd test` pour le front | On ne demande pas à l'autre de relire du code cassé |
 ---
 
 ## 2. Le cycle d'une tâche
@@ -177,7 +177,7 @@ Taiga #<numéro>
 ### Avant de demander une relecture
 
 - [ ] La branche part d'un `main` récent
-- [ ] `.\mvnw.cmd test` passe dans chaque service modifié
+- [ ] `.\mvnw.cmd test` passe dans chaque service modifié, `npm.cmd test` dans `web` si le front change
 - [ ] Aucun fichier inutile (`target/`, `node_modules/`, `.env`)
 - [ ] Le titre respecte Conventional Commits
 - [ ] La description est remplie et cite la tâche Taiga
