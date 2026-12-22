@@ -2,6 +2,7 @@
 // etiquette et un bouton par son texte, jamais par une classe css. ils
 // survivent donc a une reecriture du composant qui ne change rien a l'ecran
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import { CHAMPS } from './validation.js'
@@ -51,5 +52,59 @@ describe('affichage du formulaire', () => {
     for (const usage of USAGES) {
       expect(screen.getByLabelText(usage.label)).toBeInTheDocument()
     }
+  })
+})
+
+// retrouve un champ par sa cle : le libelle affiche peut changer, pas la cle
+const champ = nom => screen.getByLabelText(CHAMPS.find(c => c.nom === nom).libelle)
+
+const OBLIGATOIRE = 'Ce champ est obligatoire.'
+
+describe("saisie et message d'erreur", () => {
+  // pas de reproche pendant la frappe : vider un champ est souvent la premiere
+  // etape pour y taper une autre valeur
+  it('attend la sortie du champ pour afficher le message', async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await user.clear(champ('ramMb'))
+    expect(screen.queryByText(OBLIGATOIRE)).not.toBeInTheDocument()
+
+    await user.tab()
+    expect(champ('ramMb')).toBeInvalid()
+    // le message doit etre RELIE au champ, pas seulement visible : c'est ce lien
+    // que lit le lecteur d'ecran. stringContaining et non le texte exact, car la
+    // description peut contenir aussi une aide (#197)
+    expect(champ('ramMb')).toHaveAccessibleDescription(expect.stringContaining(OBLIGATOIRE))
+  })
+
+  // un message qui resterait apres la correction ferait douter d'une valeur juste
+  it('retire le message quand la valeur est corrigee', async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await user.clear(champ('ramMb'))
+    await user.tab()
+    // sans cette ligne, le test passerait aussi si le message n'apparaissait jamais
+    expect(screen.getByText(OBLIGATOIRE)).toBeInTheDocument()
+
+    await user.type(champ('ramMb'), '4096')
+    expect(screen.queryByText(OBLIGATOIRE)).not.toBeInTheDocument()
+    expect(champ('ramMb')).toBeValid()
+  })
+
+  // deux champs en erreur, pour verifier que le curseur va bien au PREMIER
+  it("bloque l'envoi et place le curseur sur le premier champ en erreur", async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await user.clear(champ('storageGb'))
+    await user.clear(champ('cpuMhz'))
+    await user.click(boutonEnvoi())
+
+    expect(champ('storageGb')).toHaveFocus()
+    // un seul appel : celui qui a charge les usages. un second voudrait dire que
+    // la requete de recommandation est partie malgre les erreurs
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
