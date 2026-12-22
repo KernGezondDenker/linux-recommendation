@@ -34,9 +34,8 @@ describe('messageErreur', () => {
     expect(messageErreur(RAM, brut)).toBeNull()
   })
 
-  // juste a cote de chaque borne : c'est la qu'un < ecrit <= se voit.
-  // on ne compare que le debut du message : toLocaleString separe les milliers
-  // par une espace fine insecable, impossible a distinguer a l'oeil d'une espace
+  // les voisins des bornes : avec le test precedent, ils prouvent que la limite
+  // est exactement au bon endroit, et pas une valeur plus loin.
   it.each(['127', '1048577'])('refuse %s, juste hors des bornes', brut => {
     expect(messageErreur(RAM, brut)).toMatch(/entre 128 et/)
   })
