@@ -25,6 +25,7 @@
 | 2.14 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
 | 2.15 | Règle de départage des égalités de score par les exigences matérielles minimales (§2.3, phase 3) ; exemple chiffré et analyse de sensibilité recalculés ; piste retirée du §11 |
 | 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
+| 2.17 | Route `sessions` disponible (US #129) : contrat (§4.3), contenu exact d'une session (§6.2) |
 
 
 **Documents associés**
@@ -338,7 +339,7 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 | GET | `/api/v1/use-cases` | Cas d'usage du questionnaire | Disponible |
 | GET | `/api/v1/applications` | Logiciels référencés | À venir |
 | GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | À venir |
-| POST | `/api/v1/sessions` | Historisation d'une recommandation | À venir |
+| POST | `/api/v1/sessions` | Historisation d'une recommandation | Disponible |
 | GET | `/actuator/health` | Sonde de santé | Disponible |
 
 **`recommendation-service`**
@@ -530,6 +531,14 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 **Disponibilité par distribution.** La table `application_availability` traite le cas, soulevé lors de la présentation intermédiaire, d'un logiciel ou d'un pilote disponible sous Linux mais pas sur toutes les distributions. Un booléen `available_on_linux` porté par l'application seule ne pouvait pas l'exprimer.
 
 **Réponses du questionnaire en JSON.** La colonne `recommendation_session.answers` est de type `JSON`. Le questionnaire évoluera au fil des sprints ; figer chaque question en colonne imposerait une migration de schéma à chaque ajout, pour une donnée exploitée uniquement en analyse.
+
+**Une session anonyme par construction (RG-05).** Une session contient un identifiant tiré au hasard, une date (UTC, à la seconde), les réponses du formulaire et la distribution classée première. Trois choix :
+
+- **Une liste fermée de champs.** La route n'enregistre que les neuf réponses connues ; tout autre champ reçu est ignoré. Ajouter une question demande d'ajouter un champ dans le code, mais aucune migration.
+- **Aucun texte libre.** Les cas d'usage sont les seules chaînes de caractères : seuls les codes présents dans `use_case` sont gardés.
+- **Aucun lien entre deux sessions.** Ni compte, ni cookie, ni adresse IP : rien ne permet de rattacher deux recommandations à un même visiteur.
+
+Une distribution inconnue est refusée (réponse 422) par le service et non par la seule clé étrangère : MongoDB n'en possède pas, et les deux bases doivent répondre de la même façon. Côté MongoDB, les sessions sont les documents de la collection `recommendation_sessions`.
 
 **Codes et libellés distincts.** Les tables de référence portent un `code` stable, manipulé par le code Java, et un `label` affiché, susceptible d'évoluer. Comparer sur le libellé exposerait à une rupture silencieuse le jour d'une reformulation ; comparer sur l'identifiant technique produirait un code illisible et dépendant de l'ordre d'insertion.
 
