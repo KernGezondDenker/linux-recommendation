@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CHAMPS, erreursDuFormulaire } from './validation.js'
+import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -286,15 +286,17 @@ export default function App() {
           <div className="cases">
             <label>
 
-              <input type="checkbox" checked={form.hasProprietaryGpu}
+              <input type="checkbox" aria-describedby="aide-hasProprietaryGpu" checked={form.hasProprietaryGpu}
                 onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
+            <p id="aide-hasProprietaryGpu" className="aide">{AIDES_CASES.hasProprietaryGpu}</p>
             <label>
-              <input type="checkbox" checked={form.is32bitOnly}
+              <input type="checkbox" aria-describedby="aide-is32bitOnly" checked={form.is32bitOnly}
                 onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
+            <p id="aide-is32bitOnly" className="aide">{AIDES_CASES.is32bitOnly}</p>
           </div>
         </fieldset>
 

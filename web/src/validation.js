@@ -44,6 +44,20 @@ export const CHAMPS = [
   },
 ]
 
+// les aides des deux cases a cocher (#197). PAS dans CHAMPS : envoyer() y passe
+// chaque valeur dans Number(), et une case cochee partirait comme 1 au lieu de true.
+// les cles reprennent les noms des champs du formulaire
+export const AIDES_CASES = {
+  hasProprietaryGpu:
+    'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances. ' +
+    'Cliquez sur chaque ligne GPU (GPU 0, GPU 1…)\u00A0: ' +
+    "cochez la case si l'un des noms contient «\u00A0NVIDIA\u00A0».",
+  is32bitOnly:
+    "Sous Windows 11, laissez la case décochée\u00A0: il n'existe qu'en 64 bits. " +
+    'Sinon, ouvrez Paramètres > Système > Informations système, ligne «\u00A0Type du système\u00A0»\u00A0: ' +
+    'cochez seulement si elle se termine par «\u00A032 bits, processeur x86\u00A0».',
+}
+
 // affiche une borne a la francaise : 1048576 -> « 1 048 576 »
 const fmt = n => n.toLocaleString('fr-FR')
 
