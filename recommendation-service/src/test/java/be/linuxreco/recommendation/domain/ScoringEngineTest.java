@@ -802,8 +802,7 @@ private static DistributionCandidate fedora() {
         @Test
         @DisplayName("A RAM egale, la frequence minimale la plus basse passe devant")
         void lowerCpuFrequencyBreaksRamTie() {
-            // TODO : "Rapide" (2048 Mo, 2000 MHz) puis "Lente" (2048 Mo, 1000 MHz)
-            // en entree ; attendu : "Lente" d'abord
+            // meme ram : la frequence minimale tranche, la plus basse d'abord
             var exigeante = candidate(1L, "Exigeante", 2048, 2000);
             var sobre = candidate(2L, "Sobre", 2048, 1000);
             assertThat(ranking(List.of(exigeante, sobre))).containsExactly("Sobre", "Exigeante");

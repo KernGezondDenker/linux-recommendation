@@ -36,7 +36,6 @@ public final class ScoringEngine
             Comparator.comparingInt(Scored::rawScore).reversed()
                     .thenComparing(s -> s.distribution().minRamMb(),
                             Comparator.nullsLast(Comparator.naturalOrder()))
-                    // TODO : meme chose pour la frequence minimale (minCpuMhz)
                     .thenComparing(s -> s.distribution().minCpuMhz(),
                             Comparator.nullsLast(Comparator.naturalOrder()))
                     .thenComparing(s -> s.distribution().name())
