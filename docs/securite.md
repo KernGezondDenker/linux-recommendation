@@ -7,7 +7,8 @@ dans le code ou sur la pile en marche.
 **En bref.** L'application n'a ni compte, ni donnée personnelle, ni
 écriture en base depuis le web : sa surface d'attaque est petite. Les onze
 risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
-pendant la revue ; un ne s'applique pas encore. Les principales limites
+pendant la revue ; un quatrième, lié au rapport DxDiag, a été traité avec
+l'arrivée de cette route (#80). Les principales limites
 restantes sont l'absence de HTTPS et de limitation de débit.
 
 ## Surface d'attaque
@@ -20,10 +21,10 @@ En production, trois entrées sont accessibles depuis Internet.
 | Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
 | La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
 
-La seule donnée envoyée par un visiteur est le formulaire, reçu par
-`POST /api/v1/recommendations`. Elle sert au calcul puis disparaît : rien
-n'est enregistré. L'import DxDiag, cité au §7.1 du cahier, n'existe pas
-encore.
+Un visiteur envoie deux choses : le formulaire, reçu par
+`POST /api/v1/recommendations`, et, s'il le souhaite, un rapport DxDiag,
+reçu par `POST /api/v1/hardware/parse-dxdiag` (US #78). Elles servent au
+calcul puis disparaissent : rien n'est enregistré.
 
 ## Vérification des risques du §7.2
 
@@ -42,7 +43,7 @@ tous repris ici.
 | 1 | Injection SQL | Traité | Deux requêtes écrites à la main dans tout le dépôt : `SpringDataDistributionRepository` (constante, sans paramètre) et `SpringDataApplicationRepository` (paramètre nommé `:applicationId`). Aucune route de `catalog-service` ne lit de paramètre |
 | 2 | Injection XSS | Traité | `git grep dangerouslySetInnerHTML -- web` ne trouve rien ; tout l'affichage de `App.jsx` passe par React, qui échappe le texte |
 | 3 | Valeurs d'entrée aberrantes | **Corrigé (#146)** | `RecommendationController.Request` et `SecuriteHttpTest` : chaque borne, un cran trop loin, répond 400 sans appel au catalogue |
-| 4 | Déni de service par charge utile (DxDiag) | **Sans objet** | La route `parse-dxdiag` n'existe pas : la parade de 64 Ko est prévue, pas écrite. Aujourd'hui, nginx refuse tout corps de plus de 1 Mo, sa valeur par défaut (mesuré : 413 pour 21 Mo) |
+| 4 | Déni de service par charge utile (DxDiag) | **Traité (#80)** | Sans objet lors de la revue, la route n'existant pas. Depuis : `HardwareController` lit au plus 64 Ko et un octet, et `nginx.conf` applique la même limite. `HardwareControllerTest` : 64 Ko acceptés, 65 Ko refusés par un 413, texte du rapport absent des journaux (RG-04) |
 | 5 | Fuite de secrets | **Corrigé (#147)** | Scan de l'historique ci-dessous ; aucun mot de passe par défaut dans les deux fichiers Compose ; `.env` exclu par `.gitignore` |
 | 6 | Requêtes inter-origines | Traité | `CorsConfig` nomme une seule origine ; `SecuriteHttpTest` : le front est accepté, une autre origine reçoit 403 |
 | 7 | Exposition de la base | Traité | Aucun `ports:` pour `mysql` ni `mongo`. Mesuré depuis l'hôte : 3306 et 27017 fermés ; en production, 80 est le seul port ouvert de la pile |

@@ -460,12 +460,13 @@ Implémentés et exposés : le catalogue des distributions
 (`GET /api/v1/distributions`), les cas d'usage du questionnaire
 (`GET /api/v1/use-cases`) et le moteur de recommandation
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
+La lecture d'un rapport DxDiag (`POST /api/v1/hardware/parse-dxdiag`, 64 Ko
+au maximum) est exposée par l'API.
 
 Prévus mais pas encore exposés : les applications, leurs alternatives
 Linux et leur disponibilité par
-distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`),
-l'historisation des recommandations (`POST /api/v1/sessions`) et l'import
-d'un rapport DxDiag (`POST /api/v1/hardware/parse-dxdiag`). Ce découpage est
+distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`) et
+l'historisation des recommandations (`POST /api/v1/sessions`). Ce découpage est
 assumé pour une première version ; l'état de chaque route est tenu à jour
 dans le cahier des charges, §4.3.
 

@@ -24,6 +24,7 @@
 | 2.13 | Revue de sécurité (US #145) : parades du §7.2 vérifiées une à une dans `docs/securite.md` ; mots de passe par défaut retirés de `docker-compose.yml` et limites complétées (§7.3) |
 | 2.14 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
 | 2.15 | Règle de départage des égalités de score par les exigences matérielles minimales (§2.3, phase 3) ; exemple chiffré et analyse de sensibilité recalculés ; piste retirée du §11 |
+| 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
 
 
 **Documents associés**
@@ -345,7 +346,7 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 | Méthode | Route | Rôle | État |
 |---|---|---|---|
 | POST | `/api/v1/recommendations` | Calcule et retourne le classement | Disponible |
-| POST | `/api/v1/hardware/parse-dxdiag` | Extrait la configuration d'un rapport DxDiag | À venir |
+| POST | `/api/v1/hardware/parse-dxdiag` | Extrait la configuration d'un rapport DxDiag | Disponible |
 | GET | `/actuator/health` | Sonde de santé | Disponible |
 
 Le segment `v1` désigne la **version du contrat d'interface**, et non une base de données ni un numéro de version du logiciel. Il autorise la publication ultérieure d'un `/api/v2` incompatible tout en laissant fonctionner les clients existants pendant la transition.
@@ -575,7 +576,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 | Injection SQL | Paramètres d'API | Requêtes paramétrées via Spring Data ; aucune concaténation de chaîne dans une requête |
 | Injection XSS | Affichage des saisies | React échappe par défaut ; usage de `dangerouslySetInnerHTML` **proscrit** |
 | Valeurs d'entrée aberrantes | Formulaire | Contraintes `@Min` / `@Max` sur le contrat d'entrée, validées par `@Valid` avant tout traitement métier ; la validation du navigateur est un confort, celle du serveur la garantie |
-| Déni de service par charge utile | DxDiag volumineux | Prévu avec la route `parse-dxdiag` : limite de taille de requête (64 Ko) ; extraction par expressions régulières sur quelques champs ; aucun stockage du texte brut |
+| Déni de service par charge utile | DxDiag volumineux | Requête limitée à 64 Ko par nginx et par le service (réponse 413) ; extraction par expressions régulières bornées sur quelques champs ; texte brut ni stocké ni journalisé |
 | Fuite de secrets | Identifiants en dépôt | Secrets en variables d'environnement et GitHub Secrets ; `.gitignore` couvrant les fichiers locaux |
 | Requêtes inter-origines non maîtrisées | CORS | Origine du front autorisée nommément ; jamais `*` |
 | Exposition de la base | Réseau | MySQL et MongoDB sans port publié vers l'hôte ; joignables uniquement depuis le réseau interne Docker |
