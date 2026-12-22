@@ -53,6 +53,9 @@ public class DistributionController {
             String name,
             String version,
             String description,
+            // le site officiel, pour la fiche du front (F5). peut etre
+            // null. CatalogClient ignore ce champ, comme la description
+            String websiteUrl,
             String desktopEnvironment,
             Integer minRamMb,
             Integer recommendedRamMb,
@@ -72,7 +75,7 @@ public class DistributionController {
         static Item from(Distribution source) {
             return new Item(
                     source.id(), source.name(), source.version(),
-                    source.description(), source.desktopEnvironment(),
+                    source.description(), source.websiteUrl(), source.desktopEnvironment(),
                     source.minRamMb(), source.recommendedRamMb(),
                     source.minStorageGb(), source.minCpuMhz(),
                     source.minCpuCores(), source.difficultyLevel(),
