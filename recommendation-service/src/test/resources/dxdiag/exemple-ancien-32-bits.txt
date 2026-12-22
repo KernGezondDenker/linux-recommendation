@@ -1,0 +1,22 @@
+------------------
+System Information
+------------------
+Time of this report: 1/1/2010, 12:00:00
+       Machine name: PC-EXEMPLE
+   Operating System: Windows 7 Professional 32-bit (6.1, Build 7601) Service Pack 1 (7601.win7sp1_gdr.111118-2330)
+          Processor: Intel(R) Atom(TM) CPU N270   @ 1.60GHz (2 CPUs), ~800MHz
+             Memory: 1024MB RAM
+
+---------------
+Display Devices
+---------------
+          Card name: Microsoft Basic Display Adapter
+       Manufacturer: (Standard display types)
+
+------------------------
+Disk & DVD/CD-ROM Drives
+------------------------
+      Drive: C:
+ Free Space: 20.0 GB
+Total Space: 74.5 GB
+File System: NTFS
