@@ -17,7 +17,7 @@ En production, trois entrées sont accessibles depuis Internet.
 
 | Entrée | Qui peut l'atteindre | Ce qui la protège |
 |---|---|---|
-| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
+| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases`, `/api/v1/distributions` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
 | Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
 | La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
 
