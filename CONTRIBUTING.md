@@ -225,10 +225,10 @@ L'historique de `main` reste lisible : une ligne par fonctionnalité.
 
 **Le relecteur**, jamais l'auteur seul. La branche `main` est protégée (ruleset GitHub) :
 
-- une pull request est obligatoire ;
-- une approbation de l'autre membre est obligatoire ;
-- la suppression et le *force-push* sur `main` sont bloqués ;
-- la réussite de la CI n'est pas encore exigée par le ruleset : **le relecteur vérifie qu'elle est verte avant de fusionner**.
+- une pull request est obligatoire;
+- une approbation de l'autre membre est obligatoire;
+- la suppression et le *force-push* sur `main` sont bloqués;
+- la réussite de la CI est exigée par le ruleset: les jobs `test-recommendation`, `test-catalog` et `build-web` doivent être verts.
 
 ### Après la fusion
 
