@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CHAMPS, erreursDuFormulaire } from './validation.js'
+import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -248,13 +248,14 @@ export default function App() {
 
 
         <fieldset>
-          <legend>Votre materiel</legend>
+          <legend>Votre matériel</legend>
 
           {CHAMPS.map(c => {
             // le message de CE champ, seulement s'il a deja ete quitte.
             // erreurs[c.nom] vaut deja undefined quand le champ est valide
             const message = touches[c.nom] ? erreurs[c.nom] : undefined
-            // relie le champ a son message, via aria-describedby
+            // relient le champ a son aide et a son message, via aria-describedby
+            const idAide = `aide-${c.nom}`
             const idErreur = `erreur-${c.nom}`
             return (
               <div key={c.nom} className="champ">
@@ -270,8 +271,12 @@ export default function App() {
                       setTouches(t => ({ ...t, [c.nom]: true }))
                     }}
                     aria-invalid={message ? true : undefined}
-                    aria-describedby={message ? idErreur : undefined} />
+                    aria-describedby={message ? `${idAide} ${idErreur}` : idAide} />
                 </label>
+                {/* toujours affichee, jamais en info-bulle : le survol n'existe ni au
+                    clavier ni sur ecran tactile (NF-04, #197). HORS du label, sinon le
+                    lecteur d'ecran la lirait deux fois, comme nom puis comme description */}
+                <p id={idAide} className="aide">{c.aide}</p>
                 {message && <p id={idErreur} className="erreur-champ">{message}</p>}
               </div>
             )
@@ -281,15 +286,17 @@ export default function App() {
           <div className="cases">
             <label>
 
-              <input type="checkbox" checked={form.hasProprietaryGpu}
+              <input type="checkbox" aria-describedby="aide-hasProprietaryGpu" checked={form.hasProprietaryGpu}
                 onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
+            <p id="aide-hasProprietaryGpu" className="aide">{AIDES_CASES.hasProprietaryGpu}</p>
             <label>
-              <input type="checkbox" checked={form.is32bitOnly}
+              <input type="checkbox" aria-describedby="aide-is32bitOnly" checked={form.is32bitOnly}
                 onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
+            <p id="aide-is32bitOnly" className="aide">{AIDES_CASES.is32bitOnly}</p>
           </div>
         </fieldset>
 

@@ -119,3 +119,16 @@ article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); fon
   font-size: .85rem;
 }
 input[aria-invalid="true"] { border-color: #ffb4b4; }
+
+/* #197 : l'aide « ou trouver cette valeur ». plus petite que le libelle, pour
+   rester secondaire. --accent-title et non --attenue : sur --carte, le premier
+   atteint 5,2:1 de contraste, le second 2,3:1 seulement (4,5:1 exige) */
+.aide {
+  margin: .35rem 0 0;
+  font-size: .85rem;
+  color: var(--accent-title);
+}
+
+/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
+   case. la marge haute negative rattrape celle de .cases label */
+.cases .aide { margin: -.3rem 0 .9rem 1.8rem; }

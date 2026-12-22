@@ -411,29 +411,32 @@ private static DistributionCandidate fedora() {
             assertThat(result.finalScore()).isEqualTo(72);
         }
 
-        // le catalogue dans l'ordre des id : a score egal, c'est cet ordre
-        // qui departage (tri stable, dette consignee au §2.3)
+        // le catalogue dans l'ordre des id. depuis RANKING, cet ordre ne
+        // departage plus rien : rankingIsCorrect le verifie avec une egalite
         private List<DistributionCandidate> catalogue() {
             return List.of(linuxMintV23(), ubuntuStudio(), fedora(), cachyOs(), zorin(), xubuntu());
         }
 
         @Test
-        @DisplayName("Le classement retient CachyOS, Ubuntu Studio puis Xubuntu")
+        @DisplayName("Le classement retient CachyOS, Xubuntu puis Ubuntu Studio")
         void rankingIsCorrect() {
             // cachyos est 4e en entree et 1re en sortie : si le moteur ne
             // triait pas, le test echouerait. Ubuntu Studio et Xubuntu sont
-            // a egalite (brut 35). Seuls les trois meilleurs sont retournes
+            // a egalite (brut 35) : Xubuntu passe devant (1024 Mo de RAM
+            // minimale contre 4096), alors qu'elle arrive apres dans la liste
             var result = ScoringEngine.recommend(catalogue(), creativeProfile()).results();
 
             assertThat(result)
                     .extracting(s -> s.distribution().name())
-                    .containsExactly("CachyOS", "Ubuntu Studio", "Xubuntu");
+                    .containsExactly("CachyOS", "Xubuntu", "Ubuntu Studio");
         }
 
         @Test
-        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Ubuntu Studio 60 (egalite avec Xubuntu)")
+        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Xubuntu 60 (egalite avec Ubuntu Studio)")
         void rankingAtSkillLevelThree() {
-            // analyse de sensibilite du §2.3 : meme profil, niveau 3
+            // analyse de sensibilite du §2.3 : meme profil, niveau 3. Xubuntu
+            // et Ubuntu Studio sont a 60 : la regle de departage retient
+            // Xubuntu, la moins exigeante en RAM
             var niveau3 = new UserProfile(8192, 256, 2400, 4, false, true, 3,
                     Set.of("OFFICE", "CREATIVE"), false);
 
@@ -441,7 +444,8 @@ private static DistributionCandidate fedora() {
 
             assertThat(result)
                     .extracting(s -> s.distribution().name() + " " + s.finalScore())
-                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Ubuntu Studio 60");
+                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Xubuntu 60");
+            // l'ecartee a bien le meme score : c'est une egalite, pas un ecart
             assertThat(ScoringEngine.score(xubuntu(), niveau3).finalScore()).isEqualTo(60);
         }
 
@@ -754,6 +758,112 @@ private static DistributionCandidate fedora() {
             assertThat(result.reasons()).contains(Reason.DRIVERS_MANUAL);
             // le motif contraire doit etre absent
             assertThat(result.reasons()).doesNotContain(Reason.DRIVERS_INCLUDED);
+        }
+    }
+
+    // a score egal, l'ordre de la base ne doit plus decider : findAll() ne
+    // trie ni en mysql ni en mongo. regle retenue avec Kern (tache Taiga
+    // de la regle de departage) : la distribution qui laisse le plus de
+    // marge a la machine passe devant. ordre des criteres : score brut,
+    // ram minimale, frequence minimale, nom, id. une exigence non publiee
+    // passe en dernier : inconnue ne veut pas dire legere
+    @Nested
+    @DisplayName("Departage des egalites de score")
+    class TieBreak {
+
+        // assez puissant pour que toutes les candidates passent la phase 1
+        private final UserProfile profil = new UserProfile(16384, 512, 3000, 8,
+                false, false, 2, Set.of("OFFICE"), false);
+
+        // meme score brut (30) pour toutes : difficulte 2 = niveau declare,
+        // ram recommandee absente (confort 0), pilotes sans objet, OFFICE 4.
+        // seules la ram et la frequence minimales, le nom et l'id varient
+        private DistributionCandidate candidate(long id, String name, Integer minRamMb, Integer minCpuMhz) {
+            return new DistributionCandidate(id, name, minRamMb, null, 10, minCpuMhz, null,
+                    2, false, false, false, Map.of("OFFICE", 4));
+        }
+
+        private List<String> ranking(List<DistributionCandidate> candidates) {
+            return ScoringEngine.recommend(candidates, profil).results().stream()
+                    .map(s -> s.distribution().name())
+                    .toList();
+        }
+
+        // dans chaque test, l'ordre d'entree est l'inverse de l'ordre
+        // attendu : sans regle de departage, le tri stable le garderait
+        @Test
+        @DisplayName("A score egal, la RAM minimale la plus basse passe devant")
+        void lowerMinimumRamComesFirst() {
+            var lourde = candidate(1L, "Lourde", 4096, null);
+            var legere = candidate(2L, "Legere", 2048, null);
+            assertThat(ranking(List.of(lourde, legere))).containsExactly("Legere", "Lourde");
+        }
+
+        @Test
+        @DisplayName("A RAM egale, la frequence minimale la plus basse passe devant")
+        void lowerCpuFrequencyBreaksRamTie() {
+            // meme ram : la frequence minimale tranche, la plus basse d'abord
+            var exigeante = candidate(1L, "Exigeante", 2048, 2000);
+            var sobre = candidate(2L, "Sobre", 2048, 1000);
+            assertThat(ranking(List.of(exigeante, sobre))).containsExactly("Sobre", "Exigeante");
+        }
+
+        @Test
+        @DisplayName("Une RAM minimale non publiee passe apres une RAM publiee")
+        void unpublishedRamComesLast() {
+            var inconnue = candidate(1L, "Inconnue", null, null);
+            var publiee = candidate(2L, "Publiee", 4096, null);
+            // 4096 est lourd, mais connu : il passe devant l'inconnu
+            assertThat(ranking(List.of(inconnue, publiee))).containsExactly("Publiee", "Inconnue");
+        }
+
+        @Test
+        @DisplayName("A RAM egale, une frequence non publiee passe apres une frequence publiee")
+        void unpublishedCpuComesLast() {
+            var inconnue = candidate(1L, "Inconnue", 2048, null);
+            var publiee = candidate(2L, "Publiee", 2048, 2000);
+            // 2000 MHz est une exigence elevee, mais connue : elle passe devant l'inconnue
+            assertThat(ranking(List.of(inconnue, publiee))).containsExactly("Publiee", "Inconnue");
+        }
+
+        @Test
+        @DisplayName("A exigences identiques, l'ordre alphabetique du nom departage")
+        void nameBreaksIdenticalRequirements() {
+            var beta = candidate(1L, "Beta", 2048, 1000);
+            var alpha = candidate(2L, "Alpha", 2048, 1000);
+            assertThat(ranking(List.of(beta, alpha))).containsExactly("Alpha", "Beta");
+        }
+
+        @Test
+        @DisplayName("A nom identique, l'id departage : le classement est toujours total")
+        void idBreaksIdenticalNames() {
+            // le nom seul n'est pas unique en base (contrainte sur nom + version)
+            var r = ScoringEngine.recommend(List.of(
+                    candidate(2L, "Meme", 2048, 1000),
+                    candidate(1L, "Meme", 2048, 1000)), profil).results();
+            assertThat(r).extracting(s -> s.distribution().id()).containsExactly(1L, 2L);
+        }
+
+        @Test
+        @DisplayName("Le classement ne depend plus de l'ordre de la liste recue")
+        void resultDoesNotDependOnInputOrder() {
+            // quatre candidates : chaque niveau de la regle est sollicite
+            var candidates = List.of(
+                    candidate(1L, "A", 4096, null),
+                    candidate(2L, "B", 2048, 2000),
+                    candidate(3L, "C", 2048, 1000),
+                    candidate(4L, "D", null, null));
+            assertThat(ranking(candidates)).isEqualTo(ranking(candidates.reversed()));
+        }
+
+        @Test
+        @DisplayName("Le score reste le premier critere : le departage ne joue qu'a egalite")
+        void scoreRemainsTheFirstCriterion() {
+            // OFFICE 5 au lieu de 4 : 40 points au lieu de 30, malgre 8 Go de RAM
+            var lourdeMieuxNotee = new DistributionCandidate(1L, "Lourde", 8192, null, 10, 3000, null,
+                    2, false, false, false, Map.of("OFFICE", 5));
+            var legere = candidate(2L, "Legere", 1024, 500);
+            assertThat(ranking(List.of(legere, lourdeMieuxNotee))).containsExactly(lourdeMieuxNotee.name(), legere.name());
         }
     }
 }
