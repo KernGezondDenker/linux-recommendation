@@ -115,6 +115,13 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Lancer les tests
+        # Avant la construction : un test rouge arrête le job tout de suite.
+        # Même commande que sur le poste, « vitest run » : elle se termine et son
+        # code de sortie décide du résultat (#77).
+        working-directory: web
+        run: npm run test
+
       - name: Construire le front
         working-directory: web
         run: npm run build

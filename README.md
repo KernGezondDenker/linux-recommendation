@@ -402,7 +402,7 @@ ensuite à la main la conserve.
 
 ## Tests
 
-Seul le JDK 21 est nécessaire : le Maven Wrapper télécharge automatiquement la bonne version de Maven.
+Pour les deux services Java, seul le JDK 21 est nécessaire : le Maven Wrapper télécharge automatiquement la bonne version de Maven.
 
 ```bash
 cd recommendation-service && ./mvnw test   # Linux / macOS
@@ -426,6 +426,19 @@ réponse JSON de l'API, comparée aux fichiers de
 
 Une migration qui change le catalogue met à jour, dans la même pull
 request, `mongo/donnees-de-reference.json` et les fichiers `attendu/`.
+
+Le front se teste avec Node 22 (22.22.2 au minimum), sans serveur ni
+navigateur :
+
+```bash
+cd web && npm ci && npm test   # Windows (PowerShell) : npm.cmd ci, puis npm.cmd test
+```
+
+Vitest joue les fichiers `web/src/*.test.js` et `*.test.jsx`. jsdom y
+simule le navigateur et les réponses de l'API sont fausses : ces tests
+vérifient le formulaire, pas la mise en page ni les contrastes, qui se
+contrôlent dans un vrai navigateur. La CI les exécute à chaque pull
+request (job `build-web`).
 
 ### Couverture (NF-05)
 
