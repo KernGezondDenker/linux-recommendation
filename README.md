@@ -460,8 +460,8 @@ Implémentés et exposés : le catalogue des distributions
 (`GET /api/v1/distributions`), les cas d'usage du questionnaire
 (`GET /api/v1/use-cases`) et le moteur de recommandation
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
-La lecture d'un rapport DxDiag (`POST /api/v1/hardware/parse-dxdiag`, 64 Ko
-au maximum) est exposée par l'API.
+Le matériel peut aussi être lu dans un rapport DxDiag collé dans le formulaire
+(`POST /api/v1/hardware/parse-dxdiag`, 64 Ko au maximum).
 
 Prévus mais pas encore exposés : les applications, leurs alternatives
 Linux et leur disponibilité par

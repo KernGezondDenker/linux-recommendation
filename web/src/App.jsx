@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
+import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
@@ -96,6 +97,10 @@ export default function App() {
   // react compare les references pour savoir s'il doit reafficher, donc
   // une modification sur place passerait inapercue
   const majChamp = (nom, valeur) => setForm(p => ({ ...p, [nom]: valeur }))
+
+  // les valeurs lues dans un rapport DxDiag (#82) remplacent celles des memes
+  // champs. les champs absents du rapport ne bougent pas
+  const remplirMateriel = valeurs => setForm(p => ({ ...p, ...valeurs }))
 
   const basculerUsage = code => setForm(p => ({
     ...p,
@@ -249,6 +254,8 @@ export default function App() {
 
         <fieldset>
           <legend>Votre matériel</legend>
+
+          <ImportDxDiag api={API} onValeurs={remplirMateriel} />
 
           {CHAMPS.map(c => {
             // le message de CE champ, seulement s'il a deja ete quitte.
