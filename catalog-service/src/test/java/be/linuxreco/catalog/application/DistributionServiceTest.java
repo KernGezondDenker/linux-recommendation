@@ -46,7 +46,7 @@ class DistributionServiceTest {
     // petite fabrique pour ne pas repeter quinze arguments dans chaque test
     private static Distribution distro(String name, Integer minRamMb, Integer minCpuMhz) {
         return new Distribution(
-                1L, name, "1.0", "description","https://exemple.org/", "GNOME",
+                1L, name, "1.0", "description", "https://exemple.org/", "GNOME",
                 minRamMb, 4096, 20, minCpuMhz, 2,
                 3, true, false, false, Map.of("OFFICE", 3));
     }
