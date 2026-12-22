@@ -21,6 +21,26 @@ public final class ScoringEngine
     static final int RAW_MAX =  70;
     static final int MAX_RESULTS = 3;
 
+    // ordre du classement. sans departage, le tri stable garde l'ordre de
+    // la liste recue, donc celui de findAll(), que ni mysql ni mongo ne
+    // garantissent : deux bases pourraient montrer deux classements.
+    // a score egal, la distribution qui laisse le plus de marge a la
+    // machine passe devant (regle decidee avec Kern) : ram minimale, puis
+    // frequence minimale. une exigence non publiee passe en DERNIER :
+    // inconnue ne veut pas dire legere. c'est l'inverse du repli RG-01
+    // (plus bas), qui compte une exigence absente comme 0, et c'est voulu :
+    // RG-01 cherche a ne pas ECARTER une distribution pour un seuil non
+    // annonce, le departage cherche a ne pas la FAVORISER. le nom puis l'id
+    // rendent l'ordre total : deux candidates ne sont jamais ex aequo
+    static final Comparator<Scored> RANKING =
+            Comparator.comparingInt(Scored::rawScore).reversed()
+                    .thenComparing(s -> s.distribution().minRamMb(),
+                            Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(s -> s.distribution().minCpuMhz(),
+                            Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(s -> s.distribution().name())
+                    .thenComparing(s -> s.distribution().id());
+
     public record Scored
     (
             DistributionCandidate distribution,
@@ -209,10 +229,10 @@ public final class ScoringEngine
                     .toList();
         }
 
-        // phase 2 + 3, puis classement decroissant
+        // phase 2 + 3, puis classement : score decroissant, departage RANKING
         List<Scored> results = eligible.stream()
                 .map(d -> score(d, profile))
-                .sorted(Comparator.comparingInt(Scored::rawScore).reversed())
+                .sorted(RANKING)
                 .limit(MAX_RESULTS)
                 .toList();
                 
