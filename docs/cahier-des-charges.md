@@ -26,6 +26,7 @@
 | 2.15 | Règle de départage des égalités de score par les exigences matérielles minimales (§2.3, phase 3) ; exemple chiffré et analyse de sensibilité recalculés ; piste retirée du §11 |
 | 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
 | 2.17 | Route `sessions` disponible (US #129) : contrat (§4.3), contenu exact d'une session (§6.2) |
+| 2.18 | Fiche d'une distribution (US #120) : appels directs de l'interface au catalogue par le relais de nginx, sans CORS dans `catalog-service` (§4.1) |
 
 
 **Documents associés**
