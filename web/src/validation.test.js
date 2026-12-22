@@ -2,7 +2,7 @@
 // si une borne ou un message change sans que ce soit voulu, le test rougit
 // avant que l'utilisateur ne le voie (tache 77)
 import { describe, expect, it } from 'vitest'
-import { CHAMPS, messageErreur } from './validation.js'
+import { CHAMPS, erreursDuFormulaire, messageErreur } from './validation.js'
 
 // on part de CHAMPS au lieu de recopier les bornes : le test verifie la vraie
 // configuration du formulaire. la recherche se fait par 'nom', la cle envoyee au
@@ -19,6 +19,42 @@ describe('messageErreur', () => {
   // l'inverse compte autant : une fonction qui refuserait tout passerait le
   // test precedent, mais bloquerait l'envoi de toutes les machines
   it('accepte une valeur entre les bornes', () => {
-    expect(messageErreur(RAM, '8192')).toBe(null)
+    expect(messageErreur(RAM, '8192')).toBeNull()
+  })
+
+  // 512.5 est ENTRE les bornes : seul le controle du nombre entier peut le
+  // refuser. avec 2.5, le test des bornes l'aurait arrete aussi
+  it('refuse un nombre decimal', () => {
+    expect(messageErreur(RAM, '512.5')).toBe('Saisissez un nombre entier, sans virgule.')
+  })
+
+  // bornes INCLUSES, comme @Min/@Max cote serveur. les valeurs sont ecrites en
+  // dur, et non lues dans CHAMPS : une borne modifiee par erreur doit rougir ici
+  it.each(['128', '1048576'])('accepte la borne %s', brut => {
+    expect(messageErreur(RAM, brut)).toBeNull()
+  })
+
+  // juste a cote de chaque borne : c'est la qu'un < ecrit <= se voit.
+  // on ne compare que le debut du message : toLocaleString separe les milliers
+  // par une espace fine insecable, impossible a distinguer a l'oeil d'une espace
+  it.each(['127', '1048577'])('refuse %s, juste hors des bornes', brut => {
+    expect(messageErreur(RAM, brut)).toMatch(/entre 128 et/)
+  })
+})
+
+// une saisie valide, dont chaque test ne change que ce qu'il etudie
+const VALIDE = { ramMb: '8192', storageGb: '256', cpuMhz: '2400', cpuCores: '4' }
+
+describe('erreursDuFormulaire', () => {
+  // envoyer() se fie a cet objet pour laisser partir la requete
+  it('renvoie un objet vide quand tout est valide', () => {
+    expect(erreursDuFormulaire(VALIDE)).toEqual({})
+  })
+
+  // deux erreurs et non une : une fonction qui s'arreterait a la premiere
+  // passerait un test a une seule erreur
+  it('ne cite que les champs en erreur', () => {
+    const erreurs = erreursDuFormulaire({ ...VALIDE, cpuMhz: '', cpuCores: '0' })
+    expect(Object.keys(erreurs)).toEqual(['cpuMhz', 'cpuCores'])
   })
 })
