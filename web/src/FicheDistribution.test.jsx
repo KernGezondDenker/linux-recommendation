@@ -7,6 +7,7 @@ import FicheDistribution from './FicheDistribution.jsx'
 const MINT = {
   id: 1, name: 'Linux Mint', description: 'Une description de test.',
   websiteUrl: 'https://linuxmint.com/', desktopEnvironment: 'Cinnamon',
+  minRamMb: 2048, recommendedRamMb: null, minStorageGb: 20, minCpuMhz: null, minCpuCores: 2,
 }
 
 describe('FicheDistribution', () => {
@@ -27,5 +28,20 @@ describe('FicheDistribution', () => {
   it("n'affiche aucun lien quand il manque", () => {
     render(<FicheDistribution distribution={{ ...MINT, websiteUrl: null }} />)
     expect(screen.queryByText(/Site officiel/)).not.toBeInTheDocument()
+  })
+
+  // on lit la valeur A COTE de son intitule : deux exigences interverties
+  // afficheraient les bons nombres au mauvais endroit
+  it('affiche chaque exigence avec son unite', () => {
+    render(<FicheDistribution distribution={MINT} />)
+    const valeurDe = libelle => screen.getByText(libelle).nextElementSibling
+    expect(valeurDe('Mémoire vive minimale')).toHaveTextContent('2 048 Mo')
+    expect(valeurDe('Stockage minimal')).toHaveTextContent('20 Go')
+    expect(valeurDe('Nombre minimal de cœurs')).toHaveTextContent('2')
+  })
+
+  it('signale une exigence que le projet ne publie pas', () => {
+    render(<FicheDistribution distribution={MINT} />)
+    expect(screen.getAllByText('Non publié par le projet')).toHaveLength(2)
   })
 })
