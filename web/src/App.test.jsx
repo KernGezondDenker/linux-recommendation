@@ -172,3 +172,82 @@ describe('envoi du formulaire', () => {
     expect(boutonEnvoi()).toBeEnabled()
   })
 })
+
+// la reponse simulee de /api/v1/hardware/parse-dxdiag, au format du record
+// DetectedHardware cote java. storageGb null : absent du rapport
+const MATERIEL = {
+  ramMb: 32768, storageGb: null, cpuMhz: 3400, cpuCores: 16, cpuCoresAreLogical: true,
+  is32bitOnly: false, hasProprietaryGpu: false,
+}
+
+describe('import du rapport DxDiag', () => {
+  const zone = () => screen.getByLabelText('Rapport DxDiag (facultatif)')
+  const boutonLire = () => screen.getByRole('button', { name: 'Remplir les champs' })
+
+  // paste et non type : c'est le vrai geste, et type jouerait chaque touche
+  async function coller(user, texte) {
+    await user.click(zone())
+    await user.paste(texte)
+    await user.click(boutonLire())
+  }
+
+  it('remplit les champs, et laisse intact celui que le rapport ne donne pas', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(MATERIEL))
+
+    await coller(user, 'Machine name: PC-SECRET\nMemory: 32768MB RAM')
+
+    await waitFor(() => expect(champ('ramMb')).toHaveValue(32768))
+    expect(champ('cpuMhz')).toHaveValue(3400)
+    expect(champ('cpuCores')).toHaveValue(16)
+    expect(champ('storageGb')).toHaveValue(256)
+    expect(screen.getByLabelText('Carte graphique NVIDIA')).not.toBeChecked()
+
+    // l'utilisateur sait quoi verifier : le champ absent et les coeurs
+    expect(screen.getByRole('status')).toHaveTextContent('Stockage (Go)')
+    expect(screen.getByRole('status')).toHaveTextContent('processeurs logiques')
+
+    // RG-04 : le nom du pc n'est pas parti, et le texte colle a disparu
+    const [url, options] = fetch.mock.calls[1]
+    expect(url).toBe('/api/v1/hardware/parse-dxdiag')
+    expect(options.body).toBe('Memory: 32768MB RAM')
+    expect(zone()).toHaveValue('')
+  })
+
+  // le critere de la us : l'utilisateur garde la main sur les valeurs lues
+  it('laisse corriger une valeur remplie', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(MATERIEL))
+    await coller(user, 'Memory: 32768MB RAM')
+    await waitFor(() => expect(champ('cpuCores')).toHaveValue(16))
+
+    await user.clear(champ('cpuCores'))
+    await user.type(champ('cpuCores'), '8')
+    expect(champ('cpuCores')).toHaveValue(8)
+  })
+
+  it("refuse un texte quelconque sans appeler l'api", async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await coller(user, 'bonjour')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('ne ressemble pas à un rapport DxDiag')
+    expect(fetch).toHaveBeenCalledTimes(1)     // les usages seulement
+    // le texte reste en place : on peut le corriger
+    expect(zone()).toHaveValue('bonjour')
+  })
+
+  it("explique un refus du serveur et n'efface rien", async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 422 }))
+
+    await coller(user, 'Memory: illisible')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ne ressemble pas à un rapport DxDiag')
+    expect(champ('ramMb')).toHaveValue(8192)
+  })
+})
