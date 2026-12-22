@@ -167,7 +167,7 @@ describe('envoi du formulaire', () => {
 
     await user.click(boutonEnvoi())
 
-expect(await screen.findByRole('alert')).toHaveTextContent('Une valeur saisie est hors bornes.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Une valeur saisie est hors bornes.')
     // le bouton redevient utilisable : on peut corriger et renvoyer
     expect(boutonEnvoi()).toBeEnabled()
   })
