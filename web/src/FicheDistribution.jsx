@@ -19,8 +19,8 @@ function formater(valeur, unite) {
 /**
  * La fiche descriptive d'une distribution (F5, tache #123).
  *
- * Elle ne fait qu'afficher : c'est App qui charge le catalogue et choisit
- * la fiche a montrer. on peut donc la tester sans serveur.
+ * Elle ne fait qu'afficher : c'est VoirFiche qui charge le catalogue et
+ * choisit la fiche a montrer. on peut donc la tester sans serveur.
  *
  * @param {{ distribution: object }} props un element de GET /api/v1/distributions
  */
