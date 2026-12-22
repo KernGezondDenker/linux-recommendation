@@ -9,11 +9,15 @@
 // quatre fois. 'min' et 'max' reprennent EXACTEMENT les @Min/@Max du
 // record Request cote java : si les deux listes divergent, le navigateur
 // laisse passer une valeur que le serveur refusera par un 400
+//
+// 'nom' est la cle envoyee au serveur : ne pas y toucher. 'libelle' n'est que
+// du texte affiche. « Stockage » et non « Stockage disponible » : on demande
+// la taille du disque, pas l'espace encore libre (#197)
 export const CHAMPS = [
-  { nom: 'ramMb',     libelle: 'Memoire vive (Mo)',            min: 128, max: 1048576 },
-  { nom: 'storageGb', libelle: 'Stockage disponible (Go)',     min: 1,   max: 1048576 },
-  { nom: 'cpuMhz',    libelle: 'Frequence du processeur (MHz)', min: 1,  max: 100000 },
-  { nom: 'cpuCores',  libelle: 'Nombre de coeurs',             min: 1,   max: 256 },
+  { nom: 'ramMb',     libelle: 'Mémoire vive (Mo)',  min: 128, max: 1048576 },
+  { nom: 'storageGb', libelle: 'Stockage (Go)',  min: 1,   max: 1048576 },
+  { nom: 'cpuMhz',    libelle: 'Fréquence du processeur (MHz)', min: 1,   max: 100000 },
+  { nom: 'cpuCores',  libelle: 'Nombre de cœurs',             min: 1,   max: 256 },
 ]
 
 // affiche une borne a la francaise : 1048576 -> « 1 048 576 »

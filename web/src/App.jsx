@@ -248,7 +248,7 @@ export default function App() {
 
 
         <fieldset>
-          <legend>Votre materiel</legend>
+          <legend>Votre matériel</legend>
 
           {CHAMPS.map(c => {
             // le message de CE champ, seulement s'il a deja ete quitte.
