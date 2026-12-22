@@ -108,3 +108,67 @@ describe("saisie et message d'erreur", () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
+
+// la reponse simulee de /api/v1/recommendations, au format du record
+// RecommendationResponse cote java
+const RECOMMANDATION = {
+  fallbackApplied: false,
+  results: [{ distributionId: 1, name: 'Linux Mint', score: 82, reasons: ['Convient à votre niveau'] }],
+}
+
+describe('envoi du formulaire', () => {
+  // le formulaire garde du TEXTE, le serveur attend des nombres : la conversion
+  // se fait a l'envoi, et rien a l'ecran ne montrerait qu'elle a disparu
+  it('envoie des nombres et des booleens, pas du texte', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    await user.clear(champ('ramMb'))
+    await user.type(champ('ramMb'), '4096')
+    await user.click(screen.getByLabelText('Processeur 32 bits uniquement'))
+    await user.click(boutonEnvoi())
+
+    // calls[0] est le chargement des usages, calls[1] notre envoi
+    const [url, options] = fetch.mock.calls[1]
+    expect(url).toBe('/api/v1/recommendations')
+    expect(options.method).toBe('POST')
+    // toMatchObject ignore les cles non citees : le test porte sur le materiel
+    expect(JSON.parse(options.body)).toMatchObject({
+      ramMb: 4096,
+      storageGb: 256,
+      cpuMhz: 2400,
+      cpuCores: 4,
+      is32bitOnly: true,
+      // un booleen, sans dire lequel : la valeur par defaut est un choix qui
+      // peut changer sans que l'envoi soit casse
+      hasProprietaryGpu: expect.any(Boolean),
+    })
+  })
+
+  it('affiche les distributions recommandees', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    await user.click(boutonEnvoi())
+
+    expect(await screen.findByRole('heading', { name: 'Linux Mint' })).toBeInTheDocument()
+    // RG-03 : le motif affiche est celui du moteur, au mot pres
+    expect(screen.getByText('Convient à votre niveau')).toBeInTheDocument()
+  })
+
+  // le filet de securite : si les bornes du front et du serveur divergent un
+  // jour, l'utilisateur doit savoir pourquoi rien ne s'affiche
+  it('explique un refus du serveur', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 400 }))
+
+    await user.click(boutonEnvoi())
+
+expect(await screen.findByRole('alert')).toHaveTextContent('Une valeur saisie est hors bornes.')
+    // le bouton redevient utilisable : on peut corriger et renvoyer
+    expect(boutonEnvoi()).toBeEnabled()
+  })
+})
