@@ -27,6 +27,7 @@
 | 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
 | 2.17 | Route `sessions` disponible (US #129) : contrat (§4.3), contenu exact d'une session (§6.2) |
 | 2.18 | Fiche d'une distribution (US #120) : appels directs de l'interface au catalogue par le relais de nginx, sans CORS dans `catalog-service` (§4.1) |
+| 2.19 | Chaque recommandation est historisée en arrière-plan (US #129) : tolérance aux pannes (§4.2) et limites (§7.3) |
 
 
 **Documents associés**
@@ -324,6 +325,8 @@ Trois rôles distincts composent la couche d'interface : **React** est la biblio
 
 **`recommendation-service`** — Applique l'algorithme de scoring et analyse les rapports DxDiag. Il est **entièrement sans état** : il ne conserve rien en mémoire entre deux requêtes, chaque appel contenant l'intégralité des données nécessaires. Il interroge `catalog-service` en HTTP et ne possède aucune connexion à la base.
 
+**L'historisation ne bloque jamais la recommandation.** Après chaque calcul, `recommendation-service` confie l'envoi de la session à un autre fil d'exécution et répond aussitôt au visiteur. Si `catalog-service` refuse, tarde ou ne répond pas, un avertissement est journalisé et la session est perdue : une statistique manquante est préférable à une recommandation manquante. La file d'attente est limitée à cent envois et chaque appel à cinq secondes, pour qu'une panne prolongée ne sature pas le service.
+
 Les deux services sont empaquetés séparément, versionnés séparément et peuvent s'exécuter sur deux machines distinctes, conformément à la consigne.
 
 **Justification du découpage.** Il suit une séparation des responsabilités nette : d'un côté la donnée de référence, de l'autre la logique métier. Le caractère sans état de `recommendation-service` autorise une montée en charge horizontale et rend ses tests triviaux — mêmes entrées, mêmes sorties, sans contexte à initialiser. Ce découpage présente en outre un bénéfice direct pour le projet : concentrer toute la persistance dans un seul service divise par deux le travail d'implémentation des adaptateurs de base de données (§5.3).
@@ -599,7 +602,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 

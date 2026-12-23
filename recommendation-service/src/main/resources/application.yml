@@ -8,6 +8,23 @@ spring:
   application:
     name: recommendation-service
 
+  # Appels HTTP vers catalog-service. Sans limite, un catalogue fige
+  # bloquerait l'appel indefiniment.
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+  # Les fils d'execution qui envoient l'historique en arriere-plan
+  # (SessionRecorder). La file est bornee : par defaut elle ne l'est pas,
+  # et remplirait la memoire pendant une panne de catalog-service.
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 2
+        queue-capacity: 100
+
 catalog:
   # En local : localhost. Dans docker-compose : le nom du service, que
   # Docker resout en adresse du conteneur.

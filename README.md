@@ -462,8 +462,9 @@ Implémentés et exposés : le catalogue des distributions
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
 Le matériel peut aussi être lu dans un rapport DxDiag collé dans le formulaire
 (`POST /api/v1/hardware/parse-dxdiag`, 64 Ko au maximum).
-`catalog-service` sait enregistrer une recommandation de façon anonyme
-(`POST /api/v1/sessions`), sans que cette route soit accessible depuis le site.
+Chaque recommandation est enregistrée de façon anonyme par `catalog-service`
+(`POST /api/v1/sessions`, route interne) ; si cet enregistrement échoue, la
+recommandation est rendue quand même.
 
 Prévus mais pas encore exposés : les applications, leurs alternatives
 Linux et leur disponibilité par

@@ -4,8 +4,9 @@ Ce document rend compte de la revue de sécurité du projet (US #145). Le
 cahier des charges (§7) annonce les parades ; ici, chacune est vérifiée
 dans le code ou sur la pile en marche.
 
-**En bref.** L'application n'a ni compte, ni donnée personnelle, ni
-écriture en base depuis le web : sa surface d'attaque est petite. Les onze
+**En bref.** L'application n'a ni compte, ni donnée personnelle, et sa
+seule écriture en base est une trace anonyme de chaque recommandation
+(US #129) : sa surface d'attaque est petite. Les onze
 risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
 pendant la revue ; un quatrième, lié au rapport DxDiag, a été traité avec
 l'arrivée de cette route (#80). Les principales limites
@@ -23,8 +24,13 @@ En production, trois entrées sont accessibles depuis Internet.
 
 Un visiteur envoie deux choses : le formulaire, reçu par
 `POST /api/v1/recommendations`, et, s'il le souhaite, un rapport DxDiag,
-reçu par `POST /api/v1/hardware/parse-dxdiag` (US #78). Elles servent au
-calcul puis disparaissent : rien n'est enregistré.
+reçu par `POST /api/v1/hardware/parse-dxdiag` (US #78). Le rapport n'est
+jamais enregistré (RG-04). Les réponses du formulaire le sont depuis la
+US #129, sans rien qui identifie le visiteur (RG-05) : `SessionController`
+n'accepte qu'une liste fermée de champs bornés, et `SessionService` ne garde
+que les cas d'usage connus du catalogue. nginx ne relaie pas
+`POST /api/v1/sessions` vers `catalog-service` : le navigateur ne peut pas
+appeler cette route directement.
 
 ## Vérification des risques du §7.2
 
@@ -108,6 +114,8 @@ Classées de la plus gênante à la moins gênante.
 |---|---|---|
 | **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un nom de domaine et un certificat Let's Encrypt |
 | **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
+| **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | Sans limitation de débit, un script peut aussi remplir le disque et fausser les statistiques | `limit_req`, puis une purge des sessions anciennes |
+| **Journaux de nginx** : ils contiennent l'adresse IP et l'heure de chaque requête | La base seule est anonyme, mais un administrateur de la VM pourrait rapprocher une session d'une adresse IP par l'heure | Retirer l'adresse IP du format de journal, ou arrondir la date des sessions au jour |
 | **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
 | **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
 | **CI non exigée par le ruleset** de `main` | Une pull request aux tests rouges peut être fusionnée par erreur | Exiger les jobs de `ci.yml` |

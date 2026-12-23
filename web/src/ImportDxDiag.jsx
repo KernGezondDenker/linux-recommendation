@@ -67,7 +67,7 @@ export default function ImportDxDiag({ api, onValeurs }) {
         Pour éviter de remplir les champs à la main&nbsp;: appuyez sur Windows+R, tapez
         «&nbsp;dxdiag&nbsp;», puis cliquez sur «&nbsp;Enregistrer toutes les informations&nbsp;».
         Ouvrez le fichier obtenu, copiez tout son contenu et collez-le ici.
-        Seules les lignes sur votre matériel sont envoyées, et rien n'est conservé.
+        Seules les lignes sur votre matériel sont envoyées, et le rapport n'est pas conservé.
       </p>
       {/* type="button" : sans lui, un bouton place dans un form l'envoie */}
       <button type="button" onClick={lire} disabled={chargement || texte.trim() === ''}>
