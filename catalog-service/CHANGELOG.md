@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.7.1...catalog-service-v0.8.0) (2026-12-23)
+
+
+### Features
+
+* **catalog:** enregistrer une recommandation anonyme ([#130](https://github.com/KernGezondDenker/linux-recommendation/issues/130)) ([#115](https://github.com/KernGezondDenker/linux-recommendation/issues/115)) ([c5236f1](https://github.com/KernGezondDenker/linux-recommendation/commit/c5236f18a22032c311b9520004349633c2c9fca8))
+* **catalog:** exposer website_url et accentuer les descriptions ([#234](https://github.com/KernGezondDenker/linux-recommendation/issues/234)) ([#113](https://github.com/KernGezondDenker/linux-recommendation/issues/113)) ([d390059](https://github.com/KernGezondDenker/linux-recommendation/commit/d390059ebce8b46f2de038ccd9e933663d6e15d4))
+
 ## [0.7.1](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.7.0...catalog-service-v0.7.1) (2026-12-22)
 
 

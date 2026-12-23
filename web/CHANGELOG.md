@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.5.0...web-v0.6.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** exposer la lecture DxDiag, limitee a 64 Ko ([#80](https://github.com/KernGezondDenker/linux-recommendation/issues/80)) ([#111](https://github.com/KernGezondDenker/linux-recommendation/issues/111)) ([f1aa870](https://github.com/KernGezondDenker/linux-recommendation/commit/f1aa8702b265268da8da25fd05f88698cb082478))
+* **web:** afficher la fiche d'une distribution au clic ([#123](https://github.com/KernGezondDenker/linux-recommendation/issues/123)) ([#116](https://github.com/KernGezondDenker/linux-recommendation/issues/116)) ([12ef6b0](https://github.com/KernGezondDenker/linux-recommendation/commit/12ef6b0bd8988e293f964e1368089870bd9e1d7e))
+* **web:** remplir le formulaire depuis un rapport DxDiag ([#82](https://github.com/KernGezondDenker/linux-recommendation/issues/82)) ([#114](https://github.com/KernGezondDenker/linux-recommendation/issues/114)) ([847459c](https://github.com/KernGezondDenker/linux-recommendation/commit/847459c0b8c76505a4eee58ba1ed663a9d2c445a))
+
 ## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.4.0...web-v0.5.0) (2026-12-22)
 
 
