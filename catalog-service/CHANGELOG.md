@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.8.0...catalog-service-v0.9.0) (2026-12-23)
+
+
+### Features
+
+* **catalog:** exposer les logiciels et leurs alternatives ([#126](https://github.com/KernGezondDenker/linux-recommendation/issues/126)) ([#121](https://github.com/KernGezondDenker/linux-recommendation/issues/121)) ([23d244e](https://github.com/KernGezondDenker/linux-recommendation/commit/23d244e30628e25dd65ac175c7d751e6d2c88832))
+* **db:** enrichir le catalogue de logiciels et d'alternatives ([#125](https://github.com/KernGezondDenker/linux-recommendation/issues/125)) ([#124](https://github.com/KernGezondDenker/linux-recommendation/issues/124)) ([c20994d](https://github.com/KernGezondDenker/linux-recommendation/commit/c20994d8e403364d351e991f775635e4401c7d13))
+
 ## [0.8.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.7.1...catalog-service-v0.8.0) (2026-12-23)
 
 

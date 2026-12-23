@@ -14,7 +14,7 @@
 
     <groupId>be.linuxreco</groupId>
     <artifactId>catalog-service</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
     <name>catalog-service</name>
     <description>Catalogue des distributions et du materiel</description>
 
