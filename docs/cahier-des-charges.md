@@ -27,6 +27,7 @@
 | 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
 | 2.17 | Route `sessions` disponible (US #129) : contrat (§4.3), contenu exact d'une session (§6.2) |
 | 2.18 | Fiche d'une distribution (US #120) : appels directs de l'interface au catalogue par le relais de nginx, sans CORS dans `catalog-service` (§4.1) |
+| 2.19 | Dépendances Maven gardées en cache d'une release à l'autre, pour la construction des images et pour l'analyse des dépendances (§9.2) |
 
 
 **Documents associés**
@@ -660,6 +661,8 @@ Push / PR ──► compilation Maven
 Chaque image porte le numéro de version de son service, issu de release-please, l'empreinte du commit et l'étiquette `latest`. L'exigence de deux images versionnées est ainsi dépassée.
 
 **Chaîne de publication.** Les images sont publiées sur Docker Hub, sous le compte du projet. Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. Avant toute publication, `release-please.yml` lance une seule fois `ci.yml` (tests des deux services Java et construction du front) : un échec bloque toutes les publications et le déploiement. Le job de tests de `publish.yml` ne sert plus qu'aux pull requests et aux publications manuelles. L'authentification utilise un jeton d'accès Docker Hub limité à la lecture et à l'écriture, transmis explicitement au seul workflow qui en a besoin ; le nom du compte, public, est une variable de dépôt. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`), à lancer depuis le tag de la release pour que l'image corresponde au code de la version. NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
+
+**Dépendances en cache.** Maven Central limite le nombre de requêtes par adresse IP (réponse 429), et les machines de GitHub partagent les leurs. Une release ne doit donc rien retélécharger inutilement. release-please modifie la version du projet dans `pom.xml`, ce qui invalidait la couche Docker des dépendances à chaque release. Une étape préparatoire du `Dockerfile` des deux services Java fixe donc cette version à `0.0.0` avant le téléchargement ; le vrai `pom.xml` n'est copié qu'ensuite, et le `.jar` garde sa vraie version. La couche est refaite si le `pom.xml` change ailleurs, si l'image Maven change, ou si GitHub a supprimé le cache (7 jours sans lecture). L'analyse des dépendances (`submit-maven`) a son propre cache, car son plugin ne figure pas dans celui des tests.
 
 **Historique.** Jusqu'à la version 2.6 de ce document, les images étaient publiées sur GitHub Container Registry, sous `ghcr.io/kerngezonddenker`. La release `catalog-service-v0.2.0`, antérieure à la chaîne de publication, n'a pas d'image.
 
