@@ -28,6 +28,7 @@ export default defineConfig({
       // elle part vers recommendation-service et repond 404.
       '/api/v1/use-cases': 'http://localhost:8081',
       '/api/v1/distributions': 'http://localhost:8081',
+      '/api/v1/applications/{id}/alternatives': 'http://localhost:8081',
       '/api': 'http://localhost:8082',
       '/actuator': 'http://localhost:8082',
     },
