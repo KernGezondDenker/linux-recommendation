@@ -116,6 +116,18 @@ const RECOMMANDATION = {
   results: [{ distributionId: 1, name: 'Linux Mint', score: 82, reasons: ['Convient à votre niveau'] }],
 }
 
+// trois distributions, comme en rend le moteur : deja triees par score. les
+// distributionId ne suivent PAS le rang, expres : un code qui afficherait l'id a
+// la place du rang ferait echouer le test
+const TROIS_RESULTATS = {
+  fallbackApplied: false,
+  results: [
+    { distributionId: 8, name: 'Manjaro', score: 84, reasons: ['Bien adaptée pour : bureautique.'] },
+    { distributionId: 1, name: 'Linux Mint', score: 76, reasons: ['Convient à votre niveau'] },
+    { distributionId: 5, name: 'Xubuntu', score: 72, reasons: ['Convient à votre niveau'] },
+  ],
+}
+
 describe('envoi du formulaire', () => {
   // le formulaire garde du TEXTE, le serveur attend des nombres : la conversion
   // se fait a l'envoi, et rien a l'ecran ne montrerait qu'elle a disparu
@@ -230,6 +242,40 @@ describe('envoi du formulaire', () => {
       await user.click(boutonEnvoi())
       await waitFor(() => expect(screen.getByRole('heading', { name: 'Résultats' })).toHaveFocus())
     }
+  })
+
+  // #232 : le rang et l'echelle sont ecrits, et une seule carte est recommandee.
+  // les textes attendus sont ecrits en dur : les recalculer avec i + 1 reprendrait
+  // le calcul du composant, et une erreur s'y repeterait sans etre vue
+  it('affiche le rang et le score sur 100, et recommande la premiere', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(TROIS_RESULTATS))
+
+    await user.click(boutonEnvoi())
+
+    const cartes = await screen.findAllByRole('article')
+    expect(cartes).toHaveLength(3)
+    expect(cartes[0]).toHaveTextContent('N° 1, notre recommandation')
+    expect(cartes[0]).toHaveTextContent('84 / 100')
+    expect(cartes[1]).toHaveTextContent('N° 2')
+    expect(cartes[2]).toHaveTextContent('N° 3')
+    expect(screen.getAllByText(/notre recommandation/)).toHaveLength(1)
+  })
+
+  // RG-01 : recommander une distribution juste sous « aucune ne satisfait » se
+  // contredirait. le rang reste affiche : c'est l'ordre du moteur
+  it('ne recommande aucune distribution avec le repli RG-01', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json({ ...TROIS_RESULTATS, fallbackApplied: true }))
+
+    await user.click(boutonEnvoi())
+
+    // attendre d'abord un element present : sans lui, le test passerait aussi si
+    // aucun resultat ne s'affichait
+    expect(await screen.findByText('N° 1')).toBeInTheDocument()
+    expect(screen.queryByText(/notre recommandation/)).not.toBeInTheDocument()
   })
 
 })

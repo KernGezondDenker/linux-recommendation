@@ -9,8 +9,9 @@ gestion, 2026-2027.
 
 ## État
 
-Début d'une maquette technique : une tranche verticale traversant chaque
-couche du projet.
+Application fonctionnelle, de la base de données à l'interface : questionnaire,
+import d'un rapport DxDiag, trois distributions classées et expliquées, fiches
+et alternatives logicielles.
 
 Le catalogue contient **quatorze distributions réelles**, relevées sur les
 sites et documentations officiels : Linux Mint, Ubuntu, Ubuntu Studio,
@@ -456,7 +457,7 @@ Mesuré le 14/11/2026 avec JaCoCo 0.8.16 (38 tests). Le total est plus bas
 car seul le moteur a des tests unitaires : les couches `rest` et `catalog`
 relèvent de tests d'intégration, pas encore écrits.
 
-## Périmètre de la maquette
+## Périmètre actuel
 
 Implémentés et exposés : le catalogue des distributions
 (`GET /api/v1/distributions`), les cas d'usage du questionnaire
@@ -469,11 +470,11 @@ Chaque recommandation est enregistrée de façon anonyme par `catalog-service`
 (`POST /api/v1/sessions`, route interne) ; si cet enregistrement échoue, la
 recommandation est rendue quand même.
 
-Prévus mais pas encore exposés : les applications, leurs alternatives
-Linux et leur disponibilité par
-distribution (trois tables déjà modélisées, voir `V1__init_schema.sql`).
-Ce découpage est assumé pour une première version ; l'état de chaque route
-est tenu à jour dans le cahier des charges, §4.3.
+Les logiciels et leurs alternatives Linux sont exposés eux aussi
+(`GET /api/v1/applications` et `GET /api/v1/applications/{id}/alternatives`).
+Leur disponibilité par distribution est en base, mais n'est pas affichée : ce
+choix est expliqué au §6.2 du cahier des charges. L'état de chaque route est
+tenu à jour au §4.3.
 
 ## Documentation
 

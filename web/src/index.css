@@ -197,6 +197,14 @@ input[aria-invalid="true"] { border-color: var(--erreur); }
   color: var(--attenue);
 }
 
+/* #232 : le niveau choisi, repete sous la liste. au-dessus de 760 px, la largeur
+   de main, la liste montre deja le texte en entier et la copie est inutile. la
+   marge haute negative rattrape celle de label */
+.niveau-choisi { display: none; margin: -.55rem 0 .9rem; }
+@media (max-width: 760px) {
+  .niveau-choisi { display: block; }
+}
+
 /* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
    case. la marge haute negative rattrape celle de .cases label */
 .cases .aide { margin: -.3rem 0 .9rem 1.8rem; }

@@ -259,6 +259,14 @@ export default function App() {
             </select>
           </label>
 
+          {/* sur un telephone, la liste fermee coupe le texte du niveau : on le
+              repete en entier dessous. index.css ne l'affiche que sur un ecran etroit.
+              aria-hidden : un lecteur d'ecran lit deja l'option entiere, il
+              l'annoncerait deux fois */}
+          <p className="aide niveau-choisi" aria-hidden="true">
+            Votre choix&nbsp;: {NIVEAUX[form.skillLevel - 1]}
+          </p>
+
           <div className="cases">
             <span>Vos usages</span>
 
