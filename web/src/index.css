@@ -56,6 +56,13 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .import-dxdiag label { margin-bottom: 0; }
 .import-dxdiag button { margin-top: .7rem; }
 
+/* #84 : le tutoriel DxDiag. --accent-title pour le contraste, comme .aide */
+.tutoriel { margin-bottom: 1rem; color: var(--accent-title); font-size: .92rem; }
+.tutoriel p { margin: 0 0 .5rem; }
+.tutoriel ol { margin: 0; padding-left: 1.4rem; }
+.tutoriel li { margin-bottom: .35rem; }
+.tutoriel kbd { font-family: inherit; font-weight: 700; }
+
 /* memes couleurs que .avertissement : des points a verifier, pas une erreur */
 .bilan {
   margin-top: .7rem;

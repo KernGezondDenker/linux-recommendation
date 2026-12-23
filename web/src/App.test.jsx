@@ -1,7 +1,7 @@
 // les tests du formulaire, vus par l'utilisateur : on cherche un champ par son
 // etiquette et un bouton par son texte, jamais par une classe css. ils
 // survivent donc a une reecriture du composant qui ne change rien a l'ecran
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -204,6 +204,25 @@ describe('import du rapport DxDiag', () => {
     await user.paste(texte)
     await user.click(boutonLire())
   }
+
+  // us #83 : les etapes du tutoriel, dans l'ordre ou on les suit. on cherche les
+  // mots que l'utilisateur doit retrouver sous Windows, pas les phrases entieres
+  it('explique comment obtenir le rapport, avant la zone de collage', async () => {
+    await afficher()
+
+    const tutoriel = screen.getByRole('list', { name: /rapport DxDiag/ })
+    const etapes = within(tutoriel).getAllByRole('listitem').map(li => li.textContent)
+    const reperes = [/Windows.*R/s, /dxdiag/, /Enregistrer toutes les informations/, /Bureau/, /Ctrl\+A.*Ctrl\+C/s, /Ctrl\+V/]
+    expect(etapes).toHaveLength(reperes.length)
+    reperes.forEach((repere, i) => expect(etapes[i]).toMatch(repere))
+
+    // la derniere etape cite un bouton de la page : si l'un est renomme sans
+    // l'autre, le tutoriel mene a un bouton introuvable
+    expect(etapes.at(-1).replaceAll('\u00A0', ' ')).toContain(`« ${boutonLire().textContent} »`)
+
+    // « la zone ci-dessous » doit rester vrai
+    expect(tutoriel.compareDocumentPosition(zone()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 
   it('remplit les champs, et laisse intact celui que le rapport ne donne pas', async () => {
     const user = userEvent.setup()
