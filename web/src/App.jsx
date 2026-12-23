@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 import VoirFiche from './VoirFiche.jsx'
+import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -325,6 +326,7 @@ export default function App() {
 
       {erreur && <p className="erreur" role="alert">{erreur}</p>}
 
+      <AlternativesLogiciels api={API} />
 
     </main>
   )

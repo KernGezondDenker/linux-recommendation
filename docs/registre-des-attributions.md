@@ -284,6 +284,41 @@ rattaché à une URL officielle avant toute présentation.
 Fedora Workstation est rattachée depuis V5 :
 `https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/`.
 
+### 5.1 Logiciels et alternatives
+
+Tables `application` et `application_alternative`, 40 logiciels depuis
+V10 : 18 `NONE`, 21 `ALL_DISTROS` et le pilote NVIDIA ci-dessus.
+Sources consultées le 23 décembre 2026.
+
+**`NONE` : l'éditeur ne publie pas de version Linux.**
+
+| Logiciel | Alternative | Source |
+|---|---|---|
+| Microsoft Word, Excel, PowerPoint, Outlook | LibreOffice Writer, Calc, Impress ; Thunderbird | `https://support.microsoft.com/en-us/office/system-requirements/system-requirements-for-microsoft-365-for-home-use` |
+| Microsoft OneNote | Xournal++ | `https://support.microsoft.com/en-us/onenote/how-to-download-onenote` |
+| Adobe Photoshop, Premiere Pro, InDesign | GIMP et Krita ; Kdenlive ; Scribus | `https://helpx.adobe.com/download-install/apps/system-requirements/creative-cloud-requirements.html` |
+| Adobe Acrobat | Okular | `https://helpx.adobe.com/acrobat/desktop/get-started/learn-the-basics/tech-requirements.html` |
+| Adobe Illustrator | Inkscape | `https://helpx.adobe.com/illustrator/desktop/get-started/learn-the-basics/technical-requirements.html` |
+| Adobe Lightroom Classic | darktable | `https://helpx.adobe.com/lightroom-classic/desktop/introduction-to-lightroom-classic/system-requirements.html` |
+| Adobe Audition | Audacity | `https://helpx.adobe.com/audition/desktop/introduction/system-requirements.html` |
+| FL Studio | LMMS | `https://support.image-line.com/action/knowledgebase?ans=82` |
+| Notepad++ | Kate | `https://notepad-plus-plus.org/` |
+| Visual Studio | KDevelop | `https://learn.microsoft.com/en-us/visualstudio/releases/2026/vs-system-requirements` |
+| AutoCAD | LibreCAD | `https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/AutoCAD-and-verticals-on-Linux.html` |
+| Age of Empires II | 0 A.D. | `https://support.ageofempires.com/hc/en-us/articles/360054372531-What-are-the-minimum-requirements-for-Age-of-Empires-II-Definitive-Edition` |
+| Valorant | aucune | `https://support.riotgames.com/en-us/valorant/support-tools/minimum-recommended-pc-specs` |
+
+**`ALL_DISTROS` : présent dans les dépôts officiels.** Les alternatives
+ci-dessus, plus VLC, Firefox et GCompris, ont été cherchées dans les
+index de paquets d'Ubuntu 24.04 et 26.04 (`archive.ubuntu.com`), de
+Fedora 44 (`packages.fedoraproject.org`) et d'Arch Linux, base de
+CachyOS (`archlinux.org/packages`). Sous Ubuntu, les paquets Firefox et
+Thunderbird installent la version Snap.
+
+Le choix d'une alternative est un **jugement** : la source atteste que
+le logiciel existe, pas qu'il remplace l'original en tout point. La
+colonne `note` signale les limites connues.
+
 ---
 
 ## 6. Récapitulatif du travail restant
