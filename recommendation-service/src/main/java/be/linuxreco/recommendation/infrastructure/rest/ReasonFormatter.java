@@ -1,7 +1,10 @@
 package be.linuxreco.recommendation.infrastructure.rest;
 
 import be.linuxreco.recommendation.domain.Reason;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 // traduit les motifs du moteur en phrases pour un visiteur sans
 // vocabulaire technique (cahier §1.4, tache #122).
@@ -24,7 +27,8 @@ final class ReasonFormatter {
 
     static String toText(Reason reason) {
         return switch (reason) {
-            case USAGE_MATCH      -> "Convient aux usages que vous avez choisis.";
+            // toTexts la remplace par le detail de UsageFormatter (#235)
+            case USAGE_MATCH      -> "Correspond à au moins un de vos usages.";
             case SKILL_MATCH      -> "Correspond à votre aisance avec l'informatique.";
             case SKILL_HARDER     -> "Demande plus d'aisance que le niveau que vous avez indiqué.";
             case SKILL_EASIER     -> "Plus simple que ce que votre niveau vous permet.";
@@ -35,7 +39,18 @@ final class ReasonFormatter {
         };
     }
 
-    static List<String> toTexts(List<Reason> reasons) {
-        return reasons.stream().map(ReasonFormatter::toText).toList();
+    // USAGE_MATCH est le seul motif qui donne plusieurs phrases : une par note
+    // des usages coches (#235). les autres gardent une phrase chacun, et
+    // l'ordre du moteur est respecte
+    static List<String> toTexts(List<Reason> reasons, Set<String> selected, Map<String, Integer> weights) {
+        List<String> texts = new ArrayList<>();
+        for (Reason reason : reasons) {
+            if (reason == Reason.USAGE_MATCH) {
+                texts.addAll(UsageFormatter.toTexts(selected, weights));
+            } else {
+                texts.add(toText(reason));
+            }
+        }
+        return texts;
     }
 }

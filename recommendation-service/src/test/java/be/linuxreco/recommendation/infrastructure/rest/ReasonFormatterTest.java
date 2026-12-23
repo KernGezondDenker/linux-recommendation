@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import be.linuxreco.recommendation.domain.Reason;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,16 +44,18 @@ class ReasonFormatterTest {
     @DisplayName("toTexts garde l'ordre du moteur")
     void toTextsKeepsOrder() {
         List<Reason> input = List.of(Reason.DRIVERS_INCLUDED, Reason.USAGE_MATCH);
-        assertThat(ReasonFormatter.toTexts(input))
+        assertThat(ReasonFormatter.toTexts(input, Set.of("OFFICE", "EDUCATION"),
+                Map.of("OFFICE", 4, "EDUCATION", 1)))
         .containsExactly(
             ReasonFormatter.toText(Reason.DRIVERS_INCLUDED),
-            ReasonFormatter.toText(Reason.USAGE_MATCH)
+            "Bien adaptée pour : bureautique.",
+            "Pas adaptée pour : usage scolaire."
         );
     }
 
     @Test
     @DisplayName("Une liste vide de motifs donne une liste vide de phrases")
     void emptyListStaysEmpty() {
-        assertThat(ReasonFormatter.toTexts(List.of())).isEmpty();
+        assertThat(ReasonFormatter.toTexts(List.of(), Set.of("OFFICE"), Map.of("OFFICE", 4))).isEmpty();
     }
 }
