@@ -1,11 +1,30 @@
+/* #230 : la palette « petrole sur sable ». chaque couple texte et fond doit
+   atteindre 4,5:1 de contraste (WCAG AA), et 3:1 pour un grand titre ou la
+   bordure d'un champ. valeurs mesurees dans un vrai navigateur :
+     --texte      sur --carte 14,8:1, sur --fond 12,6:1
+     --attenue    sur --carte  7,7:1, sur --fond  6,5:1
+     --accent     sur --carte  7,8:1, sur --fond  6,7:1
+     --sur-accent sur --accent 7,8:1
+     --bord-champ sur --carte  4,7:1, sur --fond  4,0:1
+   changer une couleur ici oblige a refaire ces mesures */
 :root {
-  --fond: #98c2f3f1;
-  --carte: #8293c5;
-  --bord: #a2cc0b;
-  --texte: #e7e7e7;
-  --attenue: #1244e9;
-  --accent: #ffffff;
-  --accent-title: #1f0870;
+  --fond: #f4ecdd;
+  --carte: #ffffff;
+  /* decoratif, volontairement discret : il entoure les cartes */
+  --bord: #ddd0b8;
+  /* plus fonce que --bord : la bordure est le seul indice qu'on peut ecrire la */
+  --bord-champ: #7d7360;
+  --texte: #1c2a2e;
+  --attenue: #4b5557;
+  --accent: #0b5a69;
+  /* le texte pose SUR --accent, celui des boutons */
+  --sur-accent: #ffffff;
+  /* une erreur : 8,0:1 pour le texte sur son fond, 9,1:1 pour la bordure d'un
+     champ sur --carte. le rouge n'est jamais le seul signe, il y a un message */
+  --erreur: #8c1d18;
+  --fond-erreur: #fdecea;
+  /* les cases a cocher prennent la couleur du site, pas celle du navigateur */
+  accent-color: var(--accent);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -33,7 +52,7 @@ fieldset {
   margin: 0 0 1.25rem;
   background: var(--carte);
 }
-legend { padding: 0 .5rem; font-weight: 600; color: var(--accent-title); }
+legend { padding: 0 .5rem; font-weight: 600; color: var(--texte); }
 
 label { display: block; margin-bottom: .9rem; font-size: .92rem; }
 label span { display: block; margin-bottom: .3rem; color: var(--attenue); }
@@ -42,8 +61,8 @@ input[type="number"], select, textarea {
   width: 100%;
   padding: .55rem .7rem;
   border-radius: 7px;
-  border: 1px solid var(--bord);
-  background: #1638b3;
+  border: 1px solid var(--bord-champ);
+  background: var(--carte);
   color: var(--texte);
   font-size: .95rem;
 }
@@ -56,8 +75,9 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .import-dxdiag label { margin-bottom: 0; }
 .import-dxdiag button { margin-top: .7rem; }
 
-/* #84 : le tutoriel DxDiag. --accent-title pour le contraste, comme .aide */
-.tutoriel { margin-bottom: 1rem; color: var(--accent-title); font-size: .92rem; }
+/* #84 : le tutoriel DxDiag. --texte et non --attenue : ce sont des etapes a
+   suivre, pas une aide secondaire */
+.tutoriel { margin-bottom: 1rem; color: var(--texte); font-size: .92rem; }
 .tutoriel p { margin: 0 0 .5rem; }
 .tutoriel ol { margin: 0; padding-left: 1.4rem; }
 .tutoriel li { margin-bottom: .35rem; }
@@ -90,7 +110,7 @@ button {
   border: 0;
   border-radius: 8px;
   background: var(--accent);
-  color: #0b0d13;
+  color: var(--sur-accent);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -114,9 +134,9 @@ article h3 { margin: 0; font-size: 1.1rem; }
 article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); font-size: .9rem; }
 
 .erreur {
-  border: 1px solid #7a3b3b;
-  background: #241618;
-  color: #ffb4b4;
+  border: 1px solid var(--erreur);
+  background: var(--fond-erreur);
+  color: var(--erreur);
   padding: .85rem 1rem;
   border-radius: 8px;
 }
@@ -137,24 +157,23 @@ article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); fon
 .champ { margin-bottom: .9rem; }
 .champ label { margin-bottom: 0; }
 
-/* memes couleurs que .erreur : contraste d'environ 10:1, au-dela du 4,5:1 exige */
+/* memes couleurs que .erreur : 8,0:1 de contraste, au-dela du 4,5:1 exige */
 .erreur-champ {
   margin: .35rem 0 0;
   padding: .4rem .7rem;
   border-radius: 6px;
-  background: #241618;
-  color: #ffb4b4;
+  background: var(--fond-erreur);
+  color: var(--erreur);
   font-size: .85rem;
 }
-input[aria-invalid="true"] { border-color: #ffb4b4; }
+input[aria-invalid="true"] { border-color: var(--erreur); }
 
-/* #197 : l'aide « ou trouver cette valeur ». plus petite que le libelle, pour
-   rester secondaire. --accent-title et non --attenue : sur --carte, le premier
-   atteint 5,2:1 de contraste, le second 2,3:1 seulement (4,5:1 exige) */
+/* #197 : l'aide « ou trouver cette valeur ». plus petite et plus claire que le
+   texte saisi, pour rester secondaire, mais a 7,7:1 sur --carte (4,5:1 exige) */
 .aide {
   margin: .35rem 0 0;
   font-size: .85rem;
-  color: var(--accent-title);
+  color: var(--attenue);
 }
 
 /* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
@@ -170,13 +189,12 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
   font-size: .9rem;
 }
 
-/* --accent-title : 5,2:1 de contraste sur --carte. la couleur heritee,
-   --texte, n'atteint que 2,4:1 (4,5:1 exige) */
+/* le trait separe la fiche des motifs : il decore, --bord suffit */
 .fiche {
   margin-top: .9rem;
   padding-top: .9rem;
-  border-top: 1px solid var(--accent-title);
-  color: var(--accent-title);
+  border-top: 1px solid var(--bord);
+  color: var(--texte);
   font-size: .92rem;
 }
 .fiche p { margin: 0 0 .8rem; }
@@ -187,18 +205,19 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
 .fiche dl > div { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: .2rem 0; }
 .fiche dt { flex: 0 0 16rem; font-weight: 600; }
 .fiche dd { margin: 0; }
-.fiche a { color: inherit; font-weight: 600; }
+/* la couleur des boutons : tout ce qui se clique se reconnait. le
+   soulignement reste, la couleur seule ne suffirait pas */
+.fiche a { color: var(--accent); font-weight: 600; }
 
 /* au clavier, on doit toujours voir quel element est actif */
 .voir-fiche:focus-visible, .fiche a:focus-visible {
-  outline: 3px solid var(--accent-title);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* #128 : le repertoire des logiciels. ce bloc est pose sur le fond de la
-   page, pas sur une carte : --texte n'y atteint que 1,4:1 de contraste,
-   --accent-title 8,9:1 (4,5:1 exige) */
-.alternatives { color: var(--accent-title); }
+   page, pas sur une carte : --texte y atteint 12,6:1 (4,5:1 exige) */
+.alternatives { color: var(--texte); }
 .alternatives label { margin: 1rem 0 0; }
 .alternatives label span { color: inherit; font-weight: 600; }
 .alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
@@ -206,6 +225,6 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
 
 /* au clavier, on doit toujours voir quel element est actif */
 .alternatives select:focus-visible {
-  outline: 3px solid var(--accent-title);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
