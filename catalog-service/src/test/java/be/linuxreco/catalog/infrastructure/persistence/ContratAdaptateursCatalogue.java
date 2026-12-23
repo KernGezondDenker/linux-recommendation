@@ -2,20 +2,26 @@ package be.linuxreco.catalog.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import be.linuxreco.catalog.domain.model.Application;
 import be.linuxreco.catalog.domain.model.Distribution;
@@ -23,6 +29,7 @@ import be.linuxreco.catalog.domain.model.UseCase;
 import be.linuxreco.catalog.domain.port.ApplicationRepository;
 import be.linuxreco.catalog.domain.port.DistributionRepository;
 import be.linuxreco.catalog.domain.port.UseCaseRepository;
+import com.jayway.jsonpath.JsonPath;
 
 // le CONTRAT commun des deux bases (Taiga #143, US #141).
 //
@@ -302,6 +309,70 @@ public abstract class ContratAdaptateursCatalogue {
                 .andExpect(status().isOk())
                 .andExpect(content().json(lireAttendu("cas-d-usage.json"), JsonCompareMode.LENIENT));
     }
+
+    // ---- historique des recommandations (#132) ----
+
+    // POST /api/v1/sessions, puis relecture DIRECTE dans la base : aucune
+    // route ne lit les sessions, et relire par l'adaptateur ne prouverait
+    // pas ce qui est reellement ecrit.
+    // la comparaison des reponses est STRICTE : un champ en plus, donc
+    // peut-etre nominatif, ferait echouer le test (RG-05)
+    @Test
+    void une_session_envoyee_est_enregistree_sans_rien_de_nominatif() throws Exception {
+        Long mint = parNom("Linux Mint").id();
+        Instant avant = Instant.now();
+
+        String reponse = envoyerSession("""
+                {"answers":{"nom":"Jean Dupont", "ramMb":8192, "storageGb":256,
+                  "cpuMhz":2400, "cpuCores":4, "is32bitOnly":false,
+                  "hasProprietaryGpu":true, "skillLevel":2,
+                  "selectedUseCases":["OFFICE", "Jean Dupont"],
+                  "prefersLightweight":true},
+                 "recommendedDistributionId":%d}
+                """.formatted(mint))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        SessionEnBase session = lireSession(JsonPath.read(reponse, "$.id"));
+
+        assertThat(session.recommendedDistributionId()).isEqualTo(mint);
+        // en UTC sur les deux bases, quel que soit le fuseau du poste.
+        // une seconde de marge : la date est tronquee a la seconde
+        assertThat(session.createdAt()).isBetween(avant.minusSeconds(1), Instant.now());
+        JSONAssert.assertEquals("""
+                {"ramMb":8192, "storageGb":256, "cpuMhz":2400, "cpuCores":4,
+                 "is32bitOnly":false, "hasProprietaryGpu":true, "skillLevel":2,
+                 "selectedUseCases":["OFFICE"], "prefersLightweight":true}
+                """, session.answers(), JSONCompareMode.STRICT);
+    }
+
+    // mysql a une cle etrangere, mongo non : la reponse doit pourtant
+    // etre la meme
+    @Test
+    void une_session_pour_une_distribution_inconnue_est_refusee() throws Exception {
+        envoyerSession("""
+                {"answers":{"ramMb":8192, "storageGb":256, "cpuMhz":2400,
+                  "cpuCores":4, "is32bitOnly":false, "hasProprietaryGpu":true,
+                  "skillLevel":2, "selectedUseCases":["OFFICE"],
+                  "prefersLightweight":false},
+                 "recommendedDistributionId":999999}
+                """)
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    private ResultActions envoyerSession(String corps) throws Exception {
+        return mockMvc.perform(post("/api/v1/sessions")
+                .contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    // une session telle que la base la contient. public : les sous-classes,
+    // dans d'autres paquetages, doivent pouvoir la construire
+    public record SessionEnBase(Instant createdAt, String answers, Long recommendedDistributionId) {
+    }
+
+    // chaque base se lit avec son propre outil : a la sous-classe de le
+    // fournir
+    protected abstract SessionEnBase lireSession(String id);
 
     // protected : utilisable par les sous-classes si un test propre a
     // une base en a besoin
