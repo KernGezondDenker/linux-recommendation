@@ -3,9 +3,11 @@ package be.linuxreco.catalog.infrastructure.persistence.mongo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import be.linuxreco.catalog.infrastructure.persistence.ContratAdaptateursCatalogue;
+import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 // le contrat commun, joue sur un vrai mongodb 7 (Taiga #140, puis #143).
@@ -28,6 +30,9 @@ class MongoRepositoryAdaptersIntegrationTest extends ContratAdaptateursCatalogue
     @Autowired
     private ChargeurDonneesReference chargeur;
 
+    @Autowired
+    private MongoTemplate mongo;
+
     // le chargeur tourne a chaque demarrage du service. relance sur une
     // base deja remplie, il doit remplacer les documents (meme _id) et
     // non les dupliquer : sinon chaque redemarrage du conteneur
@@ -39,5 +44,18 @@ class MongoRepositoryAdaptersIntegrationTest extends ContratAdaptateursCatalogue
         assertThat(distributions.findAll()).hasSize(6);
         assertThat(useCases.findAll()).hasSize(5);
         assertThat(applications.findAll()).hasSize(10);
+    }
+
+    // le document brut, sans passer par RecommendationSessionDocument
+    @Override
+    protected SessionEnBase lireSession(String id) {
+        Document session = mongo.getCollection("recommendation_sessions")
+                .find(new Document("_id", id)).first();
+        assertThat(session).as("session absente : " + id).isNotNull();
+
+        return new SessionEnBase(
+                session.getDate("createdAt").toInstant(),
+                session.get("answers", Document.class).toJson(),
+                session.getLong("recommendedDistributionId"));
     }
 }
