@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import be.linuxreco.recommendation.infrastructure.catalog.CatalogClient;
+import be.linuxreco.recommendation.infrastructure.catalog.SessionRecorder;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -41,6 +42,10 @@ class SecuriteHttpTest {
 
     @MockitoBean
     private CatalogClient catalogClient;
+
+    // simule aussi : @WebMvcTest ne charge pas les @Component
+    @MockitoBean
+    private SessionRecorder sessionRecorder;
 
     // un profil valide, dont on remplace UN champ a la fois
     private static String profil(String champ, String valeur) {

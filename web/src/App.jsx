@@ -312,6 +312,12 @@ export default function App() {
 
 
 
+        {/* RG-05 : le visiteur sait ce qui est garde avant d'envoyer (#131) */}
+        <p className="aide">
+          Vos réponses et la première distribution proposée sont enregistrées
+          pour des statistiques, sans rien qui vous identifie.
+        </p>
+
         <button type="submit" disabled={chargement || usages.length === 0}>
           {chargement ? 'Calcul en cours…' : 'Obtenir une recommandation'}
         </button>

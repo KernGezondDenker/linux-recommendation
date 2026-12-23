@@ -3,6 +3,7 @@ package be.linuxreco.recommendation.infrastructure.rest;
 import be.linuxreco.recommendation.domain.ScoringEngine;
 import be.linuxreco.recommendation.domain.UserProfile;
 import be.linuxreco.recommendation.infrastructure.catalog.CatalogClient;
+import be.linuxreco.recommendation.infrastructure.catalog.SessionRecorder;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -18,8 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 // la porte http du moteur.
 //
 // le controleur ne contient AUCUN calcul : il recupere le catalogue,
-// delegue a ScoringEngine, traduit le resultat. l'algorithme reste du
-// java pur, testable sans serveur.
+// delegue a ScoringEngine, confie la trace a SessionRecorder, traduit le
+// resultat. l'algorithme reste du java pur, testable sans serveur.
 //
 // ce service est SANS ETAT : rien n'est conserve entre deux requetes,
 // chaque appel porte toutes les donnees necessaires. du coup on peut en
@@ -29,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class RecommendationController {
 
     private final CatalogClient catalogClient;
+    private final SessionRecorder sessionRecorder;
 
-    public RecommendationController(CatalogClient catalogClient) {
+    public RecommendationController(CatalogClient catalogClient, SessionRecorder sessionRecorder) {
         this.catalogClient = catalogClient;
+        this.sessionRecorder = sessionRecorder;
     }
 
     // POST et pas GET : la requete porte un corps (le profil complet), et
@@ -48,11 +51,22 @@ public class RecommendationController {
 
         var outcome = ScoringEngine.recommend(candidates, profile);
 
+        // l'historique ne retient que la premiere du classement (F7).
+        // l'envoi se fait en arriere-plan et n'echoue jamais ici
+        sessionRecorder.record(profile, firstId(outcome));
+
         return new RecommendationResponse(
             outcome.fallbackApplied(),
             outcome.results().stream()
                 .map(Item::from)
                 .toList());
+    }
+
+    // null si le classement est vide, donc si le catalogue l'est aussi
+    private static Long firstId(ScoringEngine.Recommendation outcome) {
+        return outcome.results().isEmpty()
+                ? null
+                : outcome.results().getFirst().distribution().id();
     }
 
     // le corps de la requete. declare ici plutot que dans son propre
