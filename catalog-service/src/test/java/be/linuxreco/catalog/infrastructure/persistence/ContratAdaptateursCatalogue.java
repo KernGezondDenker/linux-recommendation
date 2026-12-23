@@ -82,15 +82,16 @@ public abstract class ContratAdaptateursCatalogue {
 
     // ---- distributions ----
 
-    // V2 insere cinq distributions, V7 ajoute Xubuntu ; le json de mongo
-    // reprend les memes six
+    // V2 insere cinq distributions, V7 ajoute Xubuntu, V11 huit autres ;
+    // le json de mongo reprend les memes quatorze
     @Test
-    void charge_les_six_distributions_de_reference() {
+    void charge_les_quatorze_distributions_de_reference() {
         assertThat(distributions.findAll())
                 .extracting(Distribution::name)
                 .containsExactlyInAnyOrder("Linux Mint", "Ubuntu Studio",
                         "Fedora Workstation", "CachyOS", "Zorin OS Education",
-                        "Xubuntu");
+                        "Xubuntu", "Ubuntu", "MX Linux", "Bazzite", "Manjaro",
+                        "Debian", "antiX", "Arch Linux", "Gentoo");
     }
 
     // chaque distribution doit porter ses cinq axes : cote mysql par la
@@ -155,15 +156,34 @@ public abstract class ContratAdaptateursCatalogue {
     }
 
     // V6 ajoute is_lightweight (FALSE par defaut), V7 la met a TRUE pour
-    // Xubuntu (registre §2). zero distribution legere : le champ n'est
-    // pas branche (mapping jpa ou DocumentMapper) ; six : la valeur par
-    // defaut a ete prise pour celle de Xubuntu
+    // Xubuntu, V11 pour antiX (registre §2). zero distribution legere : le
+    // champ n'est pas branche (mapping jpa ou DocumentMapper). MX Linux
+    // n'en fait pas partie : le projet se dit "mid-weight"
     @Test
-    void seule_xubuntu_est_legere() {
+    void seules_xubuntu_et_antix_sont_legeres() {
         assertThat(distributions.findAll())
                 .filteredOn(Distribution::isLightweight)
                 .extracting(Distribution::name)
-                .containsExactly("Xubuntu");
+                .containsExactlyInAnyOrder("Xubuntu", "antiX");
+    }
+
+    // avant V11, aucune distribution n'acceptait une machine 32 bits : le
+    // moteur passait toujours par le repli RG-01 (registre §2)
+    @Test
+    void seules_antix_et_gentoo_acceptent_le_32_bits() {
+        assertThat(distributions.findAll())
+                .filteredOn(Distribution::supports32bit)
+                .extracting(Distribution::name)
+                .containsExactlyInAnyOrder("antiX", "Gentoo");
+    }
+
+    // cahier §6.3 : le catalogue couvre les cinq niveaux de difficulte.
+    // avant V11, il n'avait que les niveaux 1 et 3
+    @Test
+    void le_catalogue_couvre_les_cinq_niveaux_de_difficulte() {
+        assertThat(distributions.findAll())
+                .extracting(Distribution::difficultyLevel)
+                .contains(1, 2, 3, 4, 5);
     }
 
     // la fiche du front en fera un lien cliquable. la colonne accepte
@@ -291,7 +311,7 @@ public abstract class ContratAdaptateursCatalogue {
     // a mettre a jour avec chaque migration qui change le catalogue,
     // en meme temps que le json de mongo (DonneesDeReferenceConcordanceTest)
 
-    // GET /api/v1/distributions : les six distributions, tous champs
+    // GET /api/v1/distributions : les quatorze distributions, tous champs
     // et tous poids compris
     @Test
     void l_api_rend_les_distributions_attendues() throws Exception {
