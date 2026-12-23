@@ -104,7 +104,7 @@ export default function AlternativesLogiciels({ api }) {
             <>
               <h3>Alternatives sous Linux</h3>
               <ul>
-                {alternatives.map(a => <li key={a.choisi}>{a.name}</li>)}
+                {alternatives.map(a => <li key={a.id}>{a.name}</li>)}
               </ul>
             </>
           )}
