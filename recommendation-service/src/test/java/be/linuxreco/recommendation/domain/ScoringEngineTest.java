@@ -104,7 +104,7 @@ private static DistributionCandidate fedora() {
                 Set.of("OFFICE", "GAMING"), false);
     }
 
-    /** Exemple du cahier des charges, section 2.3 (v2.11) */
+    /** Exemple du cahier des charges, section 2.3 */
     private static UserProfile creativeProfile() {
         return new UserProfile(8192, 256, 2400, 4, false, true, 2,
                 Set.of("OFFICE", "CREATIVE"), false);
@@ -318,12 +318,14 @@ private static DistributionCandidate fedora() {
     }
 
     @Nested
-    @DisplayName("Exemple complet du cahier des charges v2.11, section 2.3")
+    @DisplayName("Exemple du cahier des charges, section 2.3 : le calcul detaille de six scores")
     class SpecificationExample {
         // Profil commun a tous ces tests (creativeProfile) :
         //   8192 Mo, 256 Go, 2400 MHz, 4 coeurs, GPU NVIDIA, niveau 2,
         //   usages coches : bureautique (OFFICE) + creation (CREATIVE).
-        // Les six distributions passent la phase 1 (filtres).
+        // Chaque test ecrit le calcul a la main. Le tableau complet et le
+        // classement des quatorze distributions sont dans
+        // SpecificationExampleTest, qui lit le vrai catalogue.
         // Normalisation : score final = (brut + 55) / 125 x 100, arrondi
         // (etendue 125 depuis le bonus de legerete, us #170). La case
         // n'est pas cochee : les bruts et le classement ne bougent pas,
@@ -409,44 +411,6 @@ private static DistributionCandidate fedora() {
             var result = ScoringEngine.score(xubuntu(), creativeProfile());
             assertThat(result.rawScore()).isEqualTo(35);
             assertThat(result.finalScore()).isEqualTo(72);
-        }
-
-        // le catalogue dans l'ordre des id. depuis RANKING, cet ordre ne
-        // departage plus rien : rankingIsCorrect le verifie avec une egalite
-        private List<DistributionCandidate> catalogue() {
-            return List.of(linuxMintV23(), ubuntuStudio(), fedora(), cachyOs(), zorin(), xubuntu());
-        }
-
-        @Test
-        @DisplayName("Le classement retient CachyOS, Xubuntu puis Ubuntu Studio")
-        void rankingIsCorrect() {
-            // cachyos est 4e en entree et 1re en sortie : si le moteur ne
-            // triait pas, le test echouerait. Ubuntu Studio et Xubuntu sont
-            // a egalite (brut 35) : Xubuntu passe devant (1024 Mo de RAM
-            // minimale contre 4096), alors qu'elle arrive apres dans la liste
-            var result = ScoringEngine.recommend(catalogue(), creativeProfile()).results();
-
-            assertThat(result)
-                    .extracting(s -> s.distribution().name())
-                    .containsExactly("CachyOS", "Xubuntu", "Ubuntu Studio");
-        }
-
-        @Test
-        @DisplayName("Au niveau 3 : CachyOS 80, Fedora 72, Xubuntu 60 (egalite avec Ubuntu Studio)")
-        void rankingAtSkillLevelThree() {
-            // analyse de sensibilite du §2.3 : meme profil, niveau 3. Xubuntu
-            // et Ubuntu Studio sont a 60 : la regle de departage retient
-            // Xubuntu, la moins exigeante en RAM
-            var niveau3 = new UserProfile(8192, 256, 2400, 4, false, true, 3,
-                    Set.of("OFFICE", "CREATIVE"), false);
-
-            var result = ScoringEngine.recommend(catalogue(), niveau3).results();
-
-            assertThat(result)
-                    .extracting(s -> s.distribution().name() + " " + s.finalScore())
-                    .containsExactly("CachyOS 80", "Fedora Workstation 72", "Xubuntu 60");
-            // l'ecartee a bien le meme score : c'est une egalite, pas un ecart
-            assertThat(ScoringEngine.score(xubuntu(), niveau3).finalScore()).isEqualTo(60);
         }
 
         @Test
@@ -538,9 +502,11 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Case cochee : le bonus fait passer Xubuntu en tete pour le profil du cahier")
+        @DisplayName("Case cochee : le bonus fait passer Xubuntu devant CachyOS")
         void checkedBoxCanChangeRanking() {
-            // profil de l'exemple du cahier, avec la case cochee.
+            // profil de l'exemple du cahier, avec la case cochee, sur six
+            // distributions seulement (le vrai catalogue : voir
+            // SpecificationExampleTest).
             // xubuntu : usage moyenne(4, 3) = 3,5 -> +25 ; competence
             // -10 x |1-2| = -10 ; confort 8192 >= 2048 -> +10 ;
             // pilotes fournis, niveau 2 -> +10 ; legerete -> +10

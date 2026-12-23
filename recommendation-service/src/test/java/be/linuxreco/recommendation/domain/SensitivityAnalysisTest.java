@@ -18,8 +18,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Analyse de sensibilite du classement (NF-06, grille de codage §6, us #113).
@@ -37,14 +35,6 @@ import tools.jackson.databind.json.JsonMapper;
  * puis mettre a jour les nombres ci-dessous ET le document.
  */
 class SensitivityAnalysisTest {
-
-    // la reponse de GET /api/v1/distributions, verifiee par les tests de
-    // catalog-service sur mysql et sur mongo. la lire ici, plutot que de
-    // recopier les notes, evite d'analyser un catalogue perime.
-    // cout assume : ce test a besoin du depot complet, pas seulement de
-    // recommendation-service (c'est le cas en CI et sur nos postes)
-    private static final Path CATALOGUE =
-            Path.of("../catalog-service/src/test/resources/attendu/distributions.json");
 
     private static final Path REPORT = Path.of("target/nf-06-rapport.md");
 
@@ -79,7 +69,7 @@ class SensitivityAnalysisTest {
 
     @BeforeAll
     static void analyse() throws IOException {
-        catalogue = readCatalogue();
+        catalogue = ReferenceCatalogue.read();
         perturbations = perturb(catalogue);
         RepresentativeProfiles.ALL.forEach((id, profile) -> OUTCOMES.put(id, outcome(profile)));
 
@@ -234,20 +224,7 @@ class SensitivityAnalysisTest {
                 d.shipsProprietaryDrivers(), d.supports32bit(), d.isLightweight(), weights);
     }
 
-    // ---- lecture et rapport ----
-
-    private static List<DistributionCandidate> readCatalogue() throws IOException {
-        if (!Files.exists(CATALOGUE)) {
-            throw new AssertionError("catalogue de reference introuvable : " + CATALOGUE.toAbsolutePath().normalize()
-                    + " (ce test se lance depuis recommendation-service, dans le depot complet)");
-        }
-        // le json porte aussi la version, la description et le bureau, dont
-        // le moteur n'a pas l'usage
-        var mapper = JsonMapper.builder()
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .build();
-        return List.of(mapper.readValue(Files.readString(CATALOGUE), DistributionCandidate[].class));
-    }
+    // ---- rapport ----
 
     private static String report() {
         int trials = perturbations.size() * OUTCOMES.size();
