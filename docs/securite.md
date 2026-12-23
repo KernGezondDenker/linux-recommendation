@@ -118,7 +118,6 @@ Classées de la plus gênante à la moins gênante.
 | **Journaux de nginx** : ils contiennent l'adresse IP et l'heure de chaque requête | La base seule est anonyme, mais un administrateur de la VM pourrait rapprocher une session d'une adresse IP par l'heure | Retirer l'adresse IP du format de journal, ou arrondir la date des sessions au jour |
 | **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
 | **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
-| **CI non exigée par le ruleset** de `main` | Une pull request aux tests rouges peut être fusionnée par erreur | Exiger les jobs de `ci.yml` |
 | **Actions GitHub fixées par étiquette** (`@v7`) et non par empreinte | Une étiquette déplacée par un attaquant changerait le code exécuté par la CI | Fixer l'empreinte complète du commit |
 | **Pas de `Content-Security-Policy`** | Si une faille XSS apparaissait, le navigateur ne la limiterait pas | Un en-tête CSP dans `nginx.conf` |
 | **Compte root de MongoDB** utilisé par `catalog-service` | Droits plus larges que nécessaire ; en développement seulement, car la production ne démarre pas MongoDB | Un compte limité à `linux_distro_reco` |
