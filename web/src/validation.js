@@ -26,9 +26,11 @@ export const CHAMPS = [
   },
   {
     nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576,
-    aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre, " +
-          'la taille totale. Exemple\u00A0: «\u00A066,6 Go libres sur 475 Go\u00A0» = 475. ' +
-          'Si elle est en To, multipliez-la par 1024 et arrondissez.',
+    // 1000 et non une conversion exacte : la plus grande exigence du catalogue
+    // est de 35 Go, donc la precision ne change rien au resultat (#227)
+    aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre. " +
+          'Exemple\u00A0: «\u00A066,6 Go libres sur 475 Go\u00A0» = 475. ' +
+          "S'il est en To, écrivez 1000.",
   },
   {
     nom: 'cpuMhz', libelle: 'Fréquence du processeur (MHz)', min: 1, max: 100000,

@@ -58,15 +58,52 @@ export default function ImportDxDiag({ api, onValeurs }) {
 
   return (
     <div className="import-dxdiag">
+      {/* le tutoriel (us #83, tache #84) est AVANT la zone : on le suit dans
+          l'ordre, et la derniere etape mene a la zone. toujours visible, pas
+          dans un <details> : un debutant ne saurait pas qu'il faut l'ouvrir.
+          libelles « entre guillemets » : ceux de Windows en francais */}
+      <div className="tutoriel">
+        <p id="titre-tutoriel">
+          Pour ne pas remplir les champs à la main, vous pouvez coller un rapport DxDiag&nbsp;:
+          un fichier créé par Windows, qui décrit votre ordinateur. Voici comment l'obtenir&nbsp;:
+        </p>
+        <ol aria-labelledby="titre-tutoriel">
+          <li>
+            Appuyez en même temps sur la touche <kbd>Windows</kbd> (celle avec le logo Windows)
+            et sur la touche <kbd>R</kbd>. La petite fenêtre «&nbsp;Exécuter&nbsp;» s'ouvre.
+          </li>
+          <li>
+            Tapez <kbd>dxdiag</kbd>, puis appuyez sur <kbd>Entrée</kbd>. Si Windows propose de
+            vérifier la signature des pilotes, répondez «&nbsp;Oui&nbsp;».
+          </li>
+          <li>
+            Attendez que la barre de progression disparaisse, puis cliquez sur
+            «&nbsp;Enregistrer toutes les informations&nbsp;».
+          </li>
+          <li>
+            Choisissez le Bureau, gardez le nom proposé (DxDiag), puis cliquez sur
+            «&nbsp;Enregistrer&nbsp;».
+          </li>
+          <li>
+            Sur le Bureau, ouvrez le fichier DxDiag d'un double-clic. Appuyez
+            sur <kbd>Ctrl</kbd>+<kbd>A</kbd> pour tout sélectionner, puis
+            sur <kbd>Ctrl</kbd>+<kbd>C</kbd> pour copier.
+          </li>
+          <li>
+            Revenez sur cette page, cliquez dans la zone ci-dessous, appuyez
+            sur <kbd>Ctrl</kbd>+<kbd>V</kbd> pour coller, puis cliquez sur
+            «&nbsp;Remplir les champs&nbsp;».
+          </li>
+        </ol>
+      </div>
+
       <label>
         <span>Rapport DxDiag (facultatif)</span>
         <textarea rows={5} value={texte} aria-describedby="aide-dxdiag"
           onChange={e => setTexte(e.target.value)} />
       </label>
       <p id="aide-dxdiag" className="aide">
-        Pour éviter de remplir les champs à la main&nbsp;: appuyez sur Windows+R, tapez
-        «&nbsp;dxdiag&nbsp;», puis cliquez sur «&nbsp;Enregistrer toutes les informations&nbsp;».
-        Ouvrez le fichier obtenu, copiez tout son contenu et collez-le ici.
+        Les étapes ci-dessus expliquent comment obtenir ce rapport.
         Seules les lignes sur votre matériel sont envoyées, et le rapport n'est pas conservé.
       </p>
       {/* type="button" : sans lui, un bouton place dans un form l'envoie */}
