@@ -30,6 +30,7 @@
 | 2.19 | Dépendances Maven gardées en cache d'une release à l'autre, pour la construction des images et pour l'analyse des dépendances (§9.2) |
 | 2.20 | Chaque recommandation est historisée en arrière-plan (US #129) : tolérance aux pannes (§4.2) et limites (§7.3) |
 | 2.21 | Routes `applications` et `alternatives` disponibles (US #124) : contrat (§4.3) |
+| 2.22 | Écran des alternatives logicielles (US #124) : routes `applications` relayées par nginx (§4.1) |
 | 2.23 | Catalogue de logiciels porté de 10 à 40, chaque cas d'usage couvert (US #124) : données (§6.1), sources au registre (§5.1) |
 
 
@@ -318,7 +319,7 @@ En conséquence, **les cinq descripteurs de la grille de difficulté constituent
 └───────────────────┘
 ```
 
-Ce schéma décrit l'architecture cible. L'interface appelle les deux services, toujours par le relais de nginx : `/api/v1/use-cases` et `/api/v1/distributions` (fiche d'une distribution, F5) vont à `catalog-service`, les autres routes à `recommendation-service`, qui interroge lui-même `catalog-service`. Le navigateur ne voit qu'une seule origine : `catalog-service` n'a donc besoin d'aucune configuration CORS. Seules les routes du catalogue utiles à l'interface sont relayées ; celles du répertoire des logiciels (F6) s'ajouteront de la même façon.
+Ce schéma décrit l'architecture cible. L'interface appelle les deux services, toujours par le relais de nginx : `/api/v1/use-cases`, `/api/v1/distributions` (fiche d'une distribution, F5) et `/api/v1/applications` (répertoire des logiciels, F6) vont à `catalog-service`, les autres routes à `recommendation-service`, qui interroge lui-même `catalog-service`. Le navigateur ne voit qu'une seule origine : `catalog-service` n'a donc besoin d'aucune configuration CORS. Seules les routes du catalogue utiles à l'interface sont relayées.
 
 Trois rôles distincts composent la couche d'interface : **React** est la bibliothèque dans laquelle l'interface est écrite, **Vite** l'outil qui convertit ce code en fichiers interprétables par un navigateur, **nginx** le serveur qui les délivre.
 
