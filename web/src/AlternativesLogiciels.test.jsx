@@ -1,0 +1,86 @@
+// les tests de l'ecran des alternatives (#128). comme pour VoirFiche, fetch
+// est remplace par une fausse fonction : aucun serveur ne tourne
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import AlternativesLogiciels from './AlternativesLogiciels.jsx'
+
+// ce que chaque adresse repond. une adresse absente d'ici repond 404, comme
+// le vrai serveur : une faute dans l'adresse fait donc echouer le test
+const REPONSES = {
+  '/api/v1/applications': [
+    { id: 1, name: 'Microsoft Word' },
+    { id: 3, name: 'Adobe Photoshop' },
+    { id: 7, name: 'GIMP' },
+  ],
+  '/api/v1/applications/1/alternatives': [{ id: 5, name: 'LibreOffice Writer' }],
+  '/api/v1/applications/3/alternatives': [{ id: 7, name: 'GIMP' }, { id: 8, name: 'Krita' }],
+  '/api/v1/applications/7/alternatives': [],
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async url =>
+    url in REPONSES ? Response.json(REPONSES[url]) : Response.json({}, { status: 404 })))
+})
+afterEach(() => vi.unstubAllGlobals())
+
+// ouvre le bloc et rend la liste deroulante, une fois chargee
+async function ouvrir(user) {
+  render(<AlternativesLogiciels api="" />)
+  await user.click(screen.getByRole('button', { name: /alternatives à mes logiciels/ }))
+  return screen.findByLabelText('Votre logiciel')
+}
+
+describe('AlternativesLogiciels', () => {
+  // le critere de la tache #128. on cherche des elements de liste (listitem) :
+  // GIMP est aussi une option du menu deroulant
+  it('affiche les alternatives du logiciel choisi', async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+
+    await user.selectOptions(liste, 'Adobe Photoshop')
+
+    const alternatives = await screen.findAllByRole('listitem')
+    expect(alternatives.map(a => a.textContent)).toEqual(['GIMP', 'Krita'])
+  })
+
+  // une liste vide est une vraie reponse : on le dit, au lieu de ne rien
+  // afficher et de laisser croire a une panne
+  it("le dit quand aucun autre logiciel n'est propose", async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+
+    await user.selectOptions(liste, 'GIMP')
+
+    expect(await screen.findByText(/Aucun autre logiciel/)).toBeInTheDocument()
+  })
+
+  it('previent quand les alternatives ne peuvent pas etre chargees', async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+    // la prochaine reponse du faux serveur sera une panne
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+
+    await user.selectOptions(liste, 'Adobe Photoshop')
+
+    expect(await screen.findByText(/n'ont pas pu être chargées/)).toBeInTheDocument()
+  })
+
+  // Word d'abord, puis Photoshop : la reponse de Word arrive en DERNIER, et
+  // ne doit pas remplacer celle de Photoshop
+  it('ignore une reponse arrivee en retard', async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+    let repondrePourWord
+    fetch.mockReturnValueOnce(new Promise(resolve => { repondrePourWord = resolve }))
+
+    await user.selectOptions(liste, 'Microsoft Word')
+    await user.selectOptions(liste, 'Adobe Photoshop')
+    await screen.findByText('Krita')
+    // act : attend que react ait fini de traiter la reponse
+    await act(async () => repondrePourWord(Response.json([{ id: 5, name: 'LibreOffice Writer' }])))
+
+    expect(screen.queryByText('LibreOffice Writer')).not.toBeInTheDocument()
+    expect(screen.getByText('Krita')).toBeInTheDocument()
+  })
+})

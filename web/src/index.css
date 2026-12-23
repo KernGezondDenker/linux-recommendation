@@ -187,3 +187,18 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
   outline: 3px solid var(--accent-title);
   outline-offset: 2px;
 }
+
+/* #128 : le repertoire des logiciels. ce bloc est pose sur le fond de la
+   page, pas sur une carte : --texte n'y atteint que 1,4:1 de contraste,
+   --accent-title 8,9:1 (4,5:1 exige) */
+.alternatives { color: var(--accent-title); }
+.alternatives label { margin: 1rem 0 0; }
+.alternatives label span { color: inherit; font-weight: 600; }
+.alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+.alternatives ul { margin: 0; padding-left: 1.2rem; }
+
+/* au clavier, on doit toujours voir quel element est actif */
+.alternatives select:focus-visible {
+  outline: 3px solid var(--accent-title);
+  outline-offset: 2px;
+}
