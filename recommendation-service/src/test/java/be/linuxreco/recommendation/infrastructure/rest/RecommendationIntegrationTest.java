@@ -9,12 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import be.linuxreco.recommendation.domain.Reason;
+import be.linuxreco.recommendation.infrastructure.catalog.SessionRecorder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -32,6 +34,11 @@ class RecommendationIntegrationTest {
 
     @Autowired
     private MockRestServiceServer catalogue;
+
+    // ces tests portent sur le classement : l'historisation, simulee,
+    // n'envoie rien au faux catalogue
+    @MockitoBean
+    private SessionRecorder sessionRecorder;
 
     @Test
     void une_distribution_trop_gourmande_est_ecartee_du_classement() throws Exception {

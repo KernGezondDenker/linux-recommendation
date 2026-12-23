@@ -1,5 +1,6 @@
 package be.linuxreco.catalog.infrastructure.rest;
 
+import be.linuxreco.catalog.application.UnknownDistributionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -35,9 +36,18 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
     // qui est le notre. elles tombent dans l'attrape-tout et
     // ressortent en 500, ce qui est correct.
     //
-    // le jour ou une route du catalogue acceptera une entree du
-    // client, c'est @Valid qui s'en chargera, et la classe parente la
-    // traduira en 400.
+    // les entrees du client, elles, passent par @Valid
+    // (SessionController, #130) : la classe parente traduit un refus
+    // en 400.
+
+    // 422 et non 400 : la requete est bien formee, mais elle designe une
+    // distribution qui n'existe pas. l'id vient de l'appelant, le lui
+    // renvoyer ne divulgue rien
+    @ExceptionHandler(UnknownDistributionException.class)
+    public ProblemDetail distributionInconnue(UnknownDistributionException e) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
 
     // tout ce que la classe parente ne traite pas -> 500.
     //

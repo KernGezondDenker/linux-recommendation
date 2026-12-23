@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
+import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
+import VoirFiche from './VoirFiche.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -97,6 +99,10 @@ export default function App() {
   // une modification sur place passerait inapercue
   const majChamp = (nom, valeur) => setForm(p => ({ ...p, [nom]: valeur }))
 
+  // les valeurs lues dans un rapport DxDiag (#82) remplacent celles des memes
+  // champs. les champs absents du rapport ne bougent pas
+  const remplirMateriel = valeurs => setForm(p => ({ ...p, ...valeurs }))
+
   const basculerUsage = code => setForm(p => ({
     ...p,
     selectedUseCases: p.selectedUseCases.includes(code)
@@ -191,6 +197,8 @@ export default function App() {
                 {d.reasons.map((motif, i) => <li key={i}>{motif}</li>)}
               </ul>
 
+              <VoirFiche api={API} id={d.distributionId} nom={d.name} />
+
             </article>
           ))}
         </section>
@@ -250,6 +258,8 @@ export default function App() {
         <fieldset>
           <legend>Votre matériel</legend>
 
+          <ImportDxDiag api={API} onValeurs={remplirMateriel} />
+
           {CHAMPS.map(c => {
             // le message de CE champ, seulement s'il a deja ete quitte.
             // erreurs[c.nom] vaut deja undefined quand le champ est valide
@@ -301,6 +311,12 @@ export default function App() {
         </fieldset>
 
 
+
+        {/* RG-05 : le visiteur sait ce qui est garde avant d'envoyer (#131) */}
+        <p className="aide">
+          Vos réponses et la première distribution proposée sont enregistrées
+          pour des statistiques, sans rien qui vous identifie.
+        </p>
 
         <button type="submit" disabled={chargement || usages.length === 0}>
           {chargement ? 'Calcul en cours…' : 'Obtenir une recommandation'}

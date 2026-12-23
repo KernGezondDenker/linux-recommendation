@@ -24,6 +24,12 @@
 | 2.13 | Revue de sécurité (US #145) : parades du §7.2 vérifiées une à une dans `docs/securite.md` ; mots de passe par défaut retirés de `docker-compose.yml` et limites complétées (§7.3) |
 | 2.14 | Exemple chiffré et analyse de sensibilité (§2.3) recalculés après la migration V8 (poids de Fedora Workstation en jeu et en création, issus du double codage) |
 | 2.15 | Règle de départage des égalités de score par les exigences matérielles minimales (§2.3, phase 3) ; exemple chiffré et analyse de sensibilité recalculés ; piste retirée du §11 |
+| 2.16 | Route `parse-dxdiag` disponible (US #78) : contrat (§4.3) et parade de taille (§7.2) |
+| 2.17 | Route `sessions` disponible (US #129) : contrat (§4.3), contenu exact d'une session (§6.2) |
+| 2.18 | Fiche d'une distribution (US #120) : appels directs de l'interface au catalogue par le relais de nginx, sans CORS dans `catalog-service` (§4.1) |
+| 2.19 | Dépendances Maven gardées en cache d'une release à l'autre, pour la construction des images et pour l'analyse des dépendances (§9.2) |
+| 2.20 | Chaque recommandation est historisée en arrière-plan (US #129) : tolérance aux pannes (§4.2) et limites (§7.3) |
+| 2.21 | Routes `applications` et `alternatives` disponibles (US #124) : contrat (§4.3) |
 
 
 **Documents associés**
@@ -311,7 +317,7 @@ En conséquence, **les cinq descripteurs de la grille de difficulté constituent
 └───────────────────┘
 ```
 
-Ce schéma décrit l'architecture cible. À ce stade, l'interface n'appelle que `recommendation-service`, qui interroge lui-même `catalog-service`. Les appels directs de l'interface au catalogue arriveront avec la fiche de distribution (F5) et le répertoire des logiciels (F6) ; ils exigeront d'autoriser l'origine du front dans `catalog-service`, comme `CorsConfig` le fait déjà dans `recommendation-service` (§7.2).
+Ce schéma décrit l'architecture cible. L'interface appelle les deux services, toujours par le relais de nginx : `/api/v1/use-cases` et `/api/v1/distributions` (fiche d'une distribution, F5) vont à `catalog-service`, les autres routes à `recommendation-service`, qui interroge lui-même `catalog-service`. Le navigateur ne voit qu'une seule origine : `catalog-service` n'a donc besoin d'aucune configuration CORS. Seules les routes du catalogue utiles à l'interface sont relayées ; celles du répertoire des logiciels (F6) s'ajouteront de la même façon.
 
 Trois rôles distincts composent la couche d'interface : **React** est la bibliothèque dans laquelle l'interface est écrite, **Vite** l'outil qui convertit ce code en fichiers interprétables par un navigateur, **nginx** le serveur qui les délivre.
 
@@ -320,6 +326,8 @@ Trois rôles distincts composent la couche d'interface : **React** est la biblio
 **`catalog-service`** — Détient le catalogue et **l'exclusivité de l'accès à la base de données**. Il expose les distributions, les cas d'usage, les applications et leurs alternatives, et persiste les sessions de recommandation.
 
 **`recommendation-service`** — Applique l'algorithme de scoring et analyse les rapports DxDiag. Il est **entièrement sans état** : il ne conserve rien en mémoire entre deux requêtes, chaque appel contenant l'intégralité des données nécessaires. Il interroge `catalog-service` en HTTP et ne possède aucune connexion à la base.
+
+**L'historisation ne bloque jamais la recommandation.** Après chaque calcul, `recommendation-service` confie l'envoi de la session à un autre fil d'exécution et répond aussitôt au visiteur. Si `catalog-service` refuse, tarde ou ne répond pas, un avertissement est journalisé et la session est perdue : une statistique manquante est préférable à une recommandation manquante. La file d'attente est limitée à cent envois et chaque appel à cinq secondes, pour qu'une panne prolongée ne sature pas le service.
 
 Les deux services sont empaquetés séparément, versionnés séparément et peuvent s'exécuter sur deux machines distinctes, conformément à la consigne.
 
@@ -335,9 +343,9 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 |---|---|---|---|
 | GET | `/api/v1/distributions` | Distributions et leurs exigences | Disponible |
 | GET | `/api/v1/use-cases` | Cas d'usage du questionnaire | Disponible |
-| GET | `/api/v1/applications` | Logiciels référencés | À venir |
-| GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | À venir |
-| POST | `/api/v1/sessions` | Historisation d'une recommandation | À venir |
+| GET | `/api/v1/applications` | Logiciels référencés | Disponible |
+| GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | Disponible |
+| POST | `/api/v1/sessions` | Historisation d'une recommandation | Disponible |
 | GET | `/actuator/health` | Sonde de santé | Disponible |
 
 **`recommendation-service`**
@@ -345,7 +353,7 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 | Méthode | Route | Rôle | État |
 |---|---|---|---|
 | POST | `/api/v1/recommendations` | Calcule et retourne le classement | Disponible |
-| POST | `/api/v1/hardware/parse-dxdiag` | Extrait la configuration d'un rapport DxDiag | À venir |
+| POST | `/api/v1/hardware/parse-dxdiag` | Extrait la configuration d'un rapport DxDiag | Disponible |
 | GET | `/actuator/health` | Sonde de santé | Disponible |
 
 Le segment `v1` désigne la **version du contrat d'interface**, et non une base de données ni un numéro de version du logiciel. Il autorise la publication ultérieure d'un `/api/v2` incompatible tout en laissant fonctionner les clients existants pendant la transition.
@@ -530,6 +538,14 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Réponses du questionnaire en JSON.** La colonne `recommendation_session.answers` est de type `JSON`. Le questionnaire évoluera au fil des sprints ; figer chaque question en colonne imposerait une migration de schéma à chaque ajout, pour une donnée exploitée uniquement en analyse.
 
+**Une session anonyme par construction (RG-05).** Une session contient un identifiant tiré au hasard, une date (UTC, à la seconde), les réponses du formulaire et la distribution classée première. Trois choix :
+
+- **Une liste fermée de champs.** La route n'enregistre que les neuf réponses connues ; tout autre champ reçu est ignoré. Ajouter une question demande d'ajouter un champ dans le code, mais aucune migration.
+- **Aucun texte libre.** Les cas d'usage sont les seules chaînes de caractères : seuls les codes présents dans `use_case` sont gardés.
+- **Aucun lien entre deux sessions.** Ni compte, ni cookie, ni adresse IP : rien ne permet de rattacher deux recommandations à un même visiteur.
+
+Une distribution inconnue est refusée (réponse 422) par le service et non par la seule clé étrangère : MongoDB n'en possède pas, et les deux bases doivent répondre de la même façon. Côté MongoDB, les sessions sont les documents de la collection `recommendation_sessions`.
+
 **Codes et libellés distincts.** Les tables de référence portent un `code` stable, manipulé par le code Java, et un `label` affiché, susceptible d'évoluer. Comparer sur le libellé exposerait à une rupture silencieuse le jour d'une reformulation ; comparer sur l'identifiant technique produirait un code illisible et dépendant de l'ordre d'insertion.
 
 **Colonnes nullables pour les exigences non publiées.** Lorsqu'un projet ne documente pas une exigence minimale, la colonne vaut `NULL` et le filtre correspondant est neutralisé (§2.3). Ces colonnes sont donc déclarées `Integer` et non `int` côté Java : un `int` aurait silencieusement converti l'absence de donnée en zéro.
@@ -575,7 +591,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 | Injection SQL | Paramètres d'API | Requêtes paramétrées via Spring Data ; aucune concaténation de chaîne dans une requête |
 | Injection XSS | Affichage des saisies | React échappe par défaut ; usage de `dangerouslySetInnerHTML` **proscrit** |
 | Valeurs d'entrée aberrantes | Formulaire | Contraintes `@Min` / `@Max` sur le contrat d'entrée, validées par `@Valid` avant tout traitement métier ; la validation du navigateur est un confort, celle du serveur la garantie |
-| Déni de service par charge utile | DxDiag volumineux | Prévu avec la route `parse-dxdiag` : limite de taille de requête (64 Ko) ; extraction par expressions régulières sur quelques champs ; aucun stockage du texte brut |
+| Déni de service par charge utile | DxDiag volumineux | Requête limitée à 64 Ko par nginx et par le service (réponse 413) ; extraction par expressions régulières bornées sur quelques champs ; texte brut ni stocké ni journalisé |
 | Fuite de secrets | Identifiants en dépôt | Secrets en variables d'environnement et GitHub Secrets ; `.gitignore` couvrant les fichiers locaux |
 | Requêtes inter-origines non maîtrisées | CORS | Origine du front autorisée nommément ; jamais `*` |
 | Exposition de la base | Réseau | MySQL et MongoDB sans port publié vers l'hôte ; joignables uniquement depuis le réseau interne Docker |
@@ -588,7 +604,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
@@ -649,6 +665,8 @@ Push / PR ──► compilation Maven
 Chaque image porte le numéro de version de son service, issu de release-please, l'empreinte du commit et l'étiquette `latest`. L'exigence de deux images versionnées est ainsi dépassée.
 
 **Chaîne de publication.** Les images sont publiées sur Docker Hub, sous le compte du projet. Le workflow `release-please.yml` appelle `publish.yml` pour chaque service dont une release vient d'être créée. Un tag posé par release-please ne peut pas déclencher lui-même un autre workflow (restriction de GitHub sur le jeton `GITHUB_TOKEN`), d'où cet appel direct. Avant toute publication, `release-please.yml` lance une seule fois `ci.yml` (tests des deux services Java et construction du front) : un échec bloque toutes les publications et le déploiement. Le job de tests de `publish.yml` ne sert plus qu'aux pull requests et aux publications manuelles. L'authentification utilise un jeton d'accès Docker Hub limité à la lecture et à l'écriture, transmis explicitement au seul workflow qui en a besoin ; le nom du compte, public, est une variable de dépôt. Chaque service suit sa propre version, et la pile de production fixe une variable par image (`CATALOG_VERSION`, `RECOMMENDATION_VERSION`, `WEB_VERSION`). Une publication manuelle reste possible depuis l'onglet *Actions* (`workflow_dispatch`), à lancer depuis le tag de la release pour que l'image corresponde au code de la version. NF-08 est satisfait : chaque version déployée correspond à une release GitHub et à une image portant le même numéro.
+
+**Dépendances en cache.** Maven Central limite le nombre de requêtes par adresse IP (réponse 429), et les machines de GitHub partagent les leurs. Une release ne doit donc rien retélécharger inutilement. release-please modifie la version du projet dans `pom.xml`, ce qui invalidait la couche Docker des dépendances à chaque release. Une étape préparatoire du `Dockerfile` des deux services Java fixe donc cette version à `0.0.0` avant le téléchargement ; le vrai `pom.xml` n'est copié qu'ensuite, et le `.jar` garde sa vraie version. La couche est refaite si le `pom.xml` change ailleurs, si l'image Maven change, ou si GitHub a supprimé le cache (7 jours sans lecture). L'analyse des dépendances (`submit-maven`) a son propre cache, car son plugin ne figure pas dans celui des tests.
 
 **Historique.** Jusqu'à la version 2.6 de ce document, les images étaient publiées sur GitHub Container Registry, sous `ghcr.io/kerngezonddenker`. La release `catalog-service-v0.2.0`, antérieure à la chaîne de publication, n'a pas d'image.
 

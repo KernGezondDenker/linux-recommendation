@@ -38,7 +38,7 @@ legend { padding: 0 .5rem; font-weight: 600; color: var(--accent-title); }
 label { display: block; margin-bottom: .9rem; font-size: .92rem; }
 label span { display: block; margin-bottom: .3rem; color: var(--attenue); }
 
-input[type="number"], select {
+input[type="number"], select, textarea {
   width: 100%;
   padding: .55rem .7rem;
   border-radius: 7px;
@@ -47,6 +47,27 @@ input[type="number"], select {
   color: var(--texte);
   font-size: .95rem;
 }
+
+/* #82 : la zone ou coller le rapport DxDiag. police a chasse fixe : les
+   etiquettes du rapport sont alignees par des espaces */
+textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
+
+.import-dxdiag { margin-bottom: 1.4rem; }
+.import-dxdiag label { margin-bottom: 0; }
+.import-dxdiag button { margin-top: .7rem; }
+
+/* memes couleurs que .avertissement : des points a verifier, pas une erreur */
+.bilan {
+  margin-top: .7rem;
+  padding: .75rem 1rem;
+  border-left: 4px solid #b45309;
+  border-radius: 8px;
+  background: #fff4ce;
+  color: #5c3c00;
+  font-size: .92rem;
+}
+.bilan p { margin: 0; }
+.bilan p + p { margin-top: .5rem; }
 
 .cases label { display: flex; align-items: center; gap: .55rem; margin-bottom: .55rem; }
 .cases input { width: auto; }
@@ -132,3 +153,37 @@ input[aria-invalid="true"] { border-color: #ffb4b4; }
 /* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
    case. la marge haute negative rattrape celle de .cases label */
 .cases .aide { margin: -.3rem 0 .9rem 1.8rem; }
+
+/* #123 : la fiche d'une distribution. la regle generale « button » prend
+   toute la largeur : ici le bouton est secondaire, il suit son texte */
+.voir-fiche {
+  width: auto;
+  margin-top: .9rem;
+  padding: .5rem .9rem;
+  font-size: .9rem;
+}
+
+/* --accent-title : 5,2:1 de contraste sur --carte. la couleur heritee,
+   --texte, n'atteint que 2,4:1 (4,5:1 exige) */
+.fiche {
+  margin-top: .9rem;
+  padding-top: .9rem;
+  border-top: 1px solid var(--accent-title);
+  color: var(--accent-title);
+  font-size: .92rem;
+}
+.fiche p { margin: 0 0 .8rem; }
+.fiche dl { margin: 0 0 .9rem; }
+
+/* intitule et valeur cote a cote. sur un telephone, flex-wrap fait passer
+   la valeur a la ligne */
+.fiche dl > div { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: .2rem 0; }
+.fiche dt { flex: 0 0 16rem; font-weight: 600; }
+.fiche dd { margin: 0; }
+.fiche a { color: inherit; font-weight: 600; }
+
+/* au clavier, on doit toujours voir quel element est actif */
+.voir-fiche:focus-visible, .fiche a:focus-visible {
+  outline: 3px solid var(--accent-title);
+  outline-offset: 2px;
+}

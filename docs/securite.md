@@ -4,10 +4,12 @@ Ce document rend compte de la revue de sécurité du projet (US #145). Le
 cahier des charges (§7) annonce les parades ; ici, chacune est vérifiée
 dans le code ou sur la pile en marche.
 
-**En bref.** L'application n'a ni compte, ni donnée personnelle, ni
-écriture en base depuis le web : sa surface d'attaque est petite. Les onze
+**En bref.** L'application n'a ni compte, ni donnée personnelle, et sa
+seule écriture en base est une trace anonyme de chaque recommandation
+(US #129) : sa surface d'attaque est petite. Les onze
 risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
-pendant la revue ; un ne s'applique pas encore. Les principales limites
+pendant la revue ; un quatrième, lié au rapport DxDiag, a été traité avec
+l'arrivée de cette route (#80). Les principales limites
 restantes sont l'absence de HTTPS et de limitation de débit.
 
 ## Surface d'attaque
@@ -16,14 +18,19 @@ En production, trois entrées sont accessibles depuis Internet.
 
 | Entrée | Qui peut l'atteindre | Ce qui la protège |
 |---|---|---|
-| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
+| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases`, `/api/v1/distributions` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
 | Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
 | La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
 
-La seule donnée envoyée par un visiteur est le formulaire, reçu par
-`POST /api/v1/recommendations`. Elle sert au calcul puis disparaît : rien
-n'est enregistré. L'import DxDiag, cité au §7.1 du cahier, n'existe pas
-encore.
+Un visiteur envoie deux choses : le formulaire, reçu par
+`POST /api/v1/recommendations`, et, s'il le souhaite, un rapport DxDiag,
+reçu par `POST /api/v1/hardware/parse-dxdiag` (US #78). Le rapport n'est
+jamais enregistré (RG-04). Les réponses du formulaire le sont depuis la
+US #129, sans rien qui identifie le visiteur (RG-05) : `SessionController`
+n'accepte qu'une liste fermée de champs bornés, et `SessionService` ne garde
+que les cas d'usage connus du catalogue. nginx ne relaie pas
+`POST /api/v1/sessions` vers `catalog-service` : le navigateur ne peut pas
+appeler cette route directement.
 
 ## Vérification des risques du §7.2
 
@@ -39,10 +46,10 @@ tous repris ici.
 
 | # | Risque | Verdict | Preuve |
 |---|---|---|---|
-| 1 | Injection SQL | Traité | Deux requêtes écrites à la main dans tout le dépôt : `SpringDataDistributionRepository` (constante, sans paramètre) et `SpringDataApplicationRepository` (paramètre nommé `:applicationId`). Aucune route de `catalog-service` ne lit de paramètre |
-| 2 | Injection XSS | Traité | `git grep dangerouslySetInnerHTML -- web` ne trouve rien ; tout l'affichage de `App.jsx` passe par React, qui échappe le texte |
+| 1 | Injection SQL | Traité | Deux requêtes écrites à la main dans tout le dépôt : `SpringDataDistributionRepository` (constante, sans paramètre) et `SpringDataApplicationRepository` (paramètre nommé `:applicationId`). `GET /api/v1/applications/{id}/alternatives` (#126) ne reçoit qu'un identifiant, converti en `Long` : tout autre texte répond 400 (`ApplicationControllerTest`). Seule route de `catalog-service` à recevoir un corps de requête, `POST /api/v1/sessions` (#130) le valide par `@Valid` et l'enregistre par le `save()` de Spring Data, sans requête écrite à la main |
+| 2 | Injection XSS | Traité | `git grep dangerouslySetInnerHTML -- web` ne trouve rien ; tout l'affichage passe par React, qui échappe le texte. React 18 ne bloque pas une adresse `javascript:` dans un lien : ceux de la fiche viennent des migrations, jamais d'un visiteur, et `ContratAdaptateursCatalogue` exige qu'ils commencent par `https://` |
 | 3 | Valeurs d'entrée aberrantes | **Corrigé (#146)** | `RecommendationController.Request` et `SecuriteHttpTest` : chaque borne, un cran trop loin, répond 400 sans appel au catalogue |
-| 4 | Déni de service par charge utile (DxDiag) | **Sans objet** | La route `parse-dxdiag` n'existe pas : la parade de 64 Ko est prévue, pas écrite. Aujourd'hui, nginx refuse tout corps de plus de 1 Mo, sa valeur par défaut (mesuré : 413 pour 21 Mo) |
+| 4 | Déni de service par charge utile (DxDiag) | **Traité (#80)** | Sans objet lors de la revue, la route n'existant pas. Depuis : `HardwareController` lit au plus 64 Ko et un octet, et `nginx.conf` applique la même limite. `HardwareControllerTest` : 64 Ko acceptés, 65 Ko refusés par un 413, texte du rapport absent des journaux (RG-04). Le front n'envoie que les lignes utiles (`web/src/dxdiag.js`) : le nom du PC ne quitte pas le navigateur |
 | 5 | Fuite de secrets | **Corrigé (#147)** | Scan de l'historique ci-dessous ; aucun mot de passe par défaut dans les deux fichiers Compose ; `.env` exclu par `.gitignore` |
 | 6 | Requêtes inter-origines | Traité | `CorsConfig` nomme une seule origine ; `SecuriteHttpTest` : le front est accepté, une autre origine reçoit 403 |
 | 7 | Exposition de la base | Traité | Aucun `ports:` pour `mysql` ni `mongo`. Mesuré depuis l'hôte : 3306 et 27017 fermés ; en production, 80 est le seul port ouvert de la pile |
@@ -107,6 +114,8 @@ Classées de la plus gênante à la moins gênante.
 |---|---|---|
 | **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un nom de domaine et un certificat Let's Encrypt |
 | **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
+| **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | Sans limitation de débit, un script peut aussi remplir le disque et fausser les statistiques | `limit_req`, puis une purge des sessions anciennes |
+| **Journaux de nginx** : ils contiennent l'adresse IP et l'heure de chaque requête | La base seule est anonyme, mais un administrateur de la VM pourrait rapprocher une session d'une adresse IP par l'heure | Retirer l'adresse IP du format de journal, ou arrondir la date des sessions au jour |
 | **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
 | **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
 | **Actions GitHub fixées par étiquette** (`@v7`) et non par empreinte | Une étiquette déplacée par un attaquant changerait le code exécuté par la CI | Fixer l'empreinte complète du commit |

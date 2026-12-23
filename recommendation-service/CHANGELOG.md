@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.4.0...recommendation-service-v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** historiser chaque recommandation sans bloquer ([#131](https://github.com/KernGezondDenker/linux-recommendation/issues/131)) ([#118](https://github.com/KernGezondDenker/linux-recommendation/issues/118)) ([7d893f6](https://github.com/KernGezondDenker/linux-recommendation/commit/7d893f68b524267e6ea558a5359ea3f8e592de47))
+
+## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.3.0...recommendation-service-v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** exposer la lecture DxDiag, limitee a 64 Ko ([#80](https://github.com/KernGezondDenker/linux-recommendation/issues/80)) ([#111](https://github.com/KernGezondDenker/linux-recommendation/issues/111)) ([f1aa870](https://github.com/KernGezondDenker/linux-recommendation/commit/f1aa8702b265268da8da25fd05f88698cb082478))
+* **reco:** lire le materiel dans un rapport DxDiag ([#79](https://github.com/KernGezondDenker/linux-recommendation/issues/79)) ([#109](https://github.com/KernGezondDenker/linux-recommendation/issues/109)) ([6af99f4](https://github.com/KernGezondDenker/linux-recommendation/commit/6af99f4ac6b4304d57295dc4587886bf810f8f53))
+
+## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.2.0...recommendation-service-v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **reco:** departager les egalites de score par les exigences materielles ([#199](https://github.com/KernGezondDenker/linux-recommendation/issues/199)) ([#106](https://github.com/KernGezondDenker/linux-recommendation/issues/106)) ([32b623a](https://github.com/KernGezondDenker/linux-recommendation/commit/32b623a6a264b4ba7a378c077008f73fc7f8faf1))
+
+
+### Bug Fixes
+
+* **db:** corriger les poids de fedora workstation issus du double codage ([#198](https://github.com/KernGezondDenker/linux-recommendation/issues/198)) ([#105](https://github.com/KernGezondDenker/linux-recommendation/issues/105)) ([459ccd8](https://github.com/KernGezondDenker/linux-recommendation/commit/459ccd8f9b31a9630b5087dd035ee729373d0305))
+* **reco:** appliquer les parades du cahier au service ([#146](https://github.com/KernGezondDenker/linux-recommendation/issues/146)) ([#101](https://github.com/KernGezondDenker/linux-recommendation/issues/101)) ([df19813](https://github.com/KernGezondDenker/linux-recommendation/commit/df19813881c2c95ee48d8f65ab277edefc781a6c))
+
 ## [0.2.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.1.3...recommendation-service-v0.2.0) (2026-12-21)
 
 

@@ -1,9 +1,12 @@
 package be.linuxreco.recommendation.infrastructure.catalog;
 
 import be.linuxreco.recommendation.domain.DistributionCandidate;
+import be.linuxreco.recommendation.domain.UserProfile;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -83,5 +86,44 @@ public class CatalogClient {
         }
 
         return List.of(body).stream().map(CatalogDistribution::toDomain).toList();
+    }
+
+    // la forme json de POST /api/v1/sessions (#130). les champs sont
+    // recopies un par un : une donnee ajoutee plus tard a UserProfile ne
+    // partira pas dans l'historique sans qu'on l'ait decide (RG-05)
+    private record CatalogSession(Answers answers, Long recommendedDistributionId) {
+
+        private record Answers(
+                int ramMb,
+                int storageGb,
+                int cpuMhz,
+                int cpuCores,
+                boolean is32bitOnly,
+                boolean hasProprietaryGpu,
+                int skillLevel,
+                Set<String> selectedUseCases,
+                boolean prefersLightweight
+        ) {
+        }
+
+        static CatalogSession from(UserProfile p, Long recommendedDistributionId) {
+            return new CatalogSession(
+                    new Answers(p.ramMb(), p.storageGb(), p.cpuMhz(), p.cpuCores(),
+                            p.is32bitOnly(), p.hasProprietaryGpu(), p.skillLevel(),
+                            p.selectedUseCases(), p.prefersLightweight()),
+                    recommendedDistributionId);
+        }
+    }
+
+    // enregistre une recommandation. leve une exception si catalog-service
+    // refuse ou ne repond pas : c'est SessionRecorder qui decide de la
+    // tolerer
+    public void saveSession(UserProfile profile, Long recommendedDistributionId) {
+        restClient.post()
+                .uri("/api/v1/sessions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(CatalogSession.from(profile, recommendedDistributionId))
+                .retrieve()
+                .toBodilessEntity();
     }
 }

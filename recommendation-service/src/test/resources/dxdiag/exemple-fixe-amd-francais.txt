@@ -1,0 +1,27 @@
+------------------
+System Information
+------------------
+      Time of this report: 1/1/2026, 12:00:00
+             Machine name: PC-EXEMPLE
+         Operating System: Windows 10 Famille 64 bits (10.0, build 19045) (19041.vb_release.191206-1406)
+                 Language: French (Regional Setting: French)
+                Processor: AMD Ryzen 5 3600 6-Core Processor               (12 CPUs), ~3.6GHz
+                   Memory: 8192MB RAM
+      Available OS Memory: 8118MB RAM
+
+---------------
+Display Devices
+---------------
+           Card name: AMD Radeon RX 580 Series
+        Manufacturer: Advanced Micro Devices, Inc.
+
+------------------------
+Disk & DVD/CD-ROM Drives
+------------------------
+      Drive: C:
+ Free Space: 100.0 GB
+Total Space: 232.3 GB
+File System: NTFS
+
+      Drive: E:
+      Model: Exemple DVD

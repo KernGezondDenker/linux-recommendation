@@ -47,8 +47,8 @@ public class ApplicationService {
      *
      * l'alternative aurait ete de lever une exception dediee. elle sera
      * preferable le jour ou plusieurs appelants auront besoin du meme
-     * traitement ; pour un seul controleur a venir, une classe
-     * d'exception de plus ne paie pas encore.
+     * traitement ; pour un seul controleur, une classe d'exception de
+     * plus ne paie pas encore.
      */
     public Optional<List<Application>> findAlternatives(Long applicationId) {
 

@@ -24,13 +24,17 @@ class DocumentMapperTest {
     @Test
     @DisplayName("traduit une distribution champ par champ, poids compris")
     void distribution_complete() {
-        var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", "Cinnamon",
+        var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", "https://linuxmint.com/", "Cinnamon",
                 2048, 4096, 20, null, null, 1, false, false, true,
                 Map.of("OFFICE", 5, "GAMING", 2));
 
         Distribution d = DocumentMapper.toDomain(doc);
 
         assertEquals("Linux Mint", d.name());
+        // le lien et le bureau sont deux String voisins : les inverser
+        // dans le mappeur compilerait. on verifie donc les deux
+        assertEquals("https://linuxmint.com/", d.websiteUrl());
+        assertEquals("Cinnamon", d.desktopEnvironment());
         assertEquals(2048, d.minRamMb());
         assertEquals(null, d.minCpuMhz());
         assertEquals(5, d.useCaseWeights().get("OFFICE"));
@@ -44,7 +48,7 @@ class DocumentMapperTest {
     @Test
     @DisplayName("des poids absents deviennent une map vide")
     void poids_absents() {
-        var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", "Cinnamon",
+        var doc = new DistributionDocument(1L, "Linux Mint", "22.3", "desc", null, "Cinnamon",
                 2048, 4096, 20, null, null, 1, false, false, false,
                 null);
 

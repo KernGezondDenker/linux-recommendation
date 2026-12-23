@@ -26,7 +26,7 @@ class DistributionControllerTest {
 
     private static Distribution unExemple() {
         return new Distribution(
-                1L, "Linux Mint", "22", "une description", "Cinnamon",
+                1L, "Linux Mint", "22", "une description", "https://linuxmint.com/", "Cinnamon",
                 2048, 4096, 20, 1000, 2,
                 1, true, true, true, Map.of("OFFICE", 5));
     }
@@ -74,5 +74,16 @@ class DistributionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].isLightweight").value(true))
                 .andExpect(jsonPath("$[0].lightweight").doesNotExist());
+    }
+
+    // le lien doit sortir de l'api sous ce nom exact : la fiche du front
+    // (F5) le lira. un autre nom donnerait undefined, sans aucune erreur
+    @Test
+    void la_route_expose_le_lien_officiel() throws Exception {
+        when(service.findAll()).thenReturn(List.of(unExemple()));
+
+        mockMvc.perform(get("/api/v1/distributions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].websiteUrl").value("https://linuxmint.com/"));
     }
 }

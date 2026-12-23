@@ -1,0 +1,48 @@
+------------------
+System Information
+------------------
+      Time of this report: 1/1/2026, 12:00:00
+             Machine name: PC-EXEMPLE
+               Machine Id: {00000000-0000-0000-0000-000000000000}
+         Operating System: Windows 11 Home 64-bit (10.0, Build 26100) (26100.ge_release.240331-1435)
+                 Language: English (Regional Setting: English)
+      System Manufacturer: Exemple
+             System Model: Exemple
+                Processor: 12th Gen Intel(R) Core(TM) i7-12700H (20 CPUs), ~2.3GHz
+                   Memory: 16384MB RAM
+      Available OS Memory: 16068MB RAM
+                Page File: 9000MB used, 9000MB available
+
+---------------
+Display Devices
+---------------
+           Card name: Intel(R) Iris(R) Xe Graphics
+        Manufacturer: Intel Corporation
+      Display Memory: 8161 MB
+    Dedicated Memory: 128 MB
+
+           Card name: NVIDIA GeForce RTX 3060 Laptop GPU
+        Manufacturer: NVIDIA
+      Display Memory: 13980 MB
+    Dedicated Memory: 5996 MB
+
+------------------------
+Disk & DVD/CD-ROM Drives
+------------------------
+      Drive: C:
+ Free Space: 66.6 GB
+Total Space: 475.7 GB
+File System: NTFS
+      Model: Exemple SSD
+
+      Drive: D:
+ Free Space: 500.0 GB
+Total Space: 931.5 GB
+File System: NTFS
+      Model: Exemple HDD
+
+--------------
+System Devices
+--------------
+     Name: Exemple
+Device ID: EXEMPLE
