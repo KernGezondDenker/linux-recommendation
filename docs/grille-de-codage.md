@@ -44,8 +44,8 @@ Critère général : quelle compétence technique l'usage courant de cette distr
 | Note | Descripteur (également proposé à l'utilisateur) | Critères observables |
 |---|---|---|
 | **1** | Je n'ai jamais rien installé moi-même | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; installation de logiciels par une logithèque graphique ; mises à jour par notification ; aucune commande nécessaire pour un usage courant |
-| **2** | Je sais installer un programme et modifier des réglages | Idem niveau 1, mais une opération courante peut nécessiter l'ajout d'un dépôt ou une commande ponctuelle documentée |
-| **3** | Je suis à l'aise avec mon système, j'ai déjà tapé des commandes | Installation graphique, mais configuration post-installation attendue (dépôts tiers, codecs, pilotes) ; la documentation officielle suppose des notions de terminal |
+| **2** | Je sais installer un logiciel (une application) et modifier des réglages | Idem niveau 1, mais une opération courante peut nécessiter l'ajout d'un dépôt ou une commande ponctuelle documentée |
+| **3** | Je suis à l'aise avec mon système, j'ai déjà tapé des commandes dans un terminal | Installation graphique, mais configuration post-installation attendue (dépôts tiers, codecs, pilotes) ; la documentation officielle suppose des notions de terminal |
 | **4** | Je configure mon système moi-même | L'installation impose des choix techniques (partitionnement manuel, sélection de l'environnement de bureau) ; le terminal est nécessaire régulièrement |
 | **5** | Je sais assembler et administrer un système Linux | Installation en ligne de commande ; le système est assemblé composant par composant ; la documentation suppose la compréhension du fonctionnement interne du système |
 
