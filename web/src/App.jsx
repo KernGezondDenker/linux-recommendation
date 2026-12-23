@@ -298,7 +298,6 @@ export default function App() {
                 </label>
               ))}
             </div>
-
           </div>
 
           {/* #176 : rangee dans « Votre profil » et non dans « Votre materiel » :

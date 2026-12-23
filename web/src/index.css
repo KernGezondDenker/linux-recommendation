@@ -36,7 +36,7 @@
 
 body {
   margin: 0;
-  background: var(--fond);
+background: var(--accent-clair);
   color: var(--texte);
   line-height: 1.55;
 }
@@ -148,7 +148,6 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 /* l'intitule « Vos usages » : seul span enfant direct de .cases,
    donc le selecteur > suffit a le distinguer de ceux des labels */
 .cases > span { display: block; margin-bottom: .4rem; color: var(--attenue); font-size: .92rem; }
-
 
 /* #239 : les usages en tuiles. « .cases » devant .tuile, sinon la regle
    « .cases label », plus precise, garderait la main */

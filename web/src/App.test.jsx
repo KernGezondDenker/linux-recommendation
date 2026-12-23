@@ -58,7 +58,7 @@ describe('affichage du formulaire', () => {
   // et le visiteur sait ou il en est (#239)
   it('numerote les deux etapes du formulaire', async () => {
     await afficher()
-    expect(screen.getByRole('group', { name: '1. Votre profil'})).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '1. Votre profil' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: '2. Votre matériel' })).toBeInTheDocument()
   })
 })
