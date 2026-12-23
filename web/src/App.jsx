@@ -4,6 +4,7 @@ import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
+import IconeUsage from './IconeUsage.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -292,6 +293,7 @@ export default function App() {
                   <input type="checkbox"
                     checked={form.selectedUseCases.includes(u.code)}
                     onChange={() => basculerUsage(u.code)} />
+                  <IconeUsage code={u.code} />
                   <span>{u.label}</span>
                 </label>
               ))}

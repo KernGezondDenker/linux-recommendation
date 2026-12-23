@@ -169,6 +169,19 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .tuile input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
 .cases .tuile:hover { border-color: var(--accent); }
 
+/* un trait sans remplissage, de la couleur du site. flex: none, sinon un
+   libelle long ecraserait l'icone sur un telephone */
+.icone {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* la couleur n'est jamais le seul signe (NF-04) : la case est cochee, le
    texte passe en gras et la bordure s'epaissit. box-shadow et non une bordure
    de 2px, qui decalerait le contenu a chaque clic */
