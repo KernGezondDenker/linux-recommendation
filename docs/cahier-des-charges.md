@@ -35,6 +35,7 @@
 | 2.24 | Logiciels absents de Linux signalés à l'écran (US #124) ; disponibilité par distribution non affichée, choix expliqué (§6.2) |
 | 2.25 | Motif d'usage détaillé (US #225) : une phrase par note de la grille au lieu d'une phrase unique, calcul inchangé (§2.3) |
 | 2.26 | Catalogue porté de 6 à 14 distributions (US #181) : liste retenue, distributions écartées et volumétrie (§6.3, §11), données (§2.3, §6.2) |
+| 2.27 | Exemple chiffré recalculé sur les 14 distributions (US #181) : classement complet, profils de niveau 5 et 32 bits, limite du repli RG-01 (§2.3) |
 
 
 **Documents associés**
@@ -212,35 +213,69 @@ Les trois meilleurs résultats sont retournés, accompagnés de la liste des cri
 
 **Motif d'usage.** Quand le critère d'usage contribue au score, l'interface nomme chaque usage coché et dit à quel point la distribution le couvre, d'après sa note dans la grille de codage (§4.5) : « Bien adaptée pour : bureautique. », « Pas adaptée pour : usage scolaire. ». Une phrase unique fondée sur la moyenne pouvait annoncer comme adapté un usage noté 1. Seul le texte change : le score et le classement sont les mêmes. Il est produit par `UsageFormatter`, hors du moteur.
 
-**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. L'exemple porte sur le catalogue de six distributions antérieur à la migration V11 ; il sera recalculé sur les quatorze (tâche #184). Les six passent la phase 1.
+**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. Les quatorze distributions du catalogue passent la phase 1.
 
-| | Ubuntu Studio | CachyOS | Zorin OS Education | Linux Mint | Fedora Workstation | Xubuntu |
-|---|---|---|---|---|---|---|
-| Usage | (4,5−1)/4 × 40 = **+35** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (3,5−1)/4 × 40 = **+25** |
-| Compétence | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** |
-| Confort matériel | 0 *(recommandé : 16384)* | **+10** | 0 *(non publié)* | 0 *(non publié)* | **+10** | **+10** |
-| Pilotes | **+10** | **+10** | **+10** | **−15** | **−15** | **+10** |
-| Légèreté *(case non cochée)* | 0 | 0 | 0 | 0 | 0 | 0 |
-| Score brut | **35** | **40** | **25** | **5** | **10** | **35** |
-| **Score final** | **72** | **76** | **64** | **48** | **52** | **72** |
+Le calcul complet des trois premières :
 
-Les trois résultats retournés sont donc CachyOS, Xubuntu et Ubuntu Studio. Les deux dernières sont à égalité (72) : Xubuntu passe devant, car elle demande 1 024 Mo de RAM contre 4 096 (phase 3). Zorin OS Education est quatrième, Fedora Workstation cinquième et Linux Mint sixième, sans effet sur les résultats retournés.
+| | Manjaro | CachyOS | Xubuntu |
+|---|---|---|---|
+| Usage | (4−1)/4 × 40 = **+30** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** |
+| Compétence | −10 × \|2−2\| = **0** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** |
+| Confort matériel | 8192 ≥ 4096 : **+10** | 8192 ≥ 8192 : **+10** | 8192 ≥ 2048 : **+10** |
+| Pilotes | fournis : **+10** | fournis : **+10** | fournis : **+10** |
+| Légèreté *(case non cochée)* | 0 | 0 | 0 |
+| Score brut | **50** | **40** | **35** |
+| **Score final** | (50+55)/125 × 100 = **84** | (40+55)/125 × 100 = **76** | (35+55)/125 × 100 = **72** |
 
-**Le même profil, case de légèreté cochée.** Seule Xubuntu est légère : elle seule gagne 10 points, les cinq autres scores ne bougent pas.
+Le classement entier :
+
+| Rang | Distribution | Usage | Compétence | Confort | Pilotes | Score brut | Score final |
+|---|---|---|---|---|---|---|---|
+| 1 | **Manjaro** | +30 | 0 | +10 | +10 | 50 | **84** |
+| 2 | **CachyOS** | +30 | −10 | +10 | +10 | 40 | **76** |
+| 3 | **Xubuntu** | +25 | −10 | +10 | +10 | 35 | **72** |
+| 4 | Ubuntu Studio | +35 | −10 | 0 | +10 | 35 | 72 |
+| 5 | Bazzite | +25 | 0 | 0 | +10 | 35 | 72 |
+| 6 | Ubuntu | +30 | −10 | 0 | +10 | 30 | 68 |
+| 7 | Zorin OS Education | +25 | −10 | 0 | +10 | 25 | 64 |
+| 8 | MX Linux | +25 | 0 | +10 | −15 | 20 | 60 |
+| 9 | Arch Linux | +20 | −20 | 0 | +10 | 10 | 52 |
+| 10 | Fedora Workstation | +25 | −10 | +10 | −15 | 10 | 52 |
+| 11 | antiX | +20 | −10 | +10 | −15 | 5 | 48 |
+| 12 | Linux Mint | +30 | −10 | 0 | −15 | 5 | 48 |
+| 13 | Debian | +25 | −20 | +10 | −15 | 0 | 44 |
+| 14 | Gentoo | +20 | −30 | 0 | −15 | −25 | 24 |
+
+Les trois résultats retournés sont donc Manjaro, CachyOS et Xubuntu. Trois distributions sont à égalité pour la troisième place (72) : Xubuntu passe devant, car elle demande 1 024 Mo de RAM contre 4 096 pour Ubuntu Studio et 8 192 pour Bazzite (phase 3).
+
+Avec les six distributions antérieures à la migration V11, les trois résultats étaient CachyOS, Xubuntu et Ubuntu Studio. Leurs scores n'ont pas changé : Manjaro s'est placée devant, parce qu'elle est la seule à réunir une difficulté égale au niveau déclaré, les pilotes fournis et une mémoire recommandée atteinte.
+
+**Le même profil, case de légèreté cochée.** Seules Xubuntu et antiX sont légères : elles gagnent 10 points, les douze autres scores ne bougent pas.
 
 | | Score brut | Score final | Rang |
 |---|---|---|---|
-| Xubuntu | 35 + 10 = **45** | **80** | 1 *(2ᵉ à égalité sans la case)* |
-| CachyOS | **40** | **76** | 2 |
-| Ubuntu Studio | **35** | **72** | 3 |
+| Manjaro | **50** | **84** | 1 |
+| Xubuntu | 35 + 10 = **45** | **80** | 2 *(3ᵉ sans la case)* |
+| CachyOS | **40** | **76** | 3 |
 
-Xubuntu passe devant CachyOS, dont elle n'était séparée que de 5 points : le souhait départage deux distributions proches, ce qui est le rôle attendu du critère.
+Xubuntu passe devant CachyOS, dont elle n'était séparée que de 5 points, mais pas devant Manjaro, qui en avait 15 d'avance : le souhait départage des distributions proches, sans renverser les autres critères. antiX passe de 48 à 56 et reste hors des trois résultats.
 
-Les chiffres des deux tableaux sont vérifiés par `ScoringEngineTest`. Ils reposent sur les poids en base après la migration V8, qui a appliqué à Fedora Workstation le contrôle par double codage (registre des attributions, §4) : en création, 3 au lieu de 2, ce qui porte son score de 48 à 52 dans cet exemple sans modifier les trois résultats retournés.
+**Un profil avancé et une machine 32 bits.** Deux profils que le catalogue ne savait pas servir avant V11 :
 
-**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que sixième et dernière, derrière Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
+| Profil | Résultats |
+|---|---|
+| Niveau 5, développement, 16 384 Mo de RAM, sans carte NVIDIA | Debian (68), Fedora Workstation (68), Gentoo (68) |
+| Niveau 1, bureautique, machine 32 bits de 1 024 Mo, case de légèreté cochée | antiX (60), Gentoo (28) |
 
-**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (72), cinquième au niveau 2, puis de Xubuntu (60), à égalité avec Ubuntu Studio. Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. L'égalité de la troisième place est tranchée par la règle de départage (phase 3) : Xubuntu demande moins de RAM. Avant cette règle, l'ordre du catalogue tranchait, et Ubuntu Studio était présentée pour la seule raison qu'elle précédait Xubuntu dans la base.
+Le premier profil illustre la règle de départage : à égalité, l'ordre suit la RAM minimale (1 024, 4 096, puis non publiée). Le second ne reçoit que deux résultats, parce que seules antiX et Gentoo acceptent une machine 32 bits.
+
+**Limite : le repli RG-01 ne se déclenche plus.** Gentoo ne publie aucune exigence et accepte le 32 bits : elle passe donc la phase 1 sur toute machine, et la liste des distributions compatibles n'est jamais vide. Sur une machine 32 bits de moins de 512 Mo, un débutant reçoit Gentoo seule (28), avec le motif « Demande plus d'aisance que le niveau que vous avez indiqué. », mais sans l'avertissement prévu par RG-01. La règle reste dans le code et ses tests, pour un catalogue sans Gentoo.
+
+Les chiffres de cette section sont vérifiés par `SpecificationExampleTest`, qui lit le vrai catalogue : une migration qui les change fait échouer la CI.
+
+**Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que douzième sur quatorze, derrière Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
+
+**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (80), suivie de Fedora Workstation (72), dixième au niveau 2, puis de Manjaro (72). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Fedora Workstation et Manjaro sont à égalité ; la seconde ne publie pas de RAM minimale, et une exigence non publiée passe en dernier (phase 3).
 
 **Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 47 essais sur 1 260 (3,7 %) changent les trois distributions recommandées, contre 78 avant la règle de départage. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 1 essai. Une erreur sur la difficulté est six fois plus risquée qu'une erreur sur un poids d'usage (14 % des essais contre 2 %). Les égalités à la troisième place concernent cinq profils sur vingt ; la règle de départage les tranche, en faveur de la distribution la moins exigeante. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`. Ces nombres portent eux aussi sur les six distributions antérieures à V11 ; la mesure est à refaire (tâche #223).
 

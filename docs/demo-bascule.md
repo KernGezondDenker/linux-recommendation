@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File .\docs\demo-bascule.ps1
 | 1. MySQL | `profil actif annonce par Spring : mysql` | « L'application tourne sur MySQL, une base relationnelle. Le script relève trois réponses de l'API : le catalogue, les cas d'usage et une recommandation. » |
 | 2. Bascule | seul `catalog-service` est recréé, les autres conteneurs restent en marche | « Je change une seule variable d'environnement. L'image est la même : rien n'est recompilé. » |
 | 3. MongoDB | `profil actif annonce par Spring : mongo` | « Ce n'est pas le script qui l'affirme : ce profil est lu dans les logs du service. » |
-| 4. Comparaison | trois lignes vertes, puis la durée | « 145 valeurs comparées une par une, aucune différence. » |
+| 4. Comparaison | trois lignes vertes, puis la durée | « Toutes les valeurs sont comparées une par une, aucune différence. » (le script en affiche le nombre) |
 | 5. Le site | la page web, pendant la pause du script | « Voici le site complet, qui lit maintenant MongoDB. » |
 | 6. Retour | touche Entrée, puis `Retour au profil mysql.` | « La pile revient à son état habituel, même si une étape avait échoué. » |
 
@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File .\docs\demo-bascule.ps1
 script : 8192 Mo de mémoire, 256 Go de stockage, processeur à 3000 MHz et
 4 cœurs, carte NVIDIA, niveau débutant, usages bureautique et scolaire,
 système léger. Résultat attendu : Xubuntu (88), Zorin OS Education (80),
-Ubuntu Studio (68).
+Ubuntu (72).
 
 Pour montrer que rien n'a été modifié, `git status` répond toujours
 « nothing to commit ».
