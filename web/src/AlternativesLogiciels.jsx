@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
 
+// ce qu'on dit de chaque logiciel, selon sa disponibilite sous Linux. les
+// cles sont les valeurs de linuxAvailability rendues par le catalogue
+const MESSAGES = {
+  NONE: "Ce logiciel n'existe pas sous Linux.",
+  ALL_DISTROS: 'Ce logiciel existe sous Linux : vous pouvez le garder.',
+  DISTRO_SPECIFIC: "Disponible sous Linux, mais l'installation dépend de la distribution.",
+}
+
 /**
  * Le repertoire des logiciels et de leurs alternatives (US-07, tache #128).
  *
@@ -62,6 +70,10 @@ export default function AlternativesLogiciels({ api }) {
     }
   }
 
+  // le logiciel choisi, en entier. un select rend du TEXTE ('3') et l'id du
+  // catalogue est un NOMBRE (3) : sans conversion, === ne trouve jamais rien
+  const logiciel = logiciels?.find(l => l.id === Number(choisi))
+
   return (
     <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
@@ -91,6 +103,14 @@ export default function AlternativesLogiciels({ api }) {
           sans que l'utilisateur ait a le chercher */}
       {ouvert && logiciels && (
         <div aria-live="polite">
+          {/* la reponse a la premiere question du visiteur : puis-je le garder ?
+              seule la mauvaise nouvelle est encadree : si tout l'etait, plus
+              rien ne se remarquerait */}
+          {logiciel && (
+            <p className={logiciel.linuxAvailability === 'NONE' ? 'avertissement' : undefined}>
+              {MESSAGES[logiciel.linuxAvailability]}
+            </p>
+          )}
           {erreurAlternatives && (
             <p className="erreur">
               Les alternatives n'ont pas pu être chargées. Choisissez un autre
