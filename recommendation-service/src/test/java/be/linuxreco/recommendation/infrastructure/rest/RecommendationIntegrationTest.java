@@ -76,7 +76,7 @@ class RecommendationIntegrationTest {
                .andExpect(jsonPath("$.results.length()").value(1))
                .andExpect(jsonPath("$.results[0].name").value("Legere"))
                .andExpect(jsonPath("$.results[0].reasons").isArray())
-               .andExpect(jsonPath("$.results[0].reasons", hasItem(ReasonFormatter.toText(Reason.USAGE_MATCH))))
+               .andExpect(jsonPath("$.results[0].reasons", hasItem("Bien adaptée pour : bureautique.")))
                .andExpect(jsonPath("$.results[0].reasons", not(hasItem("USAGE_MATCH"))));
 
         // le faux catalogue a bien ete appele, une fois

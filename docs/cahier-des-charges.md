@@ -33,6 +33,7 @@
 | 2.22 | Écran des alternatives logicielles (US #124) : routes `applications` relayées par nginx (§4.1) |
 | 2.23 | Catalogue de logiciels porté de 10 à 40, chaque cas d'usage couvert (US #124) : données (§6.1), sources au registre (§5.1) |
 | 2.24 | Logiciels absents de Linux signalés à l'écran (US #124) ; disponibilité par distribution non affichée, choix expliqué (§6.2) |
+| 2.25 | Motif d'usage détaillé (US #225) : une phrase par note de la grille au lieu d'une phrase unique, calcul inchangé (§2.3) |
 
 
 **Documents associés**
@@ -207,6 +208,8 @@ Cette transformation est affine et croissante : elle **ne modifie aucun classeme
 Le minimum correspond à 0 (usage) − 40 (compétence) + 0 (confort) − 15 (pilotes) + 0 (légèreté), le maximum à 40 + 0 + 10 + 10 + 10. Avant l'ajout du critère de légèreté, le maximum était de +60 et l'étendue de 115 points : à score brut égal, le score affiché est donc légèrement plus bas qu'auparavant, sans effet sur l'ordre. Conséquence à connaître : un score de 100 suppose que tous les bonus s'appliquent. Un utilisateur qui ne coche pas la case de légèreté ne peut pas dépasser 92, soit (60 + 55) / 125.
 
 Les trois meilleurs résultats sont retournés, accompagnés de la liste des critères ayant effectivement contribué à leur score (RG-03). Un critère ne produit un motif que lorsqu'il porte une information. Les critères dont l'échelle commence à zéro — usage, confort matériel, légèreté — restent muets quand leur contribution est nulle : il n'y a rien à annoncer à l'utilisateur. Le critère d'écart de compétence a l'échelle inverse, de −40 à 0 : une valeur nulle y signifie une correspondance exacte entre la difficulté de la distribution et le niveau déclaré, soit l'information la plus favorable du barème. Elle produit donc un motif. Le motif de légèreté, « Un système léger et réactif, comme vous l'avez demandé. », n'apparaît ainsi que lorsque le bonus est accordé.
+
+**Motif d'usage.** Quand le critère d'usage contribue au score, l'interface nomme chaque usage coché et dit à quel point la distribution le couvre, d'après sa note dans la grille de codage (§4.5) : « Bien adaptée pour : bureautique. », « Pas adaptée pour : usage scolaire. ». Une phrase unique fondée sur la moyenne pouvait annoncer comme adapté un usage noté 1. Seul le texte change : le score et le classement sont les mêmes. Il est produit par `UsageFormatter`, hors du moteur.
 
 **Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. Les six distributions du catalogue passent la phase 1.
 
