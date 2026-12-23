@@ -32,6 +32,7 @@
 | 2.21 | Routes `applications` et `alternatives` disponibles (US #124) : contrat (§4.3) |
 | 2.22 | Écran des alternatives logicielles (US #124) : routes `applications` relayées par nginx (§4.1) |
 | 2.23 | Catalogue de logiciels porté de 10 à 40, chaque cas d'usage couvert (US #124) : données (§6.1), sources au registre (§5.1) |
+| 2.24 | Logiciels absents de Linux signalés à l'écran (US #124) ; disponibilité par distribution non affichée, choix expliqué (§6.2) |
 
 
 **Documents associés**
@@ -536,7 +537,7 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Alternatives logicielles modélisées par auto-relation.** Le besoin relie un logiciel à un autre logiciel (Word → LibreOffice Writer), non un logiciel à une distribution.
 
-**Disponibilité par distribution.** La table `application_availability` traite le cas, soulevé lors de la présentation intermédiaire, d'un logiciel ou d'un pilote disponible sous Linux mais pas sur toutes les distributions. Un booléen `available_on_linux` porté par l'application seule ne pouvait pas l'exprimer.
+**Disponibilité par distribution.** La table `application_availability` traite le cas, soulevé lors de la présentation intermédiaire, d'un logiciel ou d'un pilote disponible sous Linux mais pas sur toutes les distributions. Un booléen `available_on_linux` porté par l'application seule ne pouvait pas l'exprimer. Ces données sont en base pour les six distributions, mais l'interface ne les affiche pas : un seul logiciel du catalogue est concerné, le pilote NVIDIA. L'écran indique seulement que son installation dépend de la distribution.
 
 **Réponses du questionnaire en JSON.** La colonne `recommendation_session.answers` est de type `JSON`. Le questionnaire évoluera au fil des sprints ; figer chaque question en colonne imposerait une migration de schéma à chaque ajout, pour une donnée exploitée uniquement en analyse.
 
