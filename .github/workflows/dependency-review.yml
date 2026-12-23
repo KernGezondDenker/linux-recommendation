@@ -34,18 +34,21 @@ jobs:
           java-version: '21'
 
       - name: Restaurer le cache Maven
-        # Lecture seule, voulue : ce job ne télécharge que les POM, pas les plugins
-        # de test. S'il écrivait le cache en premier, la clé (calculée sur le
-        # seul pom.xml) resterait figée sur un cache incomplet et les tests
-        # retéléchargeraient tout depuis Maven Central (erreurs 429 / 403).
-        # Pas d'étape save : c'est ci.yml qui écrit ce cache (#195).
+        id: cache-restore
+        # Cache propre à ce job (#233) : le plugin depgraph n'est utilisé que
+        # par lui, il ne se trouve donc jamais dans le cache des tests (ci.yml).
+        # Clé distincte, voulue : en écrivant sous celle de ci.yml, ce job
+        # pourrait la figer sur un cache sans les plugins de test (#195).
+        # Dernière clé de repli : le cache des tests, pour partir d'une base
+        # déjà remplie tant que celui-ci n'existe pas.
         uses: actions/cache/restore@v6
         with:
           path: |
             ~/.m2/repository
             ~/.m2/wrapper/dists
-          key: maven-${{ runner.os }}-${{ matrix.service }}-${{ hashFiles(format('{0}/pom.xml', matrix.service)) }}
+          key: maven-submit-${{ runner.os }}-${{ matrix.service }}-${{ hashFiles(format('{0}/pom.xml', matrix.service)) }}
           restore-keys: |
+            maven-submit-${{ runner.os }}-${{ matrix.service }}-
             maven-${{ runner.os }}-${{ matrix.service }}-
 
       - name: Soumettre le graphe Maven
@@ -53,6 +56,18 @@ jobs:
         with:
           directory: ${{ github.workspace }}/${{ matrix.service }}
           correlator: ${{ github.job }}-${{ matrix.service }}
+
+      - name: Enregistrer le cache Maven
+        # Seulement sur main : une PR ne doit pas consommer de quota de cache.
+        # Placée après la soumission : si elle échoue, rien n'est enregistré,
+        # et un cache incomplet ne reste pas figé sous cette clé.
+        if: github.event_name == 'push' && steps.cache-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper/dists
+          key: ${{ steps.cache-restore.outputs.cache-primary-key }}
 
   dependency-review:
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
