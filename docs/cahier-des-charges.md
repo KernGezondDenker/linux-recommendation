@@ -29,6 +29,7 @@
 | 2.18 | Fiche d'une distribution (US #120) : appels directs de l'interface au catalogue par le relais de nginx, sans CORS dans `catalog-service` (§4.1) |
 | 2.19 | Dépendances Maven gardées en cache d'une release à l'autre, pour la construction des images et pour l'analyse des dépendances (§9.2) |
 | 2.20 | Chaque recommandation est historisée en arrière-plan (US #129) : tolérance aux pannes (§4.2) et limites (§7.3) |
+| 2.21 | Routes `applications` et `alternatives` disponibles (US #124) : contrat (§4.3) |
 
 
 **Documents associés**
@@ -342,8 +343,8 @@ Les deux services sont empaquetés séparément, versionnés séparément et peu
 |---|---|---|---|
 | GET | `/api/v1/distributions` | Distributions et leurs exigences | Disponible |
 | GET | `/api/v1/use-cases` | Cas d'usage du questionnaire | Disponible |
-| GET | `/api/v1/applications` | Logiciels référencés | À venir |
-| GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | À venir |
+| GET | `/api/v1/applications` | Logiciels référencés | Disponible |
+| GET | `/api/v1/applications/{id}/alternatives` | Alternatives Linux d'un logiciel | Disponible |
 | POST | `/api/v1/sessions` | Historisation d'une recommandation | Disponible |
 | GET | `/actuator/health` | Sonde de santé | Disponible |
 

@@ -310,6 +310,15 @@ public abstract class ContratAdaptateursCatalogue {
                 .andExpect(content().json(lireAttendu("cas-d-usage.json"), JsonCompareMode.LENIENT));
     }
 
+    // GET /api/v1/applications : les dix logiciels, windows et linux.
+    // les alternatives sont verifiees plus haut, au niveau du port
+    @Test
+    void l_api_rend_les_logiciels_attendus() throws Exception {
+        mockMvc.perform(get("/api/v1/applications"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(lireAttendu("applications.json"), JsonCompareMode.LENIENT));
+    }
+
     // ---- historique des recommandations (#132) ----
 
     // POST /api/v1/sessions, puis relecture DIRECTE dans la base : aucune

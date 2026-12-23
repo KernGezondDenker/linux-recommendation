@@ -8,8 +8,8 @@ import java.util.Optional;
 /**
  * le port des logiciels et de leurs alternatives.
  *
- * deux methodes servent les deux routes prevues au §4.3 du cahier des
- * charges (marquees "a venir") ; findById est un outil interne.
+ * deux methodes servent les deux routes du §4.3 du cahier des charges,
+ * exposees par ApplicationController ; findById est un outil interne.
  */
 public interface ApplicationRepository {
 
