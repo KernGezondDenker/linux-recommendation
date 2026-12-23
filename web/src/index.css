@@ -36,7 +36,7 @@
 
 body {
   margin: 0;
-background: var(--accent-clair);
+  background: var(--fond);
   color: var(--texte);
   line-height: 1.55;
 }
@@ -89,7 +89,7 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
   gap: .8rem;
   margin-top: 0;
   border: 1px solid var(--accent);
-  background: var(--fond);
+  background: var(--accent-clair);
   color: var(--accent);
   text-align: left;
 }
