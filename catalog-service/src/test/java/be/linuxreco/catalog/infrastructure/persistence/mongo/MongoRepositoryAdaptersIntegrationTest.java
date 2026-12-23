@@ -41,7 +41,7 @@ class MongoRepositoryAdaptersIntegrationTest extends ContratAdaptateursCatalogue
     void relancer_le_chargeur_ne_duplique_rien() throws Exception {
         chargeur.run(null);
 
-        assertThat(distributions.findAll()).hasSize(6);
+        assertThat(distributions.findAll()).hasSize(14);
         assertThat(useCases.findAll()).hasSize(5);
         assertThat(applications.findAll()).hasSize(40);
     }

@@ -188,7 +188,7 @@ La colonne « critère déclenchant » n'est pas un espace de rédaction libre :
 
 Le registre est tenu dans `docs/registre-des-attributions.md` : un tableau de difficulté (une ligne par distribution : note, critère déclenchant, fait observé, source) et une matrice de pertinence (une note par couple distribution × cas d'usage, sur les cinq axes du §4.1).
 
-Quinze distributions et cinq cas d'usage produisent septante-cinq notes. Les justifier toutes conduirait à les bâcler. Ne sont donc justifiées que trois catégories de cases :
+Quatorze distributions et cinq cas d'usage produisent septante notes. Les justifier toutes conduirait à les bâcler. Ne sont donc justifiées que trois catégories de cases :
 
 - **les notes 5**, les plus sourçables — le projet annonce lui-même sa vocation — et les plus influentes sur le score ;
 - **les notes 1**, une affirmation d'impraticabilité appelant une preuve ;

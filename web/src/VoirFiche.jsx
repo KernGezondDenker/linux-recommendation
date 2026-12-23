@@ -6,7 +6,7 @@ import FicheDistribution from './FicheDistribution.jsx'
  *
  * Il charge le catalogue au premier clic seulement : la plupart des
  * visiteurs n'ouvriront pas toutes les fiches. l'api rend toute la liste
- * (six distributions), on y cherche la notre par son id.
+ * (quatorze distributions), on y cherche la notre par son id.
  *
  * @param {{ api: string, id: number, nom: string }} props
  */

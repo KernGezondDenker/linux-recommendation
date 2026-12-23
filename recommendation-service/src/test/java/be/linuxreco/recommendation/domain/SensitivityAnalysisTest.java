@@ -93,26 +93,26 @@ class SensitivityAnalysisTest {
 
     @ParameterizedTest(name = "{0} : {1} changement(s) du trio, {2} changement(s) d''ordre")
     @CsvSource({
-            "P01,  5,  1",
-            "P02,  4,  3",
-            "P03,  0,  5",
-            "P04,  0,  3",
-            "P05,  0,  3",
-            "P06,  2, 11",
-            "P07,  1, 10",
-            "P08,  1,  3",
-            "P09,  3,  3",
-            "P10, 10,  5",
-            "P11,  3,  8",
-            "P12,  4,  5",
-            "P13,  0,  7",
-            "P14,  4,  0",
-            "P15,  0,  4",
-            "P16,  3,  0",
-            "P17,  0, 11",
-            "P18,  1,  0",
-            "P19,  6,  5",
-            "P20,  0,  4"
+            "P01,  9,  5",
+            "P02,  9,  1",
+            "P03,  9,  3",
+            "P04,  7,  1",
+            "P05,  0,  0",
+            "P06, 20,  5",
+            "P07,  8,  8",
+            "P08,  2,  8",
+            "P09,  0,  6",
+            "P10, 13,  4",
+            "P11, 13,  9",
+            "P12, 10,  5",
+            "P13,  4,  7",
+            "P14, 11,  3",
+            "P15, 14,  5",
+            "P16,  6,  2",
+            "P17, 18,  5",
+            "P18,  9,  9",
+            "P19, 11,  3",
+            "P20, 10,  2"
     })
     void everyProfileMatchesTheDocumentedResult(String id, int expectedChanges, int expectedReorderings) {
         var outcome = OUTCOMES.get(id);
