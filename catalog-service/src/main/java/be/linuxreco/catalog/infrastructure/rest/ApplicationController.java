@@ -8,6 +8,9 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
 
 // la porte http des logiciels et de leurs alternatives (US-07, §4.3).
 //
@@ -30,6 +33,26 @@ public class ApplicationController {
     @GetMapping
     public List<Item> findAll() {
         return service.findAll().stream()
+                .map(Item::from)
+                .toList();
+    }
+
+    // GET /api/v1/applications/{id}/alternatives
+    //
+    // deux absences differentes (voir ApplicationService) :
+    //   logiciel inconnu         -> 404
+    //   logiciel sans alternative -> 200 avec une liste vide
+    // les confondre ferait passer une mauvaise adresse pour une vraie
+    // absence d'equivalent.
+    //
+    // le message ne contient que l'id envoye par l'appelant : il ne
+    // divulgue rien
+    @GetMapping("/{id}/alternatives")
+    public List<Item> findAlternatives(@PathVariable Long id) {
+        return service.findAlternatives(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "logiciel inconnu : " + id))
+                .stream()
                 .map(Item::from)
                 .toList();
     }
