@@ -1,0 +1,12 @@
+[
+  { "id": 1, "name": "Microsoft Word", "category": "Bureautique", "linuxAvailability": "NONE" },
+  { "id": 2, "name": "Microsoft Excel", "category": "Bureautique", "linuxAvailability": "NONE" },
+  { "id": 3, "name": "Adobe Photoshop", "category": "Graphisme", "linuxAvailability": "NONE" },
+  { "id": 4, "name": "Adobe Premiere Pro", "category": "Video", "linuxAvailability": "NONE" },
+  { "id": 5, "name": "LibreOffice Writer", "category": "Bureautique", "linuxAvailability": "ALL_DISTROS" },
+  { "id": 6, "name": "LibreOffice Calc", "category": "Bureautique", "linuxAvailability": "ALL_DISTROS" },
+  { "id": 7, "name": "GIMP", "category": "Graphisme", "linuxAvailability": "ALL_DISTROS" },
+  { "id": 8, "name": "Krita", "category": "Graphisme", "linuxAvailability": "ALL_DISTROS" },
+  { "id": 9, "name": "Kdenlive", "category": "Video", "linuxAvailability": "ALL_DISTROS" },
+  { "id": 10, "name": "Pilote graphique NVIDIA proprietaire", "category": "Pilote", "linuxAvailability": "DISTRO_SPECIFIC" }
+]
