@@ -24,8 +24,8 @@ const API = import.meta.env.VITE_RECOMMENDATION_URL ?? ''
 // toute modification de l'une doit etre repercutee sur l'autre (CDC §2.5)
 const NIVEAUX = [
   "Je n'ai jamais rien installé moi-même",
-  'Je sais installer un programme et modifier des réglages',
-  "Je suis à l'aise avec mon système, j'ai déjà tapé des commandes",
+  'Je sais installer un logiciel (une application) et modifier des réglages',
+  "Je suis à l'aise avec mon système, j'ai déjà tapé des commandes dans un terminal",
   'Je configure mon système moi-même',
   'Je sais assembler et administrer un système Linux',
 ]
@@ -244,9 +244,10 @@ export default function App() {
               DANS le label : l'etiquette lui est associee sans id, un clic sur
               le texte coche la case, et la barre d'espace la bascule au
               clavier (NF-04), comme les autres cases du formulaire.
-              son propre intitule, sinon elle passe pour un sixieme usage */}
+              son propre intitule, sinon elle passe pour un sixieme usage. il dit
+              ce que la case apporte : « votre souhait » n'a pas ete compris (#227) */}
           <div className="cases">
-            <span>Votre souhait</span>
+            <span>Priorité à la rapidité (facultatif)</span>
             <label>
               <input type="checkbox" checked={form.prefersLightweight}
                 onChange={e => majChamp('prefersLightweight', e.target.checked)} />
