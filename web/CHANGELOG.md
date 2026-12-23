@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.7.0...web-v0.8.0) (2026-12-23)
+
+
+### Features
+
+* **web:** afficher les alternatives Linux d'un logiciel ([#128](https://github.com/KernGezondDenker/linux-recommendation/issues/128)) ([#123](https://github.com/KernGezondDenker/linux-recommendation/issues/123)) ([cf61abb](https://github.com/KernGezondDenker/linux-recommendation/commit/cf61abbaa5589d792f5ddb41d9c98866d0c22403))
+* **web:** signaler les logiciels sans version Linux ([#127](https://github.com/KernGezondDenker/linux-recommendation/issues/127)) ([#126](https://github.com/KernGezondDenker/linux-recommendation/issues/126)) ([b11f1ab](https://github.com/KernGezondDenker/linux-recommendation/commit/b11f1ab712a948a7da1e4031262c2aac07b4c6b4))
+
 ## [0.7.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.6.0...web-v0.7.0) (2026-12-23)
 
 
