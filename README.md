@@ -462,7 +462,8 @@ Implémentés et exposés : le catalogue des distributions
 (`GET /api/v1/use-cases`) et le moteur de recommandation
 (`POST /api/v1/recommendations`), de la base de données jusqu'à l'interface.
 Le matériel peut aussi être lu dans un rapport DxDiag collé dans le formulaire
-(`POST /api/v1/hardware/parse-dxdiag`, 64 Ko au maximum).
+(`POST /api/v1/hardware/parse-dxdiag`, 64 Ko au maximum) ; un tutoriel, au-dessus
+de la zone de collage, explique comment obtenir ce rapport.
 Chaque recommandation est enregistrée de façon anonyme par `catalog-service`
 (`POST /api/v1/sessions`, route interne) ; si cet enregistrement échoue, la
 recommandation est rendue quand même.
