@@ -9,13 +9,15 @@ import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 // le vrai serveur : une faute dans l'adresse fait donc echouer le test
 const REPONSES = {
   '/api/v1/applications': [
-    { id: 1, name: 'Microsoft Word' },
-    { id: 3, name: 'Adobe Photoshop' },
-    { id: 7, name: 'GIMP' },
+    { id: 1, name: 'Microsoft Word', linuxAvailability: 'NONE' },
+    { id: 3, name: 'Adobe Photoshop', linuxAvailability: 'NONE' },
+    { id: 7, name: 'GIMP', linuxAvailability: 'ALL_DISTROS' },
+    { id: 10, name: 'Pilote NVIDIA', linuxAvailability: 'DISTRO_SPECIFIC' },
   ],
   '/api/v1/applications/1/alternatives': [{ id: 5, name: 'LibreOffice Writer' }],
   '/api/v1/applications/3/alternatives': [{ id: 7, name: 'GIMP' }, { id: 8, name: 'Krita' }],
   '/api/v1/applications/7/alternatives': [],
+  '/api/v1/applications/10/alternatives': [],
 }
 
 beforeEach(() => {
@@ -83,4 +85,33 @@ describe('AlternativesLogiciels', () => {
     expect(screen.queryByText('LibreOffice Writer')).not.toBeInTheDocument()
     expect(screen.getByText('Krita')).toBeInTheDocument()
   })
+
+  // #127 : une phrase par valeur de linuxAvailability. it.each lance le meme
+  // test une fois par ligne, %s est remplace par le nom du logiciel
+  it.each([
+    ['Microsoft Word', /n'existe pas sous Linux/],
+    ['GIMP', /vous pouvez le garder/],
+    ['Pilote NVIDIA', /dépend de la distribution/],
+  ])('dit si %s existe sous Linux', async (nom, message) => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+
+    await user.selectOptions(liste, nom)
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
+  // le critere de la tache #127. on verifie aussi l'inverse : un encadre
+  // present partout ne mettrait plus rien en evidence
+  it('encadre seulement les logiciels absents de Linux', async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+
+    await user.selectOptions(liste, 'Microsoft Word')
+    expect(await screen.findByText(/n'existe pas sous Linux/)).toHaveClass('avertissement')
+
+    await user.selectOptions(liste, 'GIMP')
+    expect(await screen.findByText(/vous pouvez le garder/)).not.toHaveClass('avertissement')
+  })
+
 })
