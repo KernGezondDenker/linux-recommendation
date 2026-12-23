@@ -198,7 +198,13 @@ export default function App() {
   return (
     <main>
       <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
-      <p className="sous-titre">Maquette technique. Le catalogue compte quatorze distributions.</p>
+      {/* aucun nombre de distributions ici : il deviendrait faux a chaque ajout au
+          catalogue. « distribution » est explique, car le visiteur vise ne connait
+          pas forcement le mot (cahier §1.4) */}
+      <p className="sous-titre">
+        Une distribution est une version de Linux. Décrivez votre ordinateur et vos
+        usages pour découvrir celles qui vous conviennent, et pourquoi.
+      </p>
 
       {resultats && (
         <section aria-live="polite">
@@ -213,23 +219,34 @@ export default function App() {
               de votre machine. Voici les plus légères, à titre indicatif.
             </p>
           )}
-          {resultats.results.map(d => (
-            <article key={d.distributionId}>
-              <header>
-                <h3>{d.name}</h3>
-                <span className="score">{d.score}</span>
-              </header>
-              {/* RG-03 : on affiche les motifs produits par le moteur,
-                  jamais un texte redige ici. c'est ce qui garantit que
-                  l'explication montree est bien celle du calcul */}
-              <ul>
-                {d.reasons.map((motif, i) => <li key={i}>{motif}</li>)}
-              </ul>
+          {/* i est la position dans la liste, que le moteur a deja triee : le front
+              affiche le classement, il ne le recalcule jamais */}
+          {resultats.results.map((d, i) => {
+            // avec le repli RG-01, rien ne convient vraiment : recommander la
+            // premiere contredirait l'avertissement affiche juste au-dessus
+            const premiere = i === 0 && !resultats.fallbackApplied
+            return (
+              <article key={d.distributionId} className={premiere ? 'premiere' : undefined}>
+                {/* le rang est ecrit, pas seulement montre par la couleur ou la taille
+                    (NF-04). hors du h3, qui reste le nom seul de la distribution */}
+                <p className="rang">{premiere ? 'N° 1, notre recommandation' : `N° ${i + 1}`}</p>
+                <header>
+                  <h3>{d.name}</h3>
+                  {/* l'echelle est ecrite : « 76 » seul ne dit rien a un debutant. le
+                      moteur ramene deja le score entre 0 et 100 (cahier §2.3) */}
+                  <span className="score">{d.score}<span className="echelle"> / 100</span></span>
+                </header>
+                {/* RG-03 : on affiche les motifs produits par le moteur,
+                    jamais un texte redige ici. c'est ce qui garantit que
+                    l'explication montree est bien celle du calcul */}
+                <ul>
+                  {d.reasons.map((motif, m) => <li key={m}>{motif}</li>)}
+                </ul>
 
-              <VoirFiche api={API} id={d.distributionId} nom={d.name} />
-
-            </article>
-          ))}
+                <VoirFiche api={API} id={d.distributionId} nom={d.name} />
+              </article>
+            )
+          })}
         </section>
       )}
       <form onSubmit={envoyer} noValidate>
@@ -241,6 +258,14 @@ export default function App() {
             <select value={form.skillLevel} onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
             </select>
           </label>
+
+          {/* sur un telephone, la liste fermee coupe le texte du niveau : on le
+              repete en entier dessous. index.css ne l'affiche que sur un ecran etroit.
+              aria-hidden : un lecteur d'ecran lit deja l'option entiere, il
+              l'annoncerait deux fois */}
+          <p className="aide niveau-choisi" aria-hidden="true">
+            Votre choix&nbsp;: {NIVEAUX[form.skillLevel - 1]}
+          </p>
 
           <div className="cases">
             <span>Vos usages</span>
