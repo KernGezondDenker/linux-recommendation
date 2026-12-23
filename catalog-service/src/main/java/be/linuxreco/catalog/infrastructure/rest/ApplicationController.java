@@ -2,7 +2,6 @@ package be.linuxreco.catalog.infrastructure.rest;
 
 import be.linuxreco.catalog.application.ApplicationService;
 import be.linuxreco.catalog.domain.model.Application;
-import be.linuxreco.catalog.domain.model.Application.Availability;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
