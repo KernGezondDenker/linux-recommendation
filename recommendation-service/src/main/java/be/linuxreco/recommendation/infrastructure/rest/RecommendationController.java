@@ -58,7 +58,7 @@ public class RecommendationController {
         return new RecommendationResponse(
             outcome.fallbackApplied(),
             outcome.results().stream()
-                .map(Item::from)
+                .map(s -> Item.from(s, profile))
                 .toList());
     }
 
@@ -106,12 +106,13 @@ public class RecommendationController {
     // front
     public record Item(Long distributionId, String name, int score, List<String> reasons) {
 
-        static Item from(ScoringEngine.Scored s) {
+        static Item from(ScoringEngine.Scored s, UserProfile profile) {
             return new Item(
                     s.distribution().id(),
                     s.distribution().name(),
                     s.finalScore(),
-                    ReasonFormatter.toTexts(s.reasons()));
+                    ReasonFormatter.toTexts(s.reasons(), profile.selectedUseCases(),
+                            s.distribution().useCaseWeights()));
         }
     }
 
