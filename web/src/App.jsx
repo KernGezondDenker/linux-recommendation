@@ -251,7 +251,9 @@ export default function App() {
       )}
       <form onSubmit={envoyer} noValidate>
         <fieldset>
-          <legend>Votre profil</legend>
+          {/* le numero est ecrit dans le texte, pas ajoute en css : il fait ainsi
+              toujours partie du nom lu par un lecteur d'ecran (#239) */}
+          <legend>1. Votre profil</legend>
 
           <label>
             <span>Votre niveau</span>
@@ -311,7 +313,7 @@ export default function App() {
 
 
         <fieldset>
-          <legend>Votre matériel</legend>
+          <legend>2. Votre matériel</legend>
 
           <ImportDxDiag api={API} onValeurs={remplirMateriel} />
 

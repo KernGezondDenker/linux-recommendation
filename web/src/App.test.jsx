@@ -53,6 +53,14 @@ describe('affichage du formulaire', () => {
       expect(screen.getByLabelText(usage.label)).toBeInTheDocument()
     }
   })
+
+  // le numero fait partie du nom du groupe : un lecteur d'ecran l'annonce,
+  // et le visiteur sait ou il en est (#239)
+  it('numerote les deux etapes du formulaire', async () => {
+    await afficher()
+    expect(screen.getByRole('group', { name: '1. Votre profil'})).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '2. Votre matériel' })).toBeInTheDocument()
+  })
 })
 
 // retrouve un champ par sa cle : le libelle affiche peut changer, pas la cle
