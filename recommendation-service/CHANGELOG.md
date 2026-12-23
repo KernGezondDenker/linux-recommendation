@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.4.0...recommendation-service-v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** historiser chaque recommandation sans bloquer ([#131](https://github.com/KernGezondDenker/linux-recommendation/issues/131)) ([#118](https://github.com/KernGezondDenker/linux-recommendation/issues/118)) ([7d893f6](https://github.com/KernGezondDenker/linux-recommendation/commit/7d893f68b524267e6ea558a5359ea3f8e592de47))
+
 ## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.3.0...recommendation-service-v0.4.0) (2026-12-23)
 
 

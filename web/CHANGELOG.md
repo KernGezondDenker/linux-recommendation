@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.6.0...web-v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** historiser chaque recommandation sans bloquer ([#131](https://github.com/KernGezondDenker/linux-recommendation/issues/131)) ([#118](https://github.com/KernGezondDenker/linux-recommendation/issues/118)) ([7d893f6](https://github.com/KernGezondDenker/linux-recommendation/commit/7d893f68b524267e6ea558a5359ea3f8e592de47))
+
 ## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.5.0...web-v0.6.0) (2026-12-23)
 
 
