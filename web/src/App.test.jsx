@@ -185,6 +185,53 @@ describe('envoi du formulaire', () => {
     // le bouton redevient utilisable : on peut corriger et renvoyer
     expect(boutonEnvoi()).toBeEnabled()
   })
+
+  // #231 : les resultats s'affichent hors de l'ecran, c'est le focus qui y amene
+  // l'utilisateur. avec le repli RG-01, un avertissement s'ajoute sous le titre :
+  // le focus doit aller au titre quand meme.
+  // jsdom ne calcule aucune position : ce test prouve le focus, pas le defilement
+  it.each([
+    ['cas normal', RECOMMANDATION],
+    ['repli RG-01', { ...RECOMMANDATION, fallbackApplied: true }],
+  ])('place le focus sur le titre des resultats (%s)', async (_cas, reponse) => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(reponse))
+
+    await user.click(boutonEnvoi())
+
+    const titre = await screen.findByRole('heading', { name: 'Résultats' })
+    // l'effet se joue juste apres l'affichage : on lui laisse le temps
+    await waitFor(() => expect(titre).toHaveFocus())
+  })
+
+  // #231 : le message s'affiche sous le bouton, donc parfois sous l'ecran
+  it("place le focus sur le message d'erreur du serveur", async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+
+    await user.click(boutonEnvoi())
+
+    const message = await screen.findByRole('alert')
+    await waitFor(() => expect(message).toHaveFocus())
+  })
+
+  // l'utilisateur redescend, change une valeur et renvoie : le titre doit
+  // reprendre le focus a chaque reponse, pas seulement a la premiere
+  it('replace le focus sur le titre au second envoi', async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    for (let envoi = 1; envoi <= 2; envoi++) {
+      // une reponse neuve a chaque tour : son contenu ne se lit qu'une fois
+      fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+      // le clic prend le focus : le titre doit donc vraiment le recuperer
+      await user.click(boutonEnvoi())
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Résultats' })).toHaveFocus())
+    }
+  })
+
 })
 
 // la reponse simulee de /api/v1/hardware/parse-dxdiag, au format du record
