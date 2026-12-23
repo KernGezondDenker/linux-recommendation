@@ -198,7 +198,7 @@ export default function App() {
   return (
     <main>
       <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
-      <p className="sous-titre">Maquette technique. Le catalogue compte six distributions.</p>
+      <p className="sous-titre">Maquette technique. Le catalogue compte quatorze distributions.</p>
 
       {resultats && (
         <section aria-live="polite">

@@ -34,6 +34,7 @@
 | 2.23 | Catalogue de logiciels porté de 10 à 40, chaque cas d'usage couvert (US #124) : données (§6.1), sources au registre (§5.1) |
 | 2.24 | Logiciels absents de Linux signalés à l'écran (US #124) ; disponibilité par distribution non affichée, choix expliqué (§6.2) |
 | 2.25 | Motif d'usage détaillé (US #225) : une phrase par note de la grille au lieu d'une phrase unique, calcul inchangé (§2.3) |
+| 2.26 | Catalogue porté de 6 à 14 distributions (US #181) : liste retenue, distributions écartées et volumétrie (§6.3, §11), données (§2.3, §6.2) |
 
 
 **Documents associés**
@@ -139,7 +140,7 @@ coeurs_utilisateur        >= distribution.min_cpu_cores
 si architecture 32 bits : distribution.supports_32bit = true
 ```
 
-**Exigences non publiées.** Certains projets ne documentent pas toutes leurs exigences minimales : dans le catalogue actuel, quatre distributions sur six ne publient ni fréquence ni nombre de cœurs. Ces colonnes sont donc nullables, et **une exigence inconnue n'élimine jamais** : `NULL` signifie « non documenté », non « zéro ». Le choix est assumé ; l'option inverse, écarter en cas de doute, aurait vidé le catalogue.
+**Exigences non publiées.** Certains projets ne documentent pas toutes leurs exigences minimales : dans le catalogue actuel, neuf distributions sur quatorze ne publient ni fréquence ni nombre de cœurs. Ces colonnes sont donc nullables, et **une exigence inconnue n'élimine jamais** : `NULL` signifie « non documenté », non « zéro ». Le choix est assumé ; l'option inverse, écarter en cas de doute, aurait vidé le catalogue.
 
 **Phase 2 — Score pondéré** sur les distributions survivantes :
 
@@ -211,7 +212,7 @@ Les trois meilleurs résultats sont retournés, accompagnés de la liste des cri
 
 **Motif d'usage.** Quand le critère d'usage contribue au score, l'interface nomme chaque usage coché et dit à quel point la distribution le couvre, d'après sa note dans la grille de codage (§4.5) : « Bien adaptée pour : bureautique. », « Pas adaptée pour : usage scolaire. ». Une phrase unique fondée sur la moyenne pouvait annoncer comme adapté un usage noté 1. Seul le texte change : le score et le classement sont les mêmes. Il est produit par `UsageFormatter`, hors du moteur.
 
-**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. Les six distributions du catalogue passent la phase 1.
+**Exemple de déroulement.** Utilisateur déclarant 8192 Mo de RAM, 256 Go de stockage, un processeur à 2400 MHz et 4 cœurs, une carte NVIDIA, un niveau de compétence de 2, et cochant « bureautique » et « création multimédia », sans cocher la case de légèreté. L'exemple porte sur le catalogue de six distributions antérieur à la migration V11 ; il sera recalculé sur les quatorze (tâche #184). Les six passent la phase 1.
 
 | | Ubuntu Studio | CachyOS | Zorin OS Education | Linux Mint | Fedora Workstation | Xubuntu |
 |---|---|---|---|---|---|---|
@@ -241,7 +242,7 @@ Les chiffres des deux tableaux sont vérifiés par `ScoringEngineTest`. Ils repo
 
 **Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS reste en tête (80), suivie de Fedora Workstation (72), cinquième au niveau 2, puis de Xubuntu (60), à égalité avec Ubuntu Studio. Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. L'égalité de la troisième place est tranchée par la règle de départage (phase 3) : Xubuntu demande moins de RAM. Avant cette règle, l'ordre du catalogue tranchait, et Ubuntu Studio était présentée pour la seule raison qu'elle précédait Xubuntu dans la base.
 
-**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 47 essais sur 1 260 (3,7 %) changent les trois distributions recommandées, contre 78 avant la règle de départage. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 1 essai. Une erreur sur la difficulté est six fois plus risquée qu'une erreur sur un poids d'usage (14 % des essais contre 2 %). Les égalités à la troisième place concernent cinq profils sur vingt ; la règle de départage les tranche, en faveur de la distribution la moins exigeante. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
+**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 47 essais sur 1 260 (3,7 %) changent les trois distributions recommandées, contre 78 avant la règle de départage. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 1 essai. Une erreur sur la difficulté est six fois plus risquée qu'une erreur sur un poids d'usage (14 % des essais contre 2 %). Les égalités à la troisième place concernent cinq profils sur vingt ; la règle de départage les tranche, en faveur de la distribution la moins exigeante. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`. Ces nombres portent eux aussi sur les six distributions antérieures à V11 ; la mesure est à refaire (tâche #223).
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
@@ -540,7 +541,7 @@ Cette décision a remplacé une première conception comportant des tables `cpu`
 
 **Alternatives logicielles modélisées par auto-relation.** Le besoin relie un logiciel à un autre logiciel (Word → LibreOffice Writer), non un logiciel à une distribution.
 
-**Disponibilité par distribution.** La table `application_availability` traite le cas, soulevé lors de la présentation intermédiaire, d'un logiciel ou d'un pilote disponible sous Linux mais pas sur toutes les distributions. Un booléen `available_on_linux` porté par l'application seule ne pouvait pas l'exprimer. Ces données sont en base pour les six distributions, mais l'interface ne les affiche pas : un seul logiciel du catalogue est concerné, le pilote NVIDIA. L'écran indique seulement que son installation dépend de la distribution.
+**Disponibilité par distribution.** La table `application_availability` traite le cas, soulevé lors de la présentation intermédiaire, d'un logiciel ou d'un pilote disponible sous Linux mais pas sur toutes les distributions. Un booléen `available_on_linux` porté par l'application seule ne pouvait pas l'exprimer. Ces données sont en base pour les quatorze distributions, mais l'interface ne les affiche pas : un seul logiciel du catalogue est concerné, le pilote NVIDIA. L'écran indique seulement que son installation dépend de la distribution.
 
 **Réponses du questionnaire en JSON.** La colonne `recommendation_session.answers` est de type `JSON`. Le questionnaire évoluera au fil des sprints ; figer chaque question en colonne imposerait une migration de schéma à chaque ajout, pour une donnée exploitée uniquement en analyse.
 
@@ -562,7 +563,7 @@ Une distribution inconnue est refusée (réponse 422) par le service et non par 
 - **Non nullable, contrairement aux exigences matérielles.** Une exigence non publiée est une inconnue ; une vocation qui n'est annoncée nulle part est, par définition du critère, absente. `FALSE` est alors la valeur exacte et non un défaut par ignorance.
 - **Jamais déduite de `min_ram_mb`.** Des exigences basses ne suffisent pas : les en déduire ferait compter le matériel deux fois (§2.3).
 
-À ce stade, seule Xubuntu porte la valeur `TRUE`. Côté MongoDB, l'attribut est le champ `isLightweight` des documents de la collection `distributions`.
+À ce stade, Xubuntu et antiX portent la valeur `TRUE`. Côté MongoDB, l'attribut est le champ `isLightweight` des documents de la collection `distributions`.
 
 **Actions référentielles explicites.** `CASCADE` lorsque l'enfant n'a pas d'existence propre sans son parent, `RESTRICT` sur les tables de référence pour empêcher une suppression accidentelle, `SET NULL` sur l'historique afin qu'une session conserve sa valeur de trace même si la distribution est retirée du catalogue.
 
@@ -570,9 +571,37 @@ Une distribution inconnue est refusée (réponse 422) par le service et non par 
 
 ### 6.3 Constitution du catalogue
 
-**Volumétrie visée** : une quinzaine de distributions documentées avec soin plutôt qu'une centaine renseignées approximativement. Six sont documentées à ce stade.
+**Volumétrie visée** : une quinzaine de distributions documentées avec soin plutôt qu'une centaine renseignées approximativement. Vingt-et-une ont été relevées, quatorze sont retenues et en base depuis la migration `V11__ajouter_huit_distributions.sql` (US #181).
 
 **Critère de sélection** : le catalogue doit couvrir l'ensemble des axes des grilles d'évaluation - toute l'étendue des niveaux de difficulté, les deux politiques de pilotes graphiques, des distributions très légères comme des distributions exigeantes, et au moins une cible explicite par cas d'usage, à l'exception de `OFFICE` (grille de codage, §4.2). Un catalogue composé uniquement de distributions grand public produirait des scores voisins et un moteur incapable de différencier les profils.
+
+**Distributions retenues** (tâche #182) :
+
+| Difficulté | Distribution | Ce qu'elle apporte au catalogue |
+|---|---|---|
+| 1 | Linux Mint | Accessible, pilote NVIDIA non fourni mais installable graphiquement |
+| 1 | Ubuntu | Référence grand public, exigeante en mémoire (6 Go), pilote fourni |
+| 1 | Ubuntu Studio | Cible explicite de `CREATIVE` |
+| 1 | Zorin OS Education | Cible explicite de `EDUCATION` |
+| 1 | Xubuntu | Légère, pilote fourni |
+| 2 | MX Linux | Peu exigeante (1 Go), pilote non fourni |
+| 2 | Bazzite | Cible explicite de `GAMING`, la plus exigeante (8 Go, 4 cœurs) |
+| 2 | Manjaro | Dérivée d'Arch accessible, pilote fourni |
+| 3 | Fedora Workstation | Cible explicite de `DEVELOPMENT` |
+| 3 | CachyOS | Cible explicite de `GAMING`, pour un utilisateur plus avancé que Bazzite |
+| 3 | antiX | Légère (512 Mo) et compatible 32 bits |
+| 4 | Debian | Stabilité, choix du bureau à l'installation |
+| 4 | Arch Linux | Publication continue, système composé par l'utilisateur |
+| 5 | Gentoo | Seul niveau 5, compatible 32 bits |
+
+Le catalogue couvre ainsi les cinq niveaux de difficulté, les deux politiques de pilotes (huit distributions fournissent le pilote NVIDIA, six non) et les machines 32 bits. Gentoo ne publie aucune exigence matérielle : elle passe donc le filtre de la phase 1 sur toute machine (§2.3). C'est sa difficulté qui l'écarte des profils débutants, sauf sur une machine 32 bits, où seules antiX et elle sont éligibles.
+
+**Distributions écartées** :
+
+- **Lubuntu et openSUSE Tumbleweed** : aucune exigence matérielle publiée, le filtre de la phase 1 ne pourrait rien en dire. Gentoo a la même limite, mais elle est la seule à représenter le niveau 5.
+- **Pop!_OS, elementary OS et Zorin OS Core** : elles doublent Ubuntu ou Zorin OS Education sans l'emporter sur aucun axe (test de couverture, grille de codage §4.2).
+- **openSUSE Leap** : avec ses notes, elle ne peut pas entrer dans les trois résultats. Dès qu'une machine l'accepte, au moins trois distributions font aussi bien ou mieux, en demandant moins de mémoire ou de fréquence : MX Linux, Xubuntu et Manjaro aux niveaux 1 et 2 ; MX Linux, Debian et antiX aux niveaux 3 à 5 (même test de couverture).
+- **Debian sans bureau** : sans environnement graphique, elle ne répond pas au besoin d'un utilisateur de Windows.
 
 **Sources admises** : les sites et documentations officiels des projets. Les comparatifs publiés par des tiers servent à repérer les distributions à examiner, non à justifier une note.
 
@@ -727,6 +756,7 @@ Pistes identifiées mais délibérément écartées du périmètre :
 - Internationalisation (français / néerlandais / anglais), facilitée par la séparation `code` / `label`
 - Prise en compte de l'intention d'apprentissage, distincte du niveau déclaré : une question agissant sur la difficulté visée permettrait d'orienter vers une distribution plus exigeante un utilisateur souhaitant progresser (voir la limite assumée en §4.2 de la grille de codage)
 - Passerelle d'API en frontal des deux services
+- Intégration de Lubuntu et d'openSUSE Tumbleweed si leurs projets publient des exigences matérielles (§6.3)
 
 ---
 

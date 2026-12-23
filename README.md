@@ -12,11 +12,12 @@ gestion, 2026-2027.
 Début d'une maquette technique : une tranche verticale traversant chaque
 couche du projet.
 
-Le catalogue contient **six distributions réelles**, relevées sur les
-sites et documentations officiels : Linux Mint, Ubuntu Studio, Fedora
-Workstation, CachyOS, Zorin OS Education et Xubuntu. Vingt-et-une
-distributions ont été examinées ; les quinze autres seront intégrées plus
-tard.
+Le catalogue contient **quatorze distributions réelles**, relevées sur les
+sites et documentations officiels : Linux Mint, Ubuntu, Ubuntu Studio,
+Xubuntu, Zorin OS Education, MX Linux, Bazzite, Manjaro, Fedora
+Workstation, CachyOS, antiX, Debian, Arch Linux et Gentoo.
+Vingt-et-une distributions ont été examinées ; les sept écartées et leurs
+motifs figurent au §6.3 du cahier des charges.
 
 Chaque valeur est consignée dans `docs/registre-des-attributions.md`
 avec son fait observé et sa source. Les points restant à confirmer y
