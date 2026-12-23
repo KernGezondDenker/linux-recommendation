@@ -284,14 +284,19 @@ export default function App() {
                 le LIBELLE est affiche et peut etre reformule sans rien
                 casser - c'est tout l'interet d'avoir separe les deux
                 colonnes (§6.2) */}
-            {usages.map(u => (
-              <label key={u.code}>
-                <input type="checkbox"
-                  checked={form.selectedUseCases.includes(u.code)}
-                  onChange={() => basculerUsage(u.code)} />
-                <span>{u.label}</span>
-              </label>
-            ))}
+            {/* des tuiles, mais toujours de vraies cases dans un label : le clavier,
+                le toucher et les lecteurs d'ecran marchent sans code en plus (#239) */}
+            <div className="tuiles">
+              {usages.map(u => (
+                <label key={u.code} className="tuile">
+                  <input type="checkbox"
+                    checked={form.selectedUseCases.includes(u.code)}
+                    onChange={() => basculerUsage(u.code)} />
+                  <span>{u.label}</span>
+                </label>
+              ))}
+            </div>
+
           </div>
 
           {/* #176 : rangee dans « Votre profil » et non dans « Votre materiel » :

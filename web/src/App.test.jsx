@@ -166,6 +166,23 @@ describe('envoi du formulaire', () => {
     })
   })
 
+  // de vraies cases sous les tuiles (#239) : la barre d'espace doit les cocher,
+  // et le moteur doit recevoir exactement ce qui est affiche
+  it('decoche un usage au clavier et envoie les autres', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    screen.getByLabelText('Bureautique').focus()
+    await user.keyboard(' ')
+    expect(screen.getByLabelText('Bureautique')).not.toBeChecked()
+
+    await user.click(boutonEnvoi())
+    // calls[0] est le chargement des usages, calls[1] notre envoi
+    const corps = JSON.parse(fetch.mock.calls[1][1].body)
+    expect(corps.selectedUseCases).toEqual(['CREATIVE'])
+  })
+
   it('affiche les distributions recommandees', async () => {
     const user = userEvent.setup()
     await afficher()
