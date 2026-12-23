@@ -63,7 +63,7 @@ export default function AlternativesLogiciels({ api }) {
   }
 
   return (
-    <section>
+    <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
       {/* aria-expanded : un lecteur d'ecran annonce si le bloc est ouvert */}
       <button type="button" className="voir-fiche" aria-expanded={ouvert} onClick={basculer}>

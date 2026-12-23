@@ -216,7 +216,8 @@ Le navigateur appelle l'API sur **la même origine que la page**
 (`/api/v1/...`), et nginx relaie par le réseau interne de Docker :
 vers `recommendation-service` par défaut, vers `catalog-service` pour
 les seules routes du catalogue dont le front a besoin
-(`/api/v1/use-cases`). Les autres routes du catalogue ne sont pas
+(`/api/v1/use-cases`, `/api/v1/distributions` et
+`/api/v1/applications`). Les autres routes du catalogue ne sont pas
 exposées au navigateur. Trois conséquences :
 
 - aucune adresse de serveur n'est inscrite dans les images, qui sont
