@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /**
  * Le repertoire des logiciels et de leurs alternatives (US-07, tache #128).
@@ -15,6 +15,34 @@ export default function AlternativesLogiciels({ api }) {
   // l'id du logiciel choisi. un select rend toujours du TEXTE : '' veut
   // dire « rien de choisi »
   const [choisi, setChoisi] = useState('')
+
+  const [alternatives, setAlternatives] = useState(null)   // null : rien a montrer
+  const [erreurAlternatives, setErreurAlternatives] = useState(false)
+
+  // a chaque changement de logiciel, on demande ses alternatives
+  useEffect(() => {
+    // on efface d'abord l'ancien resultat : les alternatives de Word ne
+    // doivent pas rester affichees sous Photoshop
+    setAlternatives(null)
+    setErreurAlternatives(false)
+    if (choisi === '') return
+
+    // l'utilisateur peut changer d'avis avant la reponse : une reponse
+    // arrivee en retard est ignoree
+    let annule = false
+    fetch(`${api}/api/v1/applications/${choisi}/alternatives`)
+      .then(r => {
+        if (!r.ok) throw new Error(`Le catalogue a repondu ${r.status}.`)
+        return r.json()
+      })
+      .then(liste => { if (!annule) setAlternatives(liste) })
+      .catch(err => {
+        console.error('chargement des alternatives', err)
+        if (!annule) setErreurAlternatives(true)
+      })
+
+    return () => { annule = true }
+  }, [api, choisi])
 
   async function basculer() {
     setOuvert(!ouvert)
@@ -58,6 +86,31 @@ export default function AlternativesLogiciels({ api }) {
           </select>
         </label>
       )}
+
+      {/* aria-live : un lecteur d'ecran lit le resultat des qu'il change,
+          sans que l'utilisateur ait a le chercher */}
+      {ouvert && logiciels && (
+        <div aria-live="polite">
+          {erreurAlternatives && (
+            <p className="erreur">
+              Les alternatives n'ont pas pu être chargées. Choisissez un autre
+              logiciel, puis revenez à celui-ci.
+            </p>
+          )}
+          {alternatives && alternatives.length === 0 && (
+            <p>Aucun autre logiciel n'est proposé pour celui-ci.</p>
+          )}
+          {alternatives && alternatives.length > 0 && (
+            <>
+              <h3>Alternatives sous Linux</h3>
+              <ul>
+                {alternatives.map(a => <li key={a.choisi}>{a.name}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
     </section>
   )
 }
