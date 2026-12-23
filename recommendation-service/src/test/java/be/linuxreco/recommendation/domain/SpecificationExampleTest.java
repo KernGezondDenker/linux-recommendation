@@ -143,7 +143,7 @@ class SpecificationExampleTest {
     // ---- machine 32 bits ----
 
     @Test
-    @DisplayName("Machine 32 bits de 1 Go : antiX puis Gentoo, sans avertissement RG-01")
+    @DisplayName("Machine 32 bits de 1 Go : antiX convient, donc pas d'avertissement RG-01")
     void old32bitMachineNoLongerNeedsTheFallback() {
         var recommendation = ScoringEngine.recommend(catalogue, old32bitMachine(1024));
 
@@ -152,18 +152,32 @@ class SpecificationExampleTest {
         assertThat(results(old32bitMachine(1024))).containsExactly("antiX 60", "Gentoo 28");
     }
 
-    // LIMITE documentee au cahier (§2.3), et non un comportement souhaite :
-    // Gentoo ne publie aucune exigence et accepte le 32 bits, donc elle
-    // passe les filtres de TOUTE machine. avec ce catalogue, le repli RG-01
-    // ne se declenche jamais, et un debutant peut recevoir Gentoo seule.
-    // 128 Mo est le minimum que l'api accepte
-    @ParameterizedTest(name = "{0} Mo en 32 bits : Gentoo seule, sans avertissement")
+    // ---- repli RG-01 (Taiga #241) ----
+
+    // sous 512 Mo, seule Gentoo passe les filtres, parce qu'elle ne publie
+    // aucune exigence : cela ne prouve pas qu'elle convient, il faut
+    // prevenir. 128 Mo est le minimum que l'api accepte, 511 la derniere
+    // valeur sous l'exigence d'antiX
+    @ParameterizedTest(name = "{0} Mo en 32 bits : avertissement, antiX puis Gentoo")
     @ValueSource(ints = {128, 256, 511})
-    void gentooHidesTheFallbackOnTinyMachines(int ramMb) {
+    void tiny32bitMachineGetsTheWarning(int ramMb) {
         var recommendation = ScoringEngine.recommend(catalogue, old32bitMachine(ramMb));
 
-        assertThat(recommendation.fallbackApplied()).isFalse();
-        assertThat(results(old32bitMachine(ramMb))).containsExactly("Gentoo 28");
+        assertThat(recommendation.fallbackApplied()).isTrue();
+        // Manjaro, 64 bits, n'est pas proposee : elle ne demarrerait pas
+        assertThat(results(old32bitMachine(ramMb))).containsExactly("antiX 52", "Gentoo 28");
+    }
+
+    @Test
+    @DisplayName("Machine 64 bits avec 1 Go de stockage : avertissement, Manjaro ne le cache plus")
+    void tinyStorageGetsTheWarning() {
+        // l'exemple du cahier, stockage excepte. Manjaro et Gentoo passent
+        // les filtres sans rien publier ; Arch Linux, la moins exigeante des
+        // autres, demande 2 Go
+        var profile = new UserProfile(8192, 1, 2400, 4, false, true, 2, Set.of("OFFICE", "CREATIVE"), false);
+
+        assertThat(ScoringEngine.recommend(catalogue, profile).fallbackApplied()).isTrue();
+        assertThat(results(profile)).containsExactly("Manjaro 84", "Arch Linux 52", "Gentoo 24");
     }
 
     // ---- demonstration de la bascule ----
