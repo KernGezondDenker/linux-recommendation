@@ -9,6 +9,8 @@ import java.util.EnumSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Test unitaire du moteur de recommandation.
@@ -625,6 +627,79 @@ private static DistributionCandidate fedora() {
             assertThat(result.results())
                     .extracting(s -> s.distribution().name())
                     .containsExactlyInAnyOrder("Sans RAM minimale", "Arch Linux", "Linux Mint");
+        }
+
+        // une distribution qui n'annonce que les exigences donnees
+        private DistributionCandidate requiring(long id, String name, Integer ramMb, Integer storageGb,
+                                                Integer cpuMhz, Integer cpuCores, boolean supports32bit) {
+            return new DistributionCandidate(id, name, ramMb, null, storageGb, cpuMhz, cpuCores,
+                    3, false, supports32bit, false, Map.of("OFFICE", 4));
+        }
+
+        @Test
+        @DisplayName("RG-01 : une distribution qui ne publie aucune exigence ne cache pas le repli")
+        void fallbackIsFlaggedWhenOnlySilentDistributionsPass() {
+            var silent = requiring(20L, "Muette", null, null, null, null, false);
+            var tinyMachine = new UserProfile(256, 1, 100, 1, false, false, 1, Set.of(), false);
+
+            // elle passe les filtres, donc la liste des compatibles n'est pas vide
+            assertThat(ScoringEngine.isCompatible(silent, tinyMachine)).isTrue();
+            assertThat(ScoringEngine.recommend(List.of(mint(), silent), tinyMachine).fallbackApplied()).isTrue();
+        }
+
+        // une seule exigence publiee et satisfaite suffit, quelle qu'elle soit.
+        // une ligne par exigence : en oublier une dans le moteur se voit
+        @ParameterizedTest(name = "ram {0}, stockage {1}, frequence {2}, coeurs {3}")
+        @CsvSource({
+                "512,  ,     ,  ",
+                "   , 1,     ,  ",
+                "   ,  , 1000,  ",
+                "   ,  ,     , 1"
+        })
+        void onePublishedRequirementIsEnough(Integer ramMb, Integer storageGb, Integer cpuMhz, Integer cpuCores) {
+            var candidate = requiring(21L, "Une exigence", ramMb, storageGb, cpuMhz, cpuCores, false);
+
+            assertThat(ScoringEngine.recommend(List.of(candidate), referenceProfile()).fallbackApplied()).isFalse();
+        }
+
+        @Test
+        @DisplayName("RG-01 : le repli ne propose pas de 64 bits a une machine 32 bits")
+        void fallbackKeepsTheArchitecture() {
+            var heavy32bit = requiring(22L, "Lourde 32 bits", 8192, null, null, null, true);
+            var old32bit = new UserProfile(256, 80, 1600, 1, true, false, 1, Set.of("OFFICE"), false);
+
+            var result = ScoringEngine.recommend(List.of(mint(), arch(), heavy32bit), old32bit);
+
+            assertThat(result.fallbackApplied()).isTrue();
+            // la seule 32 bits, bien qu'elle soit la plus exigeante en ram
+            assertThat(result.results())
+                    .extracting(s -> s.distribution().name())
+                    .containsExactly("Lourde 32 bits");
+        }
+
+        @Test
+        @DisplayName("RG-01 : une reponse est produite meme si le catalogue n'a aucune distribution 32 bits")
+        void fallbackAnswersWithoutAny32bitDistribution() {
+            var old32bit = new UserProfile(256, 80, 1600, 1, true, false, 1, Set.of("OFFICE"), false);
+
+            var result = ScoringEngine.recommend(List.of(mint(), popOs(), arch()), old32bit);
+
+            assertThat(result.fallbackApplied()).isTrue();
+            assertThat(result.results()).hasSize(3);
+        }
+
+        @Test
+        @DisplayName("RG-01 : a RAM egale, la selection du repli ne depend pas de l'ordre du catalogue")
+        void fallbackSelectionIgnoresTheCatalogueOrder() {
+            // quatre candidates a 512 Mo pour trois places
+            var a = requiring(23L, "A", 512, null, null, null, false);
+            var b = requiring(24L, "B", 512, null, null, null, false);
+            var c = requiring(25L, "C", 512, null, null, null, false);
+            var d = requiring(26L, "D", 512, null, null, null, false);
+            var tinyMachine = new UserProfile(256, 1, 100, 1, false, false, 1, Set.of("OFFICE"), false);
+
+            assertThat(ScoringEngine.recommend(List.of(a, b, c, d), tinyMachine))
+                    .isEqualTo(ScoringEngine.recommend(List.of(d, c, b, a), tinyMachine));
         }
 
         @Test
