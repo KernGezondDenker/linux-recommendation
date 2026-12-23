@@ -298,18 +298,43 @@ const MATERIEL = {
 describe('import du rapport DxDiag', () => {
   const zone = () => screen.getByLabelText('Rapport DxDiag (facultatif)')
   const boutonLire = () => screen.getByRole('button', { name: 'Remplir les champs' })
+  const boutonDxDiag = () => screen.getByRole('button', { name: 'Remplir automatiquement avec DxDiag' })
 
   // paste et non type : c'est le vrai geste, et type jouerait chaque touche
+  // le bloc est replie au depart : on l'ouvre, comme le visiteur (#239)
   async function coller(user, texte) {
+    await user.click(boutonDxDiag())
     await user.click(zone())
     await user.paste(texte)
     await user.click(boutonLire())
   }
 
+  // au clavier et non a la souris : c'est le cas le plus facile a casser (NF-04)
+  it('ouvre et referme le bloc DxDiag au clavier', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'false')
+    expect(zone()).not.toBeVisible()
+
+    boutonDxDiag().focus()
+    await user.keyboard('{Enter}')
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'true')
+    expect(zone()).toBeVisible()
+
+    await user.keyboard('{Enter}')
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'false')
+    expect(zone()).not.toBeVisible()
+
+    // un seul appel, celui des usages : ouvrir le bloc n'envoie pas le formulaire
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   // us #83 : les etapes du tutoriel, dans l'ordre ou on les suit. on cherche les
   // mots que l'utilisateur doit retrouver sous Windows, pas les phrases entieres
   it('explique comment obtenir le rapport, avant la zone de collage', async () => {
+    const user = userEvent.setup()
     await afficher()
+    await user.click(boutonDxDiag())
 
     const tutoriel = screen.getByRole('list', { name: /rapport DxDiag/ })
     const etapes = within(tutoriel).getAllByRole('listitem').map(li => li.textContent)
