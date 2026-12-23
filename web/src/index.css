@@ -128,10 +128,31 @@ article {
   margin-bottom: 1rem;
   background: var(--carte);
 }
-article header { display: flex; justify-content: space-between; align-items: baseline; }
+/* gap : sur un telephone, un nom long ne doit pas toucher le score */
+article header { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; }
 article h3 { margin: 0; font-size: 1.1rem; }
-.score { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+/* nowrap : « 76 / 100 » ne doit jamais se couper en deux lignes sur un telephone */
+.score { font-size: 1.5rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+/* l'echelle reste discrete : c'est le score qu'on doit lire en premier */
+.echelle { font-size: .9rem; font-weight: 400; color: var(--attenue); }
 article ul { margin: .7rem 0 0; padding-left: 1.1rem; color: var(--attenue); font-size: .9rem; }
+
+/* #232 : le rang, au-dessus du nom. discret sur les cartes 2 et 3 */
+.rang { margin: 0 0 .3rem; font-size: .85rem; font-weight: 600; color: var(--attenue); }
+
+/* #232 : la premiere recommandation se repere au premier regard : bordure
+   entiere, nom et score plus grands, rang en pastille. --sur-accent sur
+   --accent donne 7,8:1 de contraste (4,5:1 exige) */
+article.premiere { border: 2px solid var(--accent); border-left-width: 8px; padding: 1.3rem 1.4rem; }
+.premiere h3 { font-size: 1.3rem; }
+.premiere .score { font-size: 1.9rem; }
+.premiere .rang {
+  display: inline-block;
+  padding: .15rem .7rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
 
 .erreur {
   border: 1px solid var(--erreur);
