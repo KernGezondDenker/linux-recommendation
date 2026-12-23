@@ -63,9 +63,24 @@ public final class ScoringEngine
         if (!satisfies(p.storageGb(), d.minStorageGb())) return false;
         if (!satisfies(p.cpuMhz(),    d.minCpuMhz()))    return false;
         if (!satisfies(p.cpuCores(),  d.minCpuCores()))  return false;
-        if (p.is32bitOnly() && !d.supports32bit()) return false;
+        if (!supportsArchitecture(d, p))                 return false;
 
         return true;
+    }
+
+    private static boolean supportsArchitecture(DistributionCandidate d, UserProfile p)
+    {
+        return !p.is32bitOnly() || d.supports32bit();
+    }
+
+    // true si l'editeur annonce au moins un minimum. la ram RECOMMANDEE ne
+    // compte pas : elle dit ou le systeme est a l'aise, pas s'il tourne
+    static boolean publishesRequirement(DistributionCandidate d)
+    {
+        return d.minRamMb() != null
+                || d.minStorageGb() != null
+                || d.minCpuMhz() != null
+                || d.minCpuCores() != null;
     }
 
     // true si l'exigence est absente, ou si la machine la satisfait
@@ -209,34 +224,61 @@ public final class ScoringEngine
         // phase 1
         List<DistributionCandidate> eligible = candidates.stream().filter(d -> isCompatible(d, profile)).toList();
 
-        //  une réponse est TOUJOURS produite.
-        // si rien ne passe, on retient les trois plus légères, celles dont
-        // la machine est la moins loin de satisfaire les exigences.
-        // attention : ce tri ne determine que la SELECTION, les trois
-        // retenues sont ensuite classées par score comme les autres, plus
-        // bas. On montre donc, parmi les plus accessibles, celle qui
-        // correspond le mieux au profil. c'est au front d'afficher
-        // l'avertissement
-        boolean fallbackApplied = eligible.isEmpty();
-        if (fallbackApplied) 
-        {
-                    eligible = candidates.stream()
-                    // une exigence absente est traitée comme la plus
-                    // permissive (0) : on ne peut pas reprocher à une
-                    // distro un seuil que l'éditeur n'annonce pas
-                    .sorted(Comparator.comparingInt(c -> c.minRamMb() == null ? 0 : c.minRamMb()))
-                    .limit(MAX_RESULTS)
-                    .toList();
-        }
+        // RG-01 : une réponse est TOUJOURS produite, avec un avertissement si
+        // rien ne garantit qu'une distribution tourne sur cette machine.
+        //
+        // "liste vide" ne suffit pas a le decider : une distribution qui ne
+        // publie aucune exigence (Gentoo, Manjaro) passe la phase 1 sur
+        // TOUTE machine. la liste n'est alors jamais vide, et
+        // l'avertissement ne s'affiche jamais. il faut donc au moins une
+        // compatible qui publie quelque chose. noneMatch rend true sur une
+        // liste vide : l'ancien cas reste couvert
+        boolean fallbackApplied = eligible.stream().noneMatch(ScoringEngine::publishesRequirement);
 
         // phase 2 + 3, puis classement : score decroissant, departage RANKING
-        List<Scored> results = eligible.stream()
+        List<Scored> results = (fallbackApplied ? lightest(candidates, profile) : eligible).stream()
                 .map(d -> score(d, profile))
                 .sorted(RANKING)
                 .limit(MAX_RESULTS)
                 .toList();
-                
+
         return new Recommendation(results, fallbackApplied);
+    }
+
+    // RG-01 : les trois distributions les plus legeres.
+    //
+    // attention : ce tri ne determine que la SELECTION, recommend() classe
+    // ensuite les trois retenues par score, comme les autres. on montre
+    // donc, parmi les plus accessibles, celle qui correspond le mieux au
+    // profil. c'est au front d'afficher l'avertissement
+    private static List<DistributionCandidate> lightest(List<DistributionCandidate> candidates, UserProfile profile) {
+
+        // la ram, le stockage et la frequence sont des seuils que la machine
+        // peut manquer de peu. l'architecture n'en est pas un : une
+        // distribution 64 bits ne demarre jamais sur un processeur 32 bits.
+        // le repli ne la propose donc pas
+        List<DistributionCandidate> bootable = candidates.stream()
+                .filter(d -> supportsArchitecture(d, profile))
+                .toList();
+
+        // catalogue sans aucune distribution 32 bits : RG-01 demande quand
+        // meme une reponse, on garde alors tout le catalogue
+        return (bootable.isEmpty() ? candidates : bootable).stream()
+                .map(d -> score(d, profile))
+                // une exigence absente est traitée comme la plus
+                // permissive (0) : on ne peut pas reprocher à une
+                // distro un seuil que l'éditeur n'annonce pas.
+                // a ram egale (antiX et Arch Linux, 512 Mo), RANKING
+                // departage : sans lui, l'ordre de la base deciderait
+                .sorted(Comparator.comparingInt((Scored s) -> minRamOrZero(s.distribution()))
+                        .thenComparing(RANKING))
+                .limit(MAX_RESULTS)
+                .map(Scored::distribution)
+                .toList();
+    }
+
+    private static int minRamOrZero(DistributionCandidate d) {
+        return d.minRamMb() == null ? 0 : d.minRamMb();
     }
 
     // classe utilitaire : constructeur prive pour qu'on ne puisse ni

@@ -36,6 +36,9 @@
 | 2.25 | Motif d'usage détaillé (US #225) : une phrase par note de la grille au lieu d'une phrase unique, calcul inchangé (§2.3) |
 | 2.26 | Catalogue porté de 6 à 14 distributions (US #181) : liste retenue, distributions écartées et volumétrie (§6.3, §11), données (§2.3, §6.2) |
 | 2.27 | Exemple chiffré recalculé sur les 14 distributions (US #181) : classement complet, profils de niveau 5 et 32 bits, limite du repli RG-01 (§2.3) |
+| 2.28 | Analyse de sensibilité refaite sur les 14 distributions (US #181, NF-06) : résultats et notes à consolider (§2.3) |
+| 2.29 | Avertissement RG-01 rétabli (US #181) : déclencheur et choix des distributions du repli (§2.2, §2.3) |
+| 2.30 | Premier audit d'accessibilité (US #149, NF-04) : résultats et défauts à corriger dans `docs/mesures/nf-04.md` |
 
 
 **Documents associés**
@@ -43,6 +46,7 @@
 - `docs/note-technique-algorithme-et-base.md` — conception initiale (octobre 2026), conservée à titre historique ; la référence à jour est le présent document (§2.3 et §6)
 - `docs/grille-de-codage.md` — critères d'attribution des notes de difficulté et de pertinence
 - `docs/registre-des-attributions.md` — notes attribuées à chaque distribution, avec leurs sources
+- `docs/mesures/nf-04.md` : audit d'accessibilité : résultats par écran, parcours au clavier et défauts trouvés
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
@@ -121,7 +125,7 @@ Le choix du domaine fonctionnel reste par ailleurs, dans le cadre de cette unit�
 
 ### 2.2 Règles de gestion
 
-- **RG-01** — Une recommandation est toujours produite. Si aucune distribution ne satisfait les filtres matériels, l'application retourne les distributions les plus légères avec un avertissement explicite.
+- **RG-01** — Une recommandation est toujours produite. Si rien ne garantit qu'une distribution convient à la machine (aucune n'est compatible, ou les seules compatibles ne publient aucune exigence minimale), l'application retourne les distributions les plus légères avec un avertissement explicite. Elle ne propose pas de distribution 64 bits à une machine 32 bits, tant que le catalogue contient une distribution 32 bits.
 - **RG-02** — Trois distributions au maximum sont présentées.
 - **RG-03** — Chaque distribution retournée est accompagnée des motifs ayant contribué à son score.
 - **RG-04** — Le rapport DxDiag n'est jamais stocké. Seules les valeurs extraites sont conservées le temps du traitement.
@@ -269,7 +273,16 @@ Xubuntu passe devant CachyOS, dont elle n'était séparée que de 5 points, mais
 
 Le premier profil illustre la règle de départage : à égalité, l'ordre suit la RAM minimale (1 024, 4 096, puis non publiée). Le second ne reçoit que deux résultats, parce que seules antiX et Gentoo acceptent une machine 32 bits.
 
-**Limite : le repli RG-01 ne se déclenche plus.** Gentoo ne publie aucune exigence et accepte le 32 bits : elle passe donc la phase 1 sur toute machine, et la liste des distributions compatibles n'est jamais vide. Sur une machine 32 bits de moins de 512 Mo, un débutant reçoit Gentoo seule (28), avec le motif « Demande plus d'aisance que le niveau que vous avez indiqué. », mais sans l'avertissement prévu par RG-01. La règle reste dans le code et ses tests, pour un catalogue sans Gentoo.
+**Le repli RG-01.** Une liste de distributions compatibles qui n'est pas vide ne prouve pas que la machine convient : Gentoo et Manjaro ne publient aucune exigence minimale, donc elles passent la phase 1 quelles que soient la mémoire et la place disponibles. Le repli se déclenche donc dès qu'aucune distribution compatible ne publie au moins un minimum (RAM, stockage, fréquence ou nombre de cœurs). L'interface affiche alors l'avertissement, et aucune carte n'est présentée comme recommandée.
+
+Le repli retient les trois distributions qui demandent le moins de RAM, une RAM non publiée comptant pour zéro, puis les classe par score. À RAM égale, le score et la règle de départage décident. L'architecture reste éliminatoire : une machine peut manquer de peu un seuil de mémoire, mais une distribution 64 bits ne démarre pas sur un processeur 32 bits.
+
+| Machine | Résultats, avec avertissement |
+|---|---|
+| Niveau 1, bureautique, 32 bits, 256 Mo de RAM, case de légèreté cochée | antiX (52), Gentoo (28) |
+| L'exemple ci-dessus (niveau 2), avec 1 Go de stockage | Manjaro (84), Arch Linux (52), Gentoo (24) |
+
+Un score élevé ne contredit pas l'avertissement : il mesure l'adéquation au profil, pas la capacité de la machine.
 
 Les chiffres de cette section sont vérifiés par `SpecificationExampleTest`, qui lit le vrai catalogue : une migration qui les change fait échouer la CI.
 
@@ -277,7 +290,7 @@ Les chiffres de cette section sont vérifiés par `SpecificationExampleTest`, qu
 
 **Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (80), suivie de Fedora Workstation (72), dixième au niveau 2, puis de Manjaro (72). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Fedora Workstation et Manjaro sont à égalité ; la seconde ne publie pas de RAM minimale, et une exigence non publiée passe en dernier (phase 3).
 
-**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1 : 47 essais sur 1 260 (3,7 %) changent les trois distributions recommandées, contre 78 avant la règle de départage. NF-06 n'est donc pas satisfaite au sens strict. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième, et la première recommandée ne sort du trio que dans 1 essai. Une erreur sur la difficulté est six fois plus risquée qu'une erreur sur un poids d'usage (14 % des essais contre 2 %). Les égalités à la troisième place concernent cinq profils sur vingt ; la règle de départage les tranche, en faveur de la distribution la moins exigeante. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`. Ces nombres portent eux aussi sur les six distributions antérieures à V11 ; la mesure est à refaire (tâche #223).
+**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1. Sur les quatorze distributions, 183 essais sur 3 120 (5,9 %) changent les trois distributions recommandées, contre 47 sur 1 260 (3,7 %) avec les six précédentes. NF-06 n'est donc pas satisfaite au sens strict, et l'élargissement du catalogue a rendu le classement un peu moins stable, parce que les scores sont plus serrés : neuf profils sur vingt ont une égalité à la troisième place, contre cinq. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième (132 cas sur 183), et la première recommandée ne sort du trio que dans 10 essais. Une erreur sur la difficulté est cinq fois plus risquée qu'une erreur sur un poids d'usage (19 % des essais contre 4 %). Les trois notes les plus sensibles sont les difficultés de Manjaro, de CachyOS et de MX Linux, que le registre signale déjà comme hésitantes : ce sont les premières à consolider. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
@@ -629,7 +642,7 @@ Une distribution inconnue est refusée (réponse 422) par le service et non par 
 | 4 | Arch Linux | Publication continue, système composé par l'utilisateur |
 | 5 | Gentoo | Seul niveau 5, compatible 32 bits |
 
-Le catalogue couvre ainsi les cinq niveaux de difficulté, les deux politiques de pilotes (huit distributions fournissent le pilote NVIDIA, six non) et les machines 32 bits. Gentoo ne publie aucune exigence matérielle : elle passe donc le filtre de la phase 1 sur toute machine (§2.3). C'est sa difficulté qui l'écarte des profils débutants, sauf sur une machine 32 bits, où seules antiX et elle sont éligibles.
+Le catalogue couvre ainsi les cinq niveaux de difficulté, les deux politiques de pilotes (huit distributions fournissent le pilote NVIDIA, six non) et les machines 32 bits. Gentoo ne publie aucune exigence matérielle : elle passe donc le filtre de la phase 1 sur toute machine, sans empêcher pour autant l'avertissement RG-01 (§2.3). C'est sa difficulté qui l'écarte des profils débutants, sauf sur une machine 32 bits, où seules antiX et elle sont éligibles.
 
 **Distributions écartées** :
 
