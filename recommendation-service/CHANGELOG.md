@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.3.0...recommendation-service-v0.4.0) (2026-12-23)
+
+
+### Features
+
+* **reco:** exposer la lecture DxDiag, limitee a 64 Ko ([#80](https://github.com/KernGezondDenker/linux-recommendation/issues/80)) ([#111](https://github.com/KernGezondDenker/linux-recommendation/issues/111)) ([f1aa870](https://github.com/KernGezondDenker/linux-recommendation/commit/f1aa8702b265268da8da25fd05f88698cb082478))
+* **reco:** lire le materiel dans un rapport DxDiag ([#79](https://github.com/KernGezondDenker/linux-recommendation/issues/79)) ([#109](https://github.com/KernGezondDenker/linux-recommendation/issues/109)) ([6af99f4](https://github.com/KernGezondDenker/linux-recommendation/commit/6af99f4ac6b4304d57295dc4587886bf810f8f53))
+
 ## [0.3.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.2.0...recommendation-service-v0.3.0) (2026-12-22)
 
 
