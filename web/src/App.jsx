@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
@@ -56,6 +56,16 @@ export default function App() {
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
 
+  // le titre « Résultats » : il s'affiche au-dessus du formulaire, donc hors de
+  // l'ecran apres l'envoi. on garde l'element sous la main pour y amener
+  // l'utilisateur (#231). une ref et non un etat : la remplir ne doit pas
+  // provoquer un nouvel affichage
+  const titreResultats = useRef(null)
+
+  // le message d'erreur du serveur : il s'affiche sous le bouton, donc sous
+  // l'ecran quand le bouton est tout en bas (#231)
+  const messageErreur = useRef(null)
+
   // les champs que l'utilisateur a deja quittes une fois : { ramMb: true, ... }.
   // un message n'apparait qu'apres, pour ne pas gronder pendant la frappe
   const [touches, setTouches] = useState({})
@@ -94,6 +104,22 @@ export default function App() {
 
     return () => { annule = true }
   }, [])
+
+  // les resultats s'inserent au-dessus du formulaire, hors de l'ecran : sans ce
+  // focus, rien ne semble se passer apres le clic (#231). focus() fait defiler la
+  // page jusqu'au titre, et un lecteur d'ecran l'annonce.
+  // un effet et non un appel dans envoyer() : le titre n'existe qu'une fois les
+  // resultats affiches. le tableau evite de reprendre le focus a chaque frappe
+  useEffect(() => {
+    if (resultats) titreResultats.current.focus()
+  }, [resultats])
+
+  // meme raison que pour les resultats : une erreur hors de l'ecran laisse croire
+  // que rien ne s'est passe. deux erreurs identiques de suite sont bien vues, car
+  // envoyer() remet erreur a null entre les deux
+  useEffect(() => {
+    if (erreur) messageErreur.current.focus()
+  }, [erreur])
 
   // on ne modifie JAMAIS l'objet existant : on en construit un nouveau.
   // react compare les references pour savoir s'il doit reafficher, donc
@@ -176,7 +202,9 @@ export default function App() {
 
       {resultats && (
         <section aria-live="polite">
-          <h2>Résultats</h2>
+          {/* tabIndex : sans lui, un titre ne peut pas recevoir le focus. -1 l'autorise
+              depuis le code, sans ajouter un arret a la touche Tab */}
+          <h2 ref={titreResultats} tabIndex={-1}>Résultats</h2>
           {/* RG-01 : si le moteur a utilise le repli, on previent l'utilisateur
           qu'aucune distribution ne convient vraiment a sa machine */}
           {resultats.fallbackApplied && (
@@ -325,7 +353,7 @@ export default function App() {
         </button>
       </form>
 
-      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      {erreur && <p ref={messageErreur} tabIndex={-1} className="erreur" role="alert">{erreur}</p>}
 
       <AlternativesLogiciels api={API} />
 
