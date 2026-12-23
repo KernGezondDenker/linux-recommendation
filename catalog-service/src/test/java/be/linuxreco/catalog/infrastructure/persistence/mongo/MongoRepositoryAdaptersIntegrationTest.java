@@ -43,7 +43,7 @@ class MongoRepositoryAdaptersIntegrationTest extends ContratAdaptateursCatalogue
 
         assertThat(distributions.findAll()).hasSize(6);
         assertThat(useCases.findAll()).hasSize(5);
-        assertThat(applications.findAll()).hasSize(10);
+        assertThat(applications.findAll()).hasSize(40);
     }
 
     // le document brut, sans passer par RecommendationSessionDocument

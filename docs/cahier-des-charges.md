@@ -31,6 +31,7 @@
 | 2.20 | Chaque recommandation est historisée en arrière-plan (US #129) : tolérance aux pannes (§4.2) et limites (§7.3) |
 | 2.21 | Routes `applications` et `alternatives` disponibles (US #124) : contrat (§4.3) |
 | 2.22 | Écran des alternatives logicielles (US #124) : routes `applications` relayées par nginx (§4.1) |
+| 2.23 | Catalogue de logiciels porté de 10 à 40, chaque cas d'usage couvert (US #124) : données (§6.1), sources au registre (§5.1) |
 
 
 **Documents associés**

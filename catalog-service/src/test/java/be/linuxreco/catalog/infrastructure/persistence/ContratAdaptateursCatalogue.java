@@ -310,7 +310,7 @@ public abstract class ContratAdaptateursCatalogue {
                 .andExpect(content().json(lireAttendu("cas-d-usage.json"), JsonCompareMode.LENIENT));
     }
 
-    // GET /api/v1/applications : les dix logiciels, windows et linux.
+    // GET /api/v1/applications : tous les logiciels, windows et linux.
     // les alternatives sont verifiees plus haut, au niveau du port
     @Test
     void l_api_rend_les_logiciels_attendus() throws Exception {

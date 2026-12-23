@@ -102,7 +102,7 @@ class DonneesDeReferenceConcordanceTest {
                     .toList();
 
             // .as nomme l'application fautive dans le message d'echec,
-            // sinon on saurait seulement qu'une des dix a diverge
+            // sinon on saurait seulement qu'une application a diverge
             assertThat(applications.findAlternatives(doc.id()))
                     .as("alternatives de %s", doc.name())
                     .containsExactlyInAnyOrderElementsOf(attendues);
