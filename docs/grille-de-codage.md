@@ -248,7 +248,7 @@ L'objection d'arbitraire se traite définitivement en mesurant l'effet réel de 
 
 Ce test automatisé, `SensitivityAnalysisTest`, complète les tests unitaires du moteur de recommandation.
 
-**Résultat (21/12/2026).** Sur vingt profils et 63 perturbations, 76 essais sur 1 260 (6,0 %) changent les trois distributions recommandées : le classement n'est pas stable au sens strict. La difficulté est la note la plus sensible (20 % des essais, contre 4 % pour les poids d'usage). Des deux corrections ci-dessus, la seconde est à privilégier : consolider d'abord la difficulté de Xubuntu et celle de Zorin OS Education. Le détail figure dans `docs/mesures/nf-06.md`.
+**Résultat (23/12/2026).** Sur vingt profils, quatorze distributions et 156 perturbations, 183 essais sur 3 120 (5,9 %) changent les trois distributions recommandées : le classement n'est pas stable au sens strict. La difficulté est la note la plus sensible (19 % des essais, contre 4 % pour les poids d'usage). Des deux corrections ci-dessus, la seconde est à privilégier : consolider d'abord les difficultés de Manjaro, de CachyOS et de MX Linux. Le détail figure dans `docs/mesures/nf-06.md`.
 
 ---
 
