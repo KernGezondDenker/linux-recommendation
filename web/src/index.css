@@ -5,6 +5,8 @@
      --attenue    sur --carte  7,7:1, sur --fond  6,5:1
      --accent     sur --carte  7,8:1, sur --fond  6,7:1
      --sur-accent sur --accent 7,8:1
+     --accent     sur --accent-clair 6,6:1
+     --texte      sur --accent-clair 12,5:1
      --bord-champ sur --carte  4,7:1, sur --fond  4,0:1
    changer une couleur ici oblige a refaire ces mesures */
 :root {
@@ -17,6 +19,8 @@
   --texte: #1c2a2e;
   --attenue: #4b5557;
   --accent: #0b5a69;
+  /* le fond d'un element mis en avant, ferme ou coche */
+  --accent-clair: #e1eff0;
   /* le texte pose SUR --accent, celui des boutons */
   --sur-accent: #ffffff;
   /* une erreur : 8,0:1 pour le texte sur son fond, 9,1:1 pour la bordure d'un
@@ -75,6 +79,47 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .import-dxdiag label { margin-bottom: 0; }
 .import-dxdiag button { margin-top: .7rem; }
 
+/* #239 : le bouton qui deplie DxDiag. fond clair et non plein : le bouton
+   plein reste reserve aux actions. « .import-dxdiag » devant, sinon la regle
+   juste au-dessus, plus precise, garderait sa marge */
+.import-dxdiag .deplier {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .8rem;
+  margin-top: 0;
+  border: 1px solid var(--accent);
+  background: var(--accent-clair);
+  color: var(--accent);
+  text-align: left;
+}
+
+/* la fleche : deux bords d'un petit carre, tourne de 45 degres. decorative,
+   donc en css : un lecteur d'ecran lit deja aria-expanded */
+.deplier::after {
+  content: '';
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .3rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+/* bloc ouvert : la fleche pointe vers le haut */
+.deplier[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }
+
+/* au clavier, on doit toujours voir quel element est actif */
+.deplier:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* pas de display ici : il annulerait l'attribut hidden, et le bloc
+   resterait toujours affiche */
+#panneau-dxdiag { margin-top: 1rem; }
+
 /* #84 : le tutoriel DxDiag. --texte et non --attenue : ce sont des etapes a
    suivre, pas une aide secondaire */
 .tutoriel { margin-bottom: 1rem; color: var(--texte); font-size: .92rem; }
@@ -103,6 +148,60 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 /* l'intitule « Vos usages » : seul span enfant direct de .cases,
    donc le selecteur > suffit a le distinguer de ceux des labels */
 .cases > span { display: block; margin-bottom: .4rem; color: var(--attenue); font-size: .92rem; }
+
+/* #239 : les usages en tuiles. « .cases » devant .tuile, sinon la regle
+   « .cases label », plus precise, garderait la main */
+.tuiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+  margin-bottom: 1.1rem;
+}
+.cases .tuile {
+  gap: .7rem;
+  margin: 0;
+  padding: .8rem .9rem;
+  border: 1px solid var(--bord-champ);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tuile input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+.cases .tuile:hover { border-color: var(--accent); }
+
+/* un trait sans remplissage, de la couleur du site. flex: none, sinon un
+   libelle long ecraserait l'icone sur un telephone */
+.icone {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* la couleur n'est jamais le seul signe (NF-04) : la case est cochee, le
+   texte passe en gras et la bordure s'epaissit. box-shadow et non une bordure
+   de 2px, qui decalerait le contenu a chaque clic */
+.cases .tuile:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-clair);
+  font-weight: 600;
+}
+
+/* au clavier, le contour entoure toute la tuile, pas seulement la case */
+.tuile:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.tuile input:focus-visible { outline: none; }
+
+/* meme seuil que .niveau-choisi : la largeur de main */
+@media (max-width: 760px) {
+  .tuiles { grid-template-columns: 1fr; }
+}
 
 button {
   width: 100%;

@@ -53,6 +53,14 @@ describe('affichage du formulaire', () => {
       expect(screen.getByLabelText(usage.label)).toBeInTheDocument()
     }
   })
+
+  // le numero fait partie du nom du groupe : un lecteur d'ecran l'annonce,
+  // et le visiteur sait ou il en est (#239)
+  it('numerote les deux etapes du formulaire', async () => {
+    await afficher()
+    expect(screen.getByRole('group', { name: '1. Votre profil' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '2. Votre matériel' })).toBeInTheDocument()
+  })
 })
 
 // retrouve un champ par sa cle : le libelle affiche peut changer, pas la cle
@@ -156,6 +164,23 @@ describe('envoi du formulaire', () => {
       // peut changer sans que l'envoi soit casse
       hasProprietaryGpu: expect.any(Boolean),
     })
+  })
+
+  // de vraies cases sous les tuiles (#239) : la barre d'espace doit les cocher,
+  // et le moteur doit recevoir exactement ce qui est affiche
+  it('decoche un usage au clavier et envoie les autres', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    screen.getByLabelText('Bureautique').focus()
+    await user.keyboard(' ')
+    expect(screen.getByLabelText('Bureautique')).not.toBeChecked()
+
+    await user.click(boutonEnvoi())
+    // calls[0] est le chargement des usages, calls[1] notre envoi
+    const corps = JSON.parse(fetch.mock.calls[1][1].body)
+    expect(corps.selectedUseCases).toEqual(['CREATIVE'])
   })
 
   it('affiche les distributions recommandees', async () => {
@@ -290,18 +315,43 @@ const MATERIEL = {
 describe('import du rapport DxDiag', () => {
   const zone = () => screen.getByLabelText('Rapport DxDiag (facultatif)')
   const boutonLire = () => screen.getByRole('button', { name: 'Remplir les champs' })
+  const boutonDxDiag = () => screen.getByRole('button', { name: 'Remplir automatiquement avec DxDiag' })
 
   // paste et non type : c'est le vrai geste, et type jouerait chaque touche
+  // le bloc est replie au depart : on l'ouvre, comme le visiteur (#239)
   async function coller(user, texte) {
+    await user.click(boutonDxDiag())
     await user.click(zone())
     await user.paste(texte)
     await user.click(boutonLire())
   }
 
+  // au clavier et non a la souris : c'est le cas le plus facile a casser (NF-04)
+  it('ouvre et referme le bloc DxDiag au clavier', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'false')
+    expect(zone()).not.toBeVisible()
+
+    boutonDxDiag().focus()
+    await user.keyboard('{Enter}')
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'true')
+    expect(zone()).toBeVisible()
+
+    await user.keyboard('{Enter}')
+    expect(boutonDxDiag()).toHaveAttribute('aria-expanded', 'false')
+    expect(zone()).not.toBeVisible()
+
+    // un seul appel, celui des usages : ouvrir le bloc n'envoie pas le formulaire
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   // us #83 : les etapes du tutoriel, dans l'ordre ou on les suit. on cherche les
   // mots que l'utilisateur doit retrouver sous Windows, pas les phrases entieres
   it('explique comment obtenir le rapport, avant la zone de collage', async () => {
+    const user = userEvent.setup()
     await afficher()
+    await user.click(boutonDxDiag())
 
     const tutoriel = screen.getByRole('list', { name: /rapport DxDiag/ })
     const etapes = within(tutoriel).getAllByRole('listitem').map(li => li.textContent)

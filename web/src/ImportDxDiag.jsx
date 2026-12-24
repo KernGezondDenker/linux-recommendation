@@ -14,6 +14,8 @@ const NON_RECONNU =
  * @param {{ api: string, onValeurs: (valeurs: Record<string, string | boolean>) => void }} props
  */
 export default function ImportDxDiag({ api, onValeurs }) {
+  // le bloc DxDiag est ferme a l'ouverture de la page (#239)
+  const [ouvert, setOuvert] = useState(false)
   const [texte, setTexte] = useState('')
   const [chargement, setChargement] = useState(false)
   const [erreur, setErreur] = useState(null)
@@ -58,78 +60,91 @@ export default function ImportDxDiag({ api, onValeurs }) {
 
   return (
     <div className="import-dxdiag">
-      {/* le tutoriel (us #83, tache #84) est AVANT la zone : on le suit dans
-          l'ordre, et la derniere etape mene a la zone. toujours visible, pas
-          dans un <details> : un debutant ne saurait pas qu'il faut l'ouvrir.
-          libelles « entre guillemets » : ceux de Windows en francais */}
-      <div className="tutoriel">
-        <p id="titre-tutoriel">
-          Pour ne pas remplir les champs à la main, vous pouvez coller un rapport DxDiag&nbsp;:
-          un fichier créé par Windows, qui décrit votre ordinateur. Voici comment l'obtenir&nbsp;:
-        </p>
-        <ol aria-labelledby="titre-tutoriel">
-          <li>
-            Appuyez en même temps sur la touche <kbd>Windows</kbd> (celle avec le logo Windows)
-            et sur la touche <kbd>R</kbd>. La petite fenêtre «&nbsp;Exécuter&nbsp;» s'ouvre.
-          </li>
-          <li>
-            Tapez <kbd>dxdiag</kbd>, puis appuyez sur <kbd>Entrée</kbd>. Si Windows propose de
-            vérifier la signature des pilotes, répondez «&nbsp;Oui&nbsp;».
-          </li>
-          <li>
-            Attendez que la barre de progression disparaisse, puis cliquez sur
-            «&nbsp;Enregistrer toutes les informations&nbsp;».
-          </li>
-          <li>
-            Choisissez le Bureau, gardez le nom proposé (DxDiag), puis cliquez sur
-            «&nbsp;Enregistrer&nbsp;».
-          </li>
-          <li>
-            Sur le Bureau, ouvrez le fichier DxDiag d'un double-clic. Appuyez
-            sur <kbd>Ctrl</kbd>+<kbd>A</kbd> pour tout sélectionner, puis
-            sur <kbd>Ctrl</kbd>+<kbd>C</kbd> pour copier.
-          </li>
-          <li>
-            Revenez sur cette page, cliquez dans la zone ci-dessous, appuyez
-            sur <kbd>Ctrl</kbd>+<kbd>V</kbd> pour coller, puis cliquez sur
-            «&nbsp;Remplir les champs&nbsp;».
-          </li>
-        </ol>
-      </div>
-
-      <label>
-        <span>Rapport DxDiag (facultatif)</span>
-        <textarea rows={5} value={texte} aria-describedby="aide-dxdiag"
-          onChange={e => setTexte(e.target.value)} />
-      </label>
-      <p id="aide-dxdiag" className="aide">
-        Les étapes ci-dessus expliquent comment obtenir ce rapport.
-        Seules les lignes sur votre matériel sont envoyées, et le rapport n'est pas conservé.
-      </p>
-      {/* type="button" : sans lui, un bouton place dans un form l'envoie */}
-      <button type="button" onClick={lire} disabled={chargement || texte.trim() === ''}>
-        {chargement ? 'Lecture en cours…' : 'Remplir les champs'}
+      {/* replie par defaut : le tutoriel est facultatif et prenait presque un
+          ecran (#239). un vrai bouton, qui dit ce qu'on y gagne, pour qu'un
+          debutant pense a l'ouvrir. son texte ne change pas : aria-expanded
+          annonce deja si le bloc est ouvert */}
+      <button type="button" className="deplier" aria-expanded={ouvert}
+        aria-controls="panneau-dxdiag" onClick={() => setOuvert(!ouvert)}>
+        Remplir automatiquement avec DxDiag
       </button>
+      <p className="aide">Facultatif. Sinon, remplissez les champs ci-dessous.</p>
 
-      {erreur && <p className="erreur" role="alert">{erreur}</p>}
+      {/* hidden masque le bloc sans le detruire, et le retire aussi du clavier
+          et des lecteurs d'ecran */}
+      <div id="panneau-dxdiag" hidden={!ouvert}>
+        {/* le tutoriel (us #83, tache #84) est AVANT la zone : on le suit dans
+            l'ordre, et la derniere etape mene a la zone.
+            libelles « entre guillemets » : ceux de Windows en francais */}
+        <div className="tutoriel">
+          <p id="titre-tutoriel">
+            Pour ne pas remplir les champs à la main, vous pouvez coller un rapport DxDiag&nbsp;:
+            un fichier créé par Windows, qui décrit votre ordinateur. Voici comment l'obtenir&nbsp;:
+          </p>
+          <ol aria-labelledby="titre-tutoriel">
+            <li>
+              Appuyez en même temps sur la touche <kbd>Windows</kbd> (celle avec le logo Windows)
+              et sur la touche <kbd>R</kbd>. La petite fenêtre «&nbsp;Exécuter&nbsp;» s'ouvre.
+            </li>
+            <li>
+              Tapez <kbd>dxdiag</kbd>, puis appuyez sur <kbd>Entrée</kbd>. Si Windows propose de
+              vérifier la signature des pilotes, répondez «&nbsp;Oui&nbsp;».
+            </li>
+            <li>
+              Attendez que la barre de progression disparaisse, puis cliquez sur
+              «&nbsp;Enregistrer toutes les informations&nbsp;».
+            </li>
+            <li>
+              Choisissez le Bureau, gardez le nom proposé (DxDiag), puis cliquez sur
+              «&nbsp;Enregistrer&nbsp;».
+            </li>
+            <li>
+              Sur le Bureau, ouvrez le fichier DxDiag d'un double-clic. Appuyez
+              sur <kbd>Ctrl</kbd>+<kbd>A</kbd> pour tout sélectionner, puis
+              sur <kbd>Ctrl</kbd>+<kbd>C</kbd> pour copier.
+            </li>
+            <li>
+              Revenez sur cette page, cliquez dans la zone ci-dessous, appuyez
+              sur <kbd>Ctrl</kbd>+<kbd>V</kbd> pour coller, puis cliquez sur
+              «&nbsp;Remplir les champs&nbsp;».
+            </li>
+          </ol>
+        </div>
 
-      {/* la zone status existe des le depart, vide : un lecteur d'ecran
-          annonce un changement de contenu, pas toujours une zone qui apparait */}
-      <div role="status">
-        {bilan && (
-          <div className="bilan">
-            <p>Les champs ci-dessous ont été remplis. Vérifiez-les et corrigez-les si besoin.</p>
-            {bilan.coeursLogiques && (
-              <p>
-                Nombre de cœurs&nbsp;: DxDiag compte les processeurs logiques, souvent deux
-                fois plus nombreux que les cœurs. Contrôlez ce champ avec son aide.
-              </p>
-            )}
-            {bilan.manquants.length > 0 && (
-              <p>Absents du rapport, à vérifier vous-même&nbsp;: {bilan.manquants.join(', ')}.</p>
-            )}
-          </div>
-        )}
+        <label>
+          <span>Rapport DxDiag (facultatif)</span>
+          <textarea rows={5} value={texte} aria-describedby="aide-dxdiag"
+            onChange={e => setTexte(e.target.value)} />
+        </label>
+        <p id="aide-dxdiag" className="aide">
+          Les étapes ci-dessus expliquent comment obtenir ce rapport.
+          Seules les lignes sur votre matériel sont envoyées, et le rapport n'est pas conservé.
+        </p>
+        {/* type="button" : sans lui, un bouton place dans un form l'envoie */}
+        <button type="button" onClick={lire} disabled={chargement || texte.trim() === ''}>
+          {chargement ? 'Lecture en cours…' : 'Remplir les champs'}
+        </button>
+
+        {erreur && <p className="erreur" role="alert">{erreur}</p>}
+
+        {/* la zone status existe des le depart, vide : un lecteur d'ecran
+            annonce un changement de contenu, pas toujours une zone qui apparait */}
+        <div role="status">
+          {bilan && (
+            <div className="bilan">
+              <p>Les champs ci-dessous ont été remplis. Vérifiez-les et corrigez-les si besoin.</p>
+              {bilan.coeursLogiques && (
+                <p>
+                  Nombre de cœurs&nbsp;: DxDiag compte les processeurs logiques, souvent deux
+                  fois plus nombreux que les cœurs. Contrôlez ce champ avec son aide.
+                </p>
+              )}
+              {bilan.manquants.length > 0 && (
+                <p>Absents du rapport, à vérifier vous-même&nbsp;: {bilan.manquants.join(', ')}.</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

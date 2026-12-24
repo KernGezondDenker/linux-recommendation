@@ -4,6 +4,7 @@ import ImportDxDiag from './ImportDxDiag.jsx'
 import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
 import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
+import IconeUsage from './IconeUsage.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -251,7 +252,9 @@ export default function App() {
       )}
       <form onSubmit={envoyer} noValidate>
         <fieldset>
-          <legend>Votre profil</legend>
+          {/* le numero est ecrit dans le texte, pas ajoute en css : il fait ainsi
+              toujours partie du nom lu par un lecteur d'ecran (#239) */}
+          <legend>1. Votre profil</legend>
 
           <label>
             <span>Votre niveau</span>
@@ -282,14 +285,19 @@ export default function App() {
                 le LIBELLE est affiche et peut etre reformule sans rien
                 casser - c'est tout l'interet d'avoir separe les deux
                 colonnes (§6.2) */}
-            {usages.map(u => (
-              <label key={u.code}>
-                <input type="checkbox"
-                  checked={form.selectedUseCases.includes(u.code)}
-                  onChange={() => basculerUsage(u.code)} />
-                <span>{u.label}</span>
-              </label>
-            ))}
+            {/* des tuiles, mais toujours de vraies cases dans un label : le clavier,
+                le toucher et les lecteurs d'ecran marchent sans code en plus (#239) */}
+            <div className="tuiles">
+              {usages.map(u => (
+                <label key={u.code} className="tuile">
+                  <input type="checkbox"
+                    checked={form.selectedUseCases.includes(u.code)}
+                    onChange={() => basculerUsage(u.code)} />
+                  <IconeUsage code={u.code} />
+                  <span>{u.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
 
           {/* #176 : rangee dans « Votre profil » et non dans « Votre materiel » :
@@ -311,7 +319,7 @@ export default function App() {
 
 
         <fieldset>
-          <legend>Votre matériel</legend>
+          <legend>2. Votre matériel</legend>
 
           <ImportDxDiag api={API} onValeurs={remplirMateriel} />
 
