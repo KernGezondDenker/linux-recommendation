@@ -39,6 +39,7 @@
 | 2.28 | Analyse de sensibilité refaite sur les 14 distributions (US #181, NF-06) : résultats et notes à consolider (§2.3) |
 | 2.29 | Avertissement RG-01 rétabli (US #181) : déclencheur et choix des distributions du repli (§2.2, §2.3) |
 | 2.30 | Premier audit d'accessibilité (US #149, NF-04) : résultats et défauts à corriger dans `docs/mesures/nf-04.md` |
+| 2.31 | Temps de réponse mesuré à nouveau sur les 14 distributions (US #181, NF-01) : résultats dans `docs/mesures/nf-01.md` |
 
 
 **Documents associés**
@@ -46,6 +47,7 @@
 - `docs/note-technique-algorithme-et-base.md` — conception initiale (octobre 2026), conservée à titre historique ; la référence à jour est le présent document (§2.3 et §6)
 - `docs/grille-de-codage.md` — critères d'attribution des notes de difficulté et de pertinence
 - `docs/registre-des-attributions.md` — notes attribuées à chaque distribution, avec leurs sources
+- `docs/mesures/nf-01.md` : temps de réponse du moteur : trois séries de mesures, avec 5 puis 14 distributions
 - `docs/mesures/nf-04.md` : audit d'accessibilité : résultats par écran, parcours au clavier et défauts trouvés
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
