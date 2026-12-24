@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.8.0...web-v0.9.0) (2026-12-24)
+
+
+### Features
+
+* **db:** porter le catalogue a quatorze distributions ([#183](https://github.com/KernGezondDenker/linux-recommendation/issues/183)) ([#133](https://github.com/KernGezondDenker/linux-recommendation/issues/133)) ([3bb4ad8](https://github.com/KernGezondDenker/linux-recommendation/commit/3bb4ad897c3e673d9f4196e779343494b34712e7))
+* **web:** expliquer en six etapes comment obtenir le rapport DxDiag ([#84](https://github.com/KernGezondDenker/linux-recommendation/issues/84)) ([#129](https://github.com/KernGezondDenker/linux-recommendation/issues/129)) ([d2ce753](https://github.com/KernGezondDenker/linux-recommendation/commit/d2ce75382061a8aae583a414b00ca70c7e5988c2))
+* **web:** mettre en avant la premiere recommandation ([#232](https://github.com/KernGezondDenker/linux-recommendation/issues/232)) ([#134](https://github.com/KernGezondDenker/linux-recommendation/issues/134)) ([7fd36ad](https://github.com/KernGezondDenker/linux-recommendation/commit/7fd36ad105e7de552ce59dc783261cc80ce3bc75))
+* **web:** rendre le formulaire plus vivant et plus court ([#239](https://github.com/KernGezondDenker/linux-recommendation/issues/239)) ([#139](https://github.com/KernGezondDenker/linux-recommendation/issues/139)) ([ab00778](https://github.com/KernGezondDenker/linux-recommendation/commit/ab00778cfca96917be05a12aba75b99c5101a54a))
+
+
+### Bug Fixes
+
+* **web:** amener l'utilisateur aux resultats apres l'envoi ([#231](https://github.com/KernGezondDenker/linux-recommendation/issues/231)) ([#131](https://github.com/KernGezondDenker/linux-recommendation/issues/131)) ([1c38cd7](https://github.com/KernGezondDenker/linux-recommendation/commit/1c38cd71ecbcf6aea0efc7241f42d0ae98ba61c9))
+* **web:** clarifier les textes du formulaire ([#228](https://github.com/KernGezondDenker/linux-recommendation/issues/228)) ([#127](https://github.com/KernGezondDenker/linux-recommendation/issues/127)) ([31b94ea](https://github.com/KernGezondDenker/linux-recommendation/commit/31b94ea04a8db9055c6a0abb31778a52f603e59a))
+* **web:** rendre les couleurs lisibles ([#230](https://github.com/KernGezondDenker/linux-recommendation/issues/230)) ([#132](https://github.com/KernGezondDenker/linux-recommendation/issues/132)) ([88f82d8](https://github.com/KernGezondDenker/linux-recommendation/commit/88f82d8aca9019778c6703aede22ac7796ac0b89))
+
 ## [0.8.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.7.0...web-v0.8.0) (2026-12-23)
 
 

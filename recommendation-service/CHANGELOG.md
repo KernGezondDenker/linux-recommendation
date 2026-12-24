@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.5.0...recommendation-service-v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **db:** porter le catalogue a quatorze distributions ([#183](https://github.com/KernGezondDenker/linux-recommendation/issues/183)) ([#133](https://github.com/KernGezondDenker/linux-recommendation/issues/133)) ([3bb4ad8](https://github.com/KernGezondDenker/linux-recommendation/commit/3bb4ad897c3e673d9f4196e779343494b34712e7))
+
+
+### Bug Fixes
+
+* **reco:** preciser le motif d'usage selon la note de chaque usage ([#235](https://github.com/KernGezondDenker/linux-recommendation/issues/235)) ([#130](https://github.com/KernGezondDenker/linux-recommendation/issues/130)) ([a17f633](https://github.com/KernGezondDenker/linux-recommendation/commit/a17f6333809b54ccb901dabbd0185ac75f8a3690))
+* **reco:** retablir l'avertissement RG-01 ([#241](https://github.com/KernGezondDenker/linux-recommendation/issues/241)) ([#137](https://github.com/KernGezondDenker/linux-recommendation/issues/137)) ([5fdadf5](https://github.com/KernGezondDenker/linux-recommendation/commit/5fdadf56bc959a4f9d2f0a79b968995f3f96068a))
+
 ## [0.5.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.4.0...recommendation-service-v0.5.0) (2026-12-23)
 
 
