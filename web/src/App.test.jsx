@@ -20,8 +20,11 @@ const boutonEnvoi = () => screen.getByRole('button', { name: 'Obtenir une recomm
 // test, pour qu'un test ne depende jamais du precedent
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json(USAGES)))
+  // jsdom ne calcule aucune position et ne fournit pas scrollIntoView : une
+  // fausse fonction le remplace, neuve a chaque test. elle ne fait rien, mais
+  // elle retient ses appels (#240)
+  Element.prototype.scrollIntoView = vi.fn()
 })
-afterEach(() => vi.unstubAllGlobals())
 
 // affiche le formulaire et attend qu'il soit pret : le bouton reste desactive
 // tant que les usages ne sont pas arrives de l'api
@@ -254,6 +257,25 @@ describe('envoi du formulaire', () => {
     await waitFor(() => expect(message).toHaveFocus())
   })
 
+  // #240 : la reponse suit les questions, et le repertoire des logiciels reste en
+  // dernier. les autres tests verifient que les resultats existent, pas leur
+  // place : sans celui-ci, ils pourraient remonter sans que rien n'echoue
+  it('affiche les resultats entre le bouton et les logiciels', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    await user.click(boutonEnvoi())
+
+    const titre = await screen.findByRole('heading', { name: 'Résultats' })
+    const logiciels = screen.getByRole('heading', { name: 'Vos logiciels sous Linux' })
+
+    // le titre vient apres le bouton
+    expect(boutonEnvoi().compareDocumentPosition(titre) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // les logiciels viennent apres le titre
+    expect(titre.compareDocumentPosition(logiciels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   // l'utilisateur redescend, change une valeur et renvoie : le titre doit
   // reprendre le focus a chaque reponse, pas seulement a la premiere
   it('replace le focus sur le titre au second envoi', async () => {
@@ -266,7 +288,25 @@ describe('envoi du formulaire', () => {
       // le clic prend le focus : le titre doit donc vraiment le recuperer
       await user.click(boutonEnvoi())
       await waitFor(() => expect(screen.getByRole('heading', { name: 'Résultats' })).toHaveFocus())
+      // un defilement par reponse, au second envoi comme au premier (#240)
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(envoi)
     }
+  })
+
+  // #240 : focus() ne defile pas si le titre est deja visible en bas de l'ecran,
+  // et la premiere carte resterait coupee. jsdom ne mesure rien : ce test prouve
+  // que le defilement est demande sur le bon element, pas la position obtenue
+  it("fait defiler la page jusqu'au titre des resultats", async () => {
+    const user = userEvent.setup()
+    await afficher()
+    fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
+
+    await user.click(boutonEnvoi())
+
+    const titre = await screen.findByRole('heading', { name: 'Résultats' })
+    // l'effet donne le focus puis defile : une fois le focus la, tout est joue
+    await waitFor(() => expect(titre).toHaveFocus())
+    expect(Element.prototype.scrollIntoView.mock.contexts).toEqual([titre])
   })
 
   // #232 : le rang et l'echelle sont ecrits, et une seule carte est recommandee.
