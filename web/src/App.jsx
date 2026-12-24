@@ -231,8 +231,11 @@ export default function App() {
             Votre choix&nbsp;: {NIVEAUX[form.skillLevel - 1]}
           </p>
 
-          <div className="cases">
-            <span>Vos usages</span>
+          {/* role="group" relie l'intitule a ses cases : sans lui, un lecteur d'ecran
+              dit « Jeux video, case a cocher » sans dire a quelle question elle
+              repond (NF-04, #152) */}
+          <div className="cases" role="group" aria-labelledby="titre-usages">
+            <span id="titre-usages">Vos usages</span>
 
             {erreurUsages && (
               <p role="alert" className="avertissement">{erreurUsages}</p>
@@ -268,8 +271,8 @@ export default function App() {
               clavier (NF-04), comme les autres cases du formulaire.
               son propre intitule, sinon elle passe pour un sixieme usage. il dit
               ce que la case apporte : « votre souhait » n'a pas ete compris (#227) */}
-          <div className="cases">
-            <span>Priorité à la rapidité (facultatif)</span>
+          <div className="cases" role="group" aria-labelledby="titre-rapidite">
+            <span id="titre-rapidite">Priorité à la rapidité (facultatif)</span>
             <label>
               <input type="checkbox" checked={form.prefersLightweight}
                 onChange={e => majChamp('prefersLightweight', e.target.checked)} />

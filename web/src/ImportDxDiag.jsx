@@ -22,7 +22,13 @@ export default function ImportDxDiag({ api, onValeurs }) {
   // apres une lecture reussie : { manquants, coeursLogiques }
   const [bilan, setBilan] = useState(null)
 
+  // rien a lire, ou une lecture deja en cours
+  const inactif = chargement || texte.trim() === ''
+
   async function lire() {
+    // aria-disabled n'empeche pas le clic, contrairement a disabled
+    if (inactif) return
+
     setErreur(null)
     setBilan(null)
 
@@ -120,8 +126,10 @@ export default function ImportDxDiag({ api, onValeurs }) {
           Les étapes ci-dessus expliquent comment obtenir ce rapport.
           Seules les lignes sur votre matériel sont envoyées, et le rapport n'est pas conservé.
         </p>
-        {/* type="button" : sans lui, un bouton place dans un form l'envoie */}
-        <button type="button" onClick={lire} disabled={chargement || texte.trim() === ''}>
+        {/* type="button" : sans lui, un bouton place dans un form l'envoie.
+            aria-disabled et non disabled : le navigateur retire le focus a un
+            bouton desactive, et au clavier on ne sait plus ou l'on est (#152) */}
+        <button type="button" onClick={lire} aria-disabled={inactif}>
           {chargement ? 'Lecture en cours…' : 'Remplir les champs'}
         </button>
 
