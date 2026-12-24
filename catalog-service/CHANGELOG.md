@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.9.0...catalog-service-v0.10.0) (2026-12-24)
+
+
+### Features
+
+* **db:** porter le catalogue a quatorze distributions ([#183](https://github.com/KernGezondDenker/linux-recommendation/issues/183)) ([#133](https://github.com/KernGezondDenker/linux-recommendation/issues/133)) ([3bb4ad8](https://github.com/KernGezondDenker/linux-recommendation/commit/3bb4ad897c3e673d9f4196e779343494b34712e7))
+
 ## [0.9.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.8.0...catalog-service-v0.9.0) (2026-12-23)
 
 
