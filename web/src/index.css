@@ -34,6 +34,16 @@
 
 * { box-sizing: border-box; }
 
+/* au clavier, on doit toujours voir quel element est actif (NF-04). une seule
+   regle pour tout le site : un nouvel element en profite sans rien ajouter (#152) */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  /* le navigateur colle l'element actif au bord de l'ecran, et le contour y
+     serait coupe : on garde de la place autour */
+  scroll-margin: .5rem;
+}
+
 body {
   margin: 0;
   background: var(--fond);
@@ -109,12 +119,6 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 
 /* bloc ouvert : la fleche pointe vers le haut */
 .deplier[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }
-
-/* au clavier, on doit toujours voir quel element est actif */
-.deplier:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
 
 /* pas de display ici : il annulerait l'attribut hidden, et le bloc
    resterait toujours affiche */
@@ -215,6 +219,12 @@ button {
   cursor: pointer;
 }
 button:disabled { opacity: .5; cursor: progress; }
+/* meme aspect, sans opacity : ce bouton garde le focus (#152), et opacity
+   palirait aussi son contour, qui passerait sous 3:1 de contraste */
+button[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--accent) 50%, var(--carte));
+  cursor: progress;
+}
 
 section { margin-top: 2rem; }
 h2 { font-size: 1.15rem; }
@@ -337,12 +347,6 @@ input[aria-invalid="true"] { border-color: var(--erreur); }
    soulignement reste, la couleur seule ne suffirait pas */
 .fiche a { color: var(--accent); font-weight: 600; }
 
-/* au clavier, on doit toujours voir quel element est actif */
-.voir-fiche:focus-visible, .fiche a:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* #128 : le repertoire des logiciels. ce bloc est pose sur le fond de la
    page, pas sur une carte : --texte y atteint 12,6:1 (4,5:1 exige) */
 .alternatives { color: var(--texte); }
@@ -350,9 +354,3 @@ input[aria-invalid="true"] { border-color: var(--erreur); }
 .alternatives label span { color: inherit; font-weight: 600; }
 .alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
 .alternatives ul { margin: 0; padding-left: 1.2rem; }
-
-/* au clavier, on doit toujours voir quel element est actif */
-.alternatives select:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}

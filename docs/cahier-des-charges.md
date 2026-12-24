@@ -40,6 +40,7 @@
 | 2.29 | Avertissement RG-01 rétabli (US #181) : déclencheur et choix des distributions du repli (§2.2, §2.3) |
 | 2.30 | Premier audit d'accessibilité (US #149, NF-04) : résultats et défauts à corriger dans `docs/mesures/nf-04.md` |
 | 2.31 | Temps de réponse mesuré à nouveau sur les 14 distributions (US #181, NF-01) : résultats dans `docs/mesures/nf-01.md` |
+| 2.32 | Défauts d'accessibilité corrigés et second audit (US #149, NF-04) : résultats dans `docs/mesures/nf-04.md` |
 
 
 **Documents associés**

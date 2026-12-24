@@ -61,6 +61,20 @@ describe('affichage du formulaire', () => {
     expect(screen.getByRole('group', { name: '1. Votre profil' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: '2. Votre matériel' })).toBeInTheDocument()
   })
+
+  // chaque case est cherchee DANS son groupe : un lecteur d'ecran annonce alors
+  // la question avec la case, pas seulement « Bureautique, case a cocher » (#152)
+  it('relie chaque intitule a ses cases', async () => {
+    await afficher()
+
+    const usages = screen.getByRole('group', { name: 'Vos usages' })
+    for (const usage of USAGES) {
+      expect(within(usages).getByRole('checkbox', { name: usage.label })).toBeInTheDocument()
+    }
+
+    const rapidite = screen.getByRole('group', { name: 'Priorité à la rapidité (facultatif)' })
+    expect(within(rapidite).getAllByRole('checkbox')).toHaveLength(1)
+  })
 })
 
 // retrouve un champ par sa cle : le libelle affiche peut changer, pas la cle
@@ -425,5 +439,36 @@ describe('import du rapport DxDiag', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ne ressemble pas à un rapport DxDiag')
     expect(champ('ramMb')).toHaveValue(8192)
+  })
+
+  // #152 : un bouton desactive perd le focus. au clavier, on ne savait plus ou l'on
+  // etait apres la lecture. seul le clavier est joue apres le collage
+  it('garde le focus sur le bouton apres la lecture', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    await user.click(boutonDxDiag())
+    await user.click(zone())
+    await user.paste('Memory: 32768MB RAM')
+    fetch.mockResolvedValueOnce(Response.json(MATERIEL))
+
+    await user.tab()
+    await user.keyboard('{Enter}')
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('ont été remplis'))
+    expect(boutonLire()).toHaveFocus()
+  })
+
+  // aria-disabled annonce le bouton comme inactif, mais laisse passer le clic :
+  // c'est lire() qui doit ne rien faire
+  it('ne fait rien quand la zone est vide', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    await user.click(boutonDxDiag())
+
+    expect(boutonLire()).toHaveAttribute('aria-disabled', 'true')
+    await user.click(boutonLire())
+
+    expect(fetch).toHaveBeenCalledTimes(1)     // les usages seulement
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
