@@ -26,6 +26,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
 
+afterEach(() => vi.unstubAllGlobals())
+
 // affiche le formulaire et attend qu'il soit pret : le bouton reste desactive
 // tant que les usages ne sont pas arrives de l'api
 async function afficher() {
@@ -226,8 +228,8 @@ describe('envoi du formulaire', () => {
     expect(boutonEnvoi()).toBeEnabled()
   })
 
-  // #231 : les resultats s'affichent hors de l'ecran, c'est le focus qui y amene
-  // l'utilisateur. avec le repli RG-01, un avertissement s'ajoute sous le titre :
+  // #231 : les resultats s'affichent sous le bouton, souvent sous l'ecran : c'est
+  // le focus qui y amene l'utilisateur. avec le repli RG-01, un avertissement s'ajoute sous le titre :
   // le focus doit aller au titre quand meme.
   // jsdom ne calcule aucune position : ce test prouve le focus, pas le defilement
   it.each([
@@ -276,7 +278,7 @@ describe('envoi du formulaire', () => {
     expect(titre.compareDocumentPosition(logiciels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // l'utilisateur redescend, change une valeur et renvoie : le titre doit
+  // l'utilisateur remonte, change une valeur et renvoie : le titre doit
   // reprendre le focus a chaque reponse, pas seulement a la premiere
   it('replace le focus sur le titre au second envoi', async () => {
     const user = userEvent.setup()

@@ -347,6 +347,11 @@ export default function App() {
         </button>
       </form>
 
+      {erreur && <p ref={messageErreur} tabIndex={-1} className="erreur" role="alert">{erreur}</p>}
+
+      {/* #240 : apres le formulaire, pour que la reponse suive les questions et que
+          le formulaire ne bouge pas quand elle arrive. l'ordre du jsx est aussi
+          celui de la touche Tab et des lecteurs d'ecran */}
       {resultats && (
         <section aria-live="polite">
           {/* tabIndex : sans lui, un titre ne peut pas recevoir le focus. -1 l'autorise
@@ -389,8 +394,6 @@ export default function App() {
           })}
         </section>
       )}
-
-      {erreur && <p ref={messageErreur} tabIndex={-1} className="erreur" role="alert">{erreur}</p>}
 
       <AlternativesLogiciels api={API} />
 
