@@ -57,8 +57,8 @@ export default function App() {
   const [erreur, setErreur] = useState(null)
   const [chargement, setChargement] = useState(false)
 
-  // le titre « Résultats » : il s'affiche au-dessus du formulaire, donc hors de
-  // l'ecran apres l'envoi. on garde l'element sous la main pour y amener
+  // le titre « Résultats » : il s'affiche sous le bouton d'envoi (#240), donc
+  // souvent sous l'ecran. on garde l'element sous la main pour y amener
   // l'utilisateur (#231). une ref et non un etat : la remplir ne doit pas
   // provoquer un nouvel affichage
   const titreResultats = useRef(null)
@@ -106,13 +106,17 @@ export default function App() {
     return () => { annule = true }
   }, [])
 
-  // les resultats s'inserent au-dessus du formulaire, hors de l'ecran : sans ce
-  // focus, rien ne semble se passer apres le clic (#231). focus() fait defiler la
-  // page jusqu'au titre, et un lecteur d'ecran l'annonce.
+  // les resultats s'affichent sous le bouton (#240) : sans ce focus, rien ne
+  // semble se passer apres le clic, et un lecteur d'ecran n'annonce pas le titre
+  // (#231). focus() seul ne suffit pas : il ne defile pas si le titre est deja
+  // visible en bas de l'ecran, et la premiere carte resterait coupee.
+  // preventScroll evite un double defilement : scrollIntoView s'en charge.
   // un effet et non un appel dans envoyer() : le titre n'existe qu'une fois les
   // resultats affiches. le tableau evite de reprendre le focus a chaque frappe
   useEffect(() => {
-    if (resultats) titreResultats.current.focus()
+    if (!resultats) return
+    titreResultats.current.focus({ preventScroll: true })
+    titreResultats.current.scrollIntoView({ block: 'start' })
   }, [resultats])
 
   // meme raison que pour les resultats : une erreur hors de l'ecran laisse croire
@@ -207,49 +211,6 @@ export default function App() {
         usages pour découvrir celles qui vous conviennent, et pourquoi.
       </p>
 
-      {resultats && (
-        <section aria-live="polite">
-          {/* tabIndex : sans lui, un titre ne peut pas recevoir le focus. -1 l'autorise
-              depuis le code, sans ajouter un arret a la touche Tab */}
-          <h2 ref={titreResultats} tabIndex={-1}>Résultats</h2>
-          {/* RG-01 : si le moteur a utilise le repli, on previent l'utilisateur
-          qu'aucune distribution ne convient vraiment a sa machine */}
-          {resultats.fallbackApplied && (
-            <p role="alert" className="avertissement">
-              Aucune distribution du catalogue ne satisfait toutes les exigences
-              de votre machine. Voici les plus légères, à titre indicatif.
-            </p>
-          )}
-          {/* i est la position dans la liste, que le moteur a deja triee : le front
-              affiche le classement, il ne le recalcule jamais */}
-          {resultats.results.map((d, i) => {
-            // avec le repli RG-01, rien ne convient vraiment : recommander la
-            // premiere contredirait l'avertissement affiche juste au-dessus
-            const premiere = i === 0 && !resultats.fallbackApplied
-            return (
-              <article key={d.distributionId} className={premiere ? 'premiere' : undefined}>
-                {/* le rang est ecrit, pas seulement montre par la couleur ou la taille
-                    (NF-04). hors du h3, qui reste le nom seul de la distribution */}
-                <p className="rang">{premiere ? 'N° 1, notre recommandation' : `N° ${i + 1}`}</p>
-                <header>
-                  <h3>{d.name}</h3>
-                  {/* l'echelle est ecrite : « 76 » seul ne dit rien a un debutant. le
-                      moteur ramene deja le score entre 0 et 100 (cahier §2.3) */}
-                  <span className="score">{d.score}<span className="echelle"> / 100</span></span>
-                </header>
-                {/* RG-03 : on affiche les motifs produits par le moteur,
-                    jamais un texte redige ici. c'est ce qui garantit que
-                    l'explication montree est bien celle du calcul */}
-                <ul>
-                  {d.reasons.map((motif, m) => <li key={m}>{motif}</li>)}
-                </ul>
-
-                <VoirFiche api={API} id={d.distributionId} nom={d.name} />
-              </article>
-            )
-          })}
-        </section>
-      )}
       <form onSubmit={envoyer} noValidate>
         <fieldset>
           {/* le numero est ecrit dans le texte, pas ajoute en css : il fait ainsi
@@ -390,6 +351,52 @@ export default function App() {
       </form>
 
       {erreur && <p ref={messageErreur} tabIndex={-1} className="erreur" role="alert">{erreur}</p>}
+
+      {/* #240 : apres le formulaire, pour que la reponse suive les questions et que
+          le formulaire ne bouge pas quand elle arrive. l'ordre du jsx est aussi
+          celui de la touche Tab et des lecteurs d'ecran */}
+      {resultats && (
+        <section aria-live="polite">
+          {/* tabIndex : sans lui, un titre ne peut pas recevoir le focus. -1 l'autorise
+              depuis le code, sans ajouter un arret a la touche Tab */}
+          <h2 ref={titreResultats} tabIndex={-1}>Résultats</h2>
+          {/* RG-01 : si le moteur a utilise le repli, on previent l'utilisateur
+          qu'aucune distribution ne convient vraiment a sa machine */}
+          {resultats.fallbackApplied && (
+            <p role="alert" className="avertissement">
+              Aucune distribution du catalogue ne satisfait toutes les exigences
+              de votre machine. Voici les plus légères, à titre indicatif.
+            </p>
+          )}
+          {/* i est la position dans la liste, que le moteur a deja triee : le front
+              affiche le classement, il ne le recalcule jamais */}
+          {resultats.results.map((d, i) => {
+            // avec le repli RG-01, rien ne convient vraiment : recommander la
+            // premiere contredirait l'avertissement affiche juste au-dessus
+            const premiere = i === 0 && !resultats.fallbackApplied
+            return (
+              <article key={d.distributionId} className={premiere ? 'premiere' : undefined}>
+                {/* le rang est ecrit, pas seulement montre par la couleur ou la taille
+                    (NF-04). hors du h3, qui reste le nom seul de la distribution */}
+                <p className="rang">{premiere ? 'N° 1, notre recommandation' : `N° ${i + 1}`}</p>
+                <header>
+                  <h3>{d.name}</h3>
+                  {/* l'echelle est ecrite : « 76 » seul ne dit rien a un debutant. le
+                      moteur ramene deja le score entre 0 et 100 (cahier §2.3) */}
+                  <span className="score">{d.score}<span className="echelle"> / 100</span></span>
+                </header>
+                {/* RG-03 : on affiche les motifs produits par le moteur,
+                    jamais un texte redige ici. c'est ce qui garantit que
+                    l'explication montree est bien celle du calcul */}
+                <ul>
+                  {d.reasons.map((motif, m) => <li key={m}>{motif}</li>)}
+                </ul>
+                <VoirFiche api={API} id={d.distributionId} nom={d.name} />
+              </article>
+            )
+          })}
+        </section>
+      )}
 
       <AlternativesLogiciels api={API} />
 
