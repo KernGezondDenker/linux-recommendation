@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.9.0...web-v0.10.0) (2026-12-24)
+
+
+### Features
+
+* **web:** afficher les resultats sous le formulaire ([#240](https://github.com/KernGezondDenker/linux-recommendation/issues/240)) ([#141](https://github.com/KernGezondDenker/linux-recommendation/issues/141)) ([4b7d003](https://github.com/KernGezondDenker/linux-recommendation/commit/4b7d003847ccc4ebcac5499445b7ab8d4659c4aa))
+
+
+### Bug Fixes
+
+* **web:** rendre le formulaire accessible au clavier et a l'ecoute ([#152](https://github.com/KernGezondDenker/linux-recommendation/issues/152)) ([#142](https://github.com/KernGezondDenker/linux-recommendation/issues/142)) ([68513d3](https://github.com/KernGezondDenker/linux-recommendation/commit/68513d38668564fbf205d26b7d27dda98eec2a2b))
+
 ## [0.9.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.8.0...web-v0.9.0) (2026-12-24)
 
 
