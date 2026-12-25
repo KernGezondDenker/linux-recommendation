@@ -22,13 +22,13 @@
 // (#236). 1 = meme unite des deux cotes. l'API garde les Mo et les MHz
 export const CHAMPS = [
   {
-    nom: 'ramMb', libelle: 'Mémoire vive (Go)', min: 128, max: 1048576,facteur: 1024,
+    nom: 'ramMb', libelle: 'Mémoire vive (Go)', min: 128, max: 1048576, facteur: 1024,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Mémoire. ' +
           'Le total est affiché en haut à droite, en Go. ' +
           'Exemple\u00A0: 15,8 Go = 15,8.',
   },
   {
-    nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576,facteur: 1,
+    nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576, facteur: 1,
     // 1000 et non une conversion exacte : la plus grande exigence du catalogue
     // est de 35 Go, donc la precision ne change rien au resultat (#227)
     aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre. " +
@@ -36,13 +36,13 @@ export const CHAMPS = [
           "S'il est en To, écrivez 1000.",
   },
   {
-    nom: 'cpuMhz', libelle: 'Fréquence du processeur (GHz)', min: 1, max: 100000,facteur: 1000,
+    nom: 'cpuMhz', libelle: 'Fréquence du processeur (GHz)', min: 1, max: 100000, facteur: 1000,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
           'Sous le graphique, lisez la ligne «\u00A0Vitesse de base\u00A0», en GHz. ' +
           'Exemple\u00A0: 2,10 GHz = 2,10.',
   },
   {
-    nom: 'cpuCores', libelle: 'Nombre de cœurs', min: 1, max: 256,facteur: 1,
+    nom: 'cpuCores', libelle: 'Nombre de cœurs', min: 1, max: 256, facteur: 1,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
           'Sous le graphique, lisez la ligne «\u00A0Cœurs\u00A0», et non «\u00A0Processeurs logiques\u00A0». ' +
           'Exemple\u00A0: Cœurs\u00A0: 6 = 6.',
