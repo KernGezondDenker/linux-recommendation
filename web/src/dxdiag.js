@@ -4,7 +4,7 @@
 // fichier separe et sans react, comme validation.js : des fonctions pures,
 // testables sans navigateur. la lecture des valeurs, elle, reste dans
 // DxDiagParser cote java : ce fichier ne fait que choisir des lignes
-import { CHAMPS } from './validation.js'
+import { CHAMPS, versSaisie } from './validation.js'
 
 // les seules etiquettes que lit DxDiagParser. si une etiquette est ajoutee
 // la-bas, l'ajouter ici aussi, sinon elle n'arrivera jamais au serveur
@@ -54,9 +54,13 @@ export function versFormulaire(materiel) {
 
   for (const [nom, libelle] of Object.entries(NOMS)) {
     const valeur = materiel[nom] ?? null
+    // undefined pour les deux cases a cocher : elles ne sont pas dans CHAMPS
+    const champ = CHAMPS.find(c => c.nom === nom)
+
     if (valeur === null) manquants.push(libelle)
-    // les champs numeriques du formulaire gardent du TEXTE (voir App.jsx)
-    else valeurs[nom] = typeof valeur === 'number' ? String(valeur) : valeur
+    // le serveur repond en Mo et en MHz, le champ est en Go et en GHz (#236).
+    // versSaisie rend du TEXTE, comme une saisie (voir App.jsx)
+    else valeurs[nom] = champ ? versSaisie(champ, valeur) : valeur
   }
   return { valeurs, manquants }
 }

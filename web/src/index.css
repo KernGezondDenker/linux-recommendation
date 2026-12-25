@@ -71,7 +71,7 @@ legend { padding: 0 .5rem; font-weight: 600; color: var(--texte); }
 label { display: block; margin-bottom: .9rem; font-size: .92rem; }
 label span { display: block; margin-bottom: .3rem; color: var(--attenue); }
 
-input[type="number"], select, textarea {
+input[type="text"], select, textarea {
   width: 100%;
   padding: .55rem .7rem;
   border-radius: 7px;

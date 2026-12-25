@@ -2,6 +2,7 @@
 // reponse (#82). le rapport ci-dessous est invente, il ne vient d'aucun pc
 import { describe, expect, it } from 'vitest'
 import { reduireRapport, versFormulaire } from './dxdiag.js'
+import { erreursDuFormulaire } from './validation.js'
 
 const RAPPORT = [
   '------------------',
@@ -51,11 +52,17 @@ describe('versFormulaire', () => {
   it('donne du texte pour les nombres et garde les booleens', () => {
     expect(versFormulaire(COMPLET)).toEqual({
       valeurs: {
-        ramMb: '8192', storageGb: '475', cpuMhz: '2000', cpuCores: '8',
+        ramMb: '8', storageGb: '475', cpuMhz: '2', cpuCores: '8',
         is32bitOnly: false, hasProprietaryGpu: true,
       },
       manquants: [],
     })
+  })
+
+  // l'import et le formulaire doivent parler la meme unite : 8192 Go serait
+  // refuse a l'envoi (#236)
+  it('donne des valeurs que le formulaire accepte', () => {
+    expect(erreursDuFormulaire(versFormulaire(COMPLET).valeurs)).toEqual({})
   })
 
   // false est une reponse, null une absence de reponse : ne pas les confondre

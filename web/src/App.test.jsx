@@ -115,7 +115,7 @@ describe("saisie et message d'erreur", () => {
     // sans cette ligne, le test passerait aussi si le message n'apparaissait jamais
     expect(screen.getByText(OBLIGATOIRE)).toBeInTheDocument()
 
-    await user.type(champ('ramMb'), '4096')
+    await user.type(champ('ramMb'), '4')
     expect(screen.queryByText(OBLIGATOIRE)).not.toBeInTheDocument()
     expect(champ('ramMb')).toBeValid()
   })
@@ -164,7 +164,7 @@ describe('envoi du formulaire', () => {
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     await user.clear(champ('ramMb'))
-    await user.type(champ('ramMb'), '4096')
+    await user.type(champ('ramMb'), '15,8')
     await user.click(screen.getByLabelText('Processeur 32 bits uniquement'))
     await user.click(boutonEnvoi())
 
@@ -174,7 +174,7 @@ describe('envoi du formulaire', () => {
     expect(options.method).toBe('POST')
     // toMatchObject ignore les cles non citees : le test porte sur le materiel
     expect(JSON.parse(options.body)).toMatchObject({
-      ramMb: 4096,
+      ramMb: 16179,
       storageGb: 256,
       cpuMhz: 2400,
       cpuCores: 4,
@@ -430,10 +430,10 @@ describe('import du rapport DxDiag', () => {
 
     await coller(user, 'Machine name: PC-SECRET\nMemory: 32768MB RAM')
 
-    await waitFor(() => expect(champ('ramMb')).toHaveValue(32768))
-    expect(champ('cpuMhz')).toHaveValue(3400)
-    expect(champ('cpuCores')).toHaveValue(16)
-    expect(champ('storageGb')).toHaveValue(256)
+    await waitFor(() => expect(champ('ramMb')).toHaveValue('32'))
+    expect(champ('cpuMhz')).toHaveValue('3,4')
+    expect(champ('cpuCores')).toHaveValue('16')
+    expect(champ('storageGb')).toHaveValue('256')
     expect(screen.getByLabelText('Carte graphique NVIDIA')).not.toBeChecked()
 
     // l'utilisateur sait quoi verifier : le champ absent et les coeurs
@@ -453,11 +453,11 @@ describe('import du rapport DxDiag', () => {
     await afficher()
     fetch.mockResolvedValueOnce(Response.json(MATERIEL))
     await coller(user, 'Memory: 32768MB RAM')
-    await waitFor(() => expect(champ('cpuCores')).toHaveValue(16))
+    await waitFor(() => expect(champ('cpuCores')).toHaveValue('16'))
 
     await user.clear(champ('cpuCores'))
     await user.type(champ('cpuCores'), '8')
-    expect(champ('cpuCores')).toHaveValue(8)
+    expect(champ('cpuCores')).toHaveValue('8')
   })
 
   it("refuse un texte quelconque sans appeler l'api", async () => {
@@ -480,7 +480,7 @@ describe('import du rapport DxDiag', () => {
     await coller(user, 'Memory: illisible')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ne ressemble pas à un rapport DxDiag')
-    expect(champ('ramMb')).toHaveValue(8192)
+    expect(champ('ramMb')).toHaveValue('8')
   })
 
   // #152 : un bouton desactive perd le focus. au clavier, on ne savait plus ou l'on
