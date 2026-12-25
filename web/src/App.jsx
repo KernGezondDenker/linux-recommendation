@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import ImportDxDiag from './ImportDxDiag.jsx'
-import { AIDES_CASES, CHAMPS, erreursDuFormulaire } from './validation.js'
+import { AIDES_CASES, CHAMPS, erreursDuFormulaire, versApi } from './validation.js'
 import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 import IconeUsage from './IconeUsage.jsx'
@@ -39,9 +39,9 @@ export default function App() {
   // vide ne pourrait plus etre signale. ils redeviennent des nombres dans
   // envoyer(), au moment de construire corps
   const [form, setForm] = useState({
-    ramMb: '8192',
+    ramMb: '8',
     storageGb: '256',
-    cpuMhz: '2400',
+    cpuMhz: '2,4',
     cpuCores: '4',
     is32bitOnly: false,
     hasProprietaryGpu: true,
@@ -169,7 +169,9 @@ export default function App() {
     // que l'affichage et la validation voient exactement ce qui est tape
     const corps = {
       ...form,
-      ...Object.fromEntries(CHAMPS.map(c => [c.nom, Number(form[c.nom])])),
+      // versApi et non Number : la saisie est en Go et en GHz, l'API attend
+      // des Mo et des MHz (#236)
+      ...Object.fromEntries(CHAMPS.map(c => [c.nom, versApi(c, form[c.nom])])),
     }
 
     try {
@@ -298,7 +300,11 @@ export default function App() {
               <div key={c.nom} className="champ">
                 <label>
                   <span>{c.libelle}</span>
-                  <input type="number" name={c.nom} required min={c.min} max={c.max}
+                  {/* text et non number : chrome y supprimait la virgule, « 15,8 »
+                      devenait 158 (#236). inputMode garde le clavier a chiffres du
+                      telephone. les bornes sont verifiees par messageErreur */}
+                  <input type="text" name={c.nom} required
+                    inputMode={c.facteur === 1 ? 'numeric' : 'decimal'}
                     value={form[c.nom]}
                     onChange={e => majChamp(c.nom, e.target.value)}
                     onBlur={e => {

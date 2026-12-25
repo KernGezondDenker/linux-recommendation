@@ -17,15 +17,18 @@
 // 'aide' dit ou lire la valeur sous Windows 11 (#197). chaque texte se suffit
 // a lui-meme : un lecteur d'ecran le lit seul, sans celui du champ precedent.
 // \u00A0 = espace insecable, pour ne pas couper la ligne avant « : »
+//
+// 'facteur' : par combien multiplier la saisie pour obtenir l'unite de l'API
+// (#236). 1 = meme unite des deux cotes. l'API garde les Mo et les MHz
 export const CHAMPS = [
   {
-    nom: 'ramMb', libelle: 'Mémoire vive (Mo)', min: 128, max: 1048576,
+    nom: 'ramMb', libelle: 'Mémoire vive (Go)', min: 128, max: 1048576, facteur: 1024,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Mémoire. ' +
-          'Le total est affiché en haut à droite, en Go\u00A0: multipliez-le par 1024. ' +
-          'Exemple\u00A0: 16 Go = 16384 Mo.',
+          'Le total est affiché en haut à droite, en Go. ' +
+          'Exemple\u00A0: 15,8 Go = 15,8.',
   },
   {
-    nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576,
+    nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576, facteur: 1,
     // 1000 et non une conversion exacte : la plus grande exigence du catalogue
     // est de 35 Go, donc la precision ne change rien au resultat (#227)
     aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre. " +
@@ -33,13 +36,13 @@ export const CHAMPS = [
           "S'il est en To, écrivez 1000.",
   },
   {
-    nom: 'cpuMhz', libelle: 'Fréquence du processeur (MHz)', min: 1, max: 100000,
+    nom: 'cpuMhz', libelle: 'Fréquence du processeur (GHz)', min: 1, max: 100000, facteur: 1000,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
-          'Sous le graphique, lisez la ligne «\u00A0Vitesse de base\u00A0», en GHz\u00A0: multipliez-la par 1000. ' +
-          'Exemple\u00A0: 2,10 GHz = 2100 MHz.',
+          'Sous le graphique, lisez la ligne «\u00A0Vitesse de base\u00A0», en GHz. ' +
+          'Exemple\u00A0: 2,10 GHz = 2,10.',
   },
   {
-    nom: 'cpuCores', libelle: 'Nombre de cœurs', min: 1, max: 256,
+    nom: 'cpuCores', libelle: 'Nombre de cœurs', min: 1, max: 256, facteur: 1,
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
           'Sous le graphique, lisez la ligne «\u00A0Cœurs\u00A0», et non «\u00A0Processeurs logiques\u00A0». ' +
           'Exemple\u00A0: Cœurs\u00A0: 6 = 6.',
@@ -47,7 +50,7 @@ export const CHAMPS = [
 ]
 
 // les aides des deux cases a cocher (#197). PAS dans CHAMPS : envoyer() y passe
-// chaque valeur dans Number(), et une case cochee partirait comme 1 au lieu de true.
+// chaque valeur dans versApi(), qui attend du texte : une case cochee la ferait planter.
 // les cles reprennent les noms des champs du formulaire
 export const AIDES_CASES = {
   hasProprietaryGpu:
@@ -60,28 +63,72 @@ export const AIDES_CASES = {
     'cochez seulement si elle se termine par «\u00A032 bits, processeur x86\u00A0».',
 }
 
+/**
+ * Convertit le texte saisi vers l'unite attendue par l'API (#236).
+ *
+ * La virgule et le point sont acceptes : Windows en francais affiche « 15,8 ».
+ * Un texte illisible donne NaN, que messageErreur sait deja refuser.
+ *
+ * @param {{facteur: number}} champ une entree de CHAMPS
+ * @param {string} brut le texte saisi
+ * @returns {number}
+ */
+export function versApi(champ, brut) {
+  const nombre = Number(brut.replace(',', '.'))
+
+  // pas d'arrondi sans conversion : 2.5 coeurs deviendrait 3 sans prevenir,
+  // au lieu d'etre refuse
+  if (champ.facteur === 1) return nombre
+
+  // l'API attend un entier, et 2.03 * 1000 donne 2029.9999999999998
+  return Math.round(nombre * champ.facteur)
+}
+
+/**
+ * L'inverse de versApi : convertit une valeur de l'API en texte pour le
+ * formulaire (#236). Sert aux valeurs lues dans un rapport DxDiag.
+ *
+ * @param {{facteur: number}} champ une entree de CHAMPS
+ * @param {number} valeur un nombre dans l'unite de l'API
+ * @returns {string}
+ */
+export function versSaisie(champ, valeur) {
+  const convertie = valeur / champ.facteur
+
+  // deux decimales au plus : 16179 Mo donnerait sinon « 15,7998046875 »
+  const arrondie = Math.round(convertie * 100) / 100
+
+  // la virgule, comme Windows en francais
+  return String(arrondie).replace('.', ',')
+}
+
 // affiche une borne a la francaise : 1048576 -> « 1 048 576 »
 const fmt = n => n.toLocaleString('fr-FR')
 
 /**
  * Renvoie le message d'erreur d'un champ numerique, ou null s'il est valide.
  *
- * @param {{nom: string, libelle: string, min: number, max: number, aide: string}} champ une entree de CHAMPS
+ * @param {{nom: string, libelle: string, min: number, max: number, facteur: number, aide: string}} champ une entree de CHAMPS
  * @param {string} brut le texte saisi, tel que range dans form
  * @returns {string | null}
  */
 export function messageErreur(champ, brut) {
-  // en premier : Number('') vaut 0, le message parlerait sinon de bornes
-  if (brut === '') return 'Ce champ est obligatoire.'
+  // en premier : Number('') vaut 0, le message parlerait sinon de bornes.
+  // trim : des espaces seuls valent 0 aussi
+  if (brut.trim() === '') return 'Ce champ est obligatoire.'
 
-  const valeur = Number(brut)
+  // les bornes sont dans l'unite de l'API : on compare apres conversion (#236)
+  const valeur = versApi(champ, brut)
 
-  // un seul test pour 2.5 et NaN
+  // « 16 Go » ou « 1 024 » : le message sur les entiers serait trompeur
+  if (Number.isNaN(valeur)) return 'Saisissez seulement un nombre, sans espace ni unité.'
+
+  // ne concerne que les champs sans conversion : versApi arrondit les autres
   if (!Number.isInteger(valeur)) return 'Saisissez un nombre entier, sans virgule.'
 
-  // bornes INCLUSES, comme @Min/@Max cote serveur
+  // bornes INCLUSES, comme @Min/@Max cote serveur. affichees dans l'unite du champ
   if (valeur < champ.min || valeur > champ.max)
-    return `Saisissez une valeur entre ${fmt(champ.min)} et ${fmt(champ.max)}.`
+    return `Saisissez une valeur entre ${fmt(champ.min / champ.facteur)} et ${fmt(champ.max / champ.facteur)}.`
 
   return null
 }
