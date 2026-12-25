@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\docs\demo-bascule.ps1
 | 6. Retour | touche Entrée, puis `Retour au profil mysql.` | « La pile revient à son état habituel, même si une étape avait échoué. » |
 
 À l'étape 5, recharger la page puis saisir le profil comparé par le
-script : 8192 Mo de mémoire, 256 Go de stockage, processeur à 3000 MHz et
+script : 8 Go de mémoire, 256 Go de stockage, processeur à 3 GHz et
 4 cœurs, carte NVIDIA, niveau débutant, usages bureautique et scolaire,
 système léger. Résultat attendu : Xubuntu (88), Zorin OS Education (80),
 Ubuntu (72).
