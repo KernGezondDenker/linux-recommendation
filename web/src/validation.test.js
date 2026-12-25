@@ -2,7 +2,7 @@
 // si une borne ou un message change sans que ce soit voulu, le test rougit
 // avant que l'utilisateur ne le voie (tache 77)
 import { describe, expect, it } from 'vitest'
-import { CHAMPS, erreursDuFormulaire, messageErreur } from './validation.js'
+import { CHAMPS, erreursDuFormulaire, messageErreur, versApi } from './validation.js'
 
 // on part de CHAMPS au lieu de recopier les bornes : le test verifie la vraie
 // configuration du formulaire. la recherche se fait par 'nom', la cle envoyee au
@@ -57,5 +57,20 @@ describe('erreursDuFormulaire', () => {
   it('ne cite que les champs en erreur', () => {
     const erreurs = erreursDuFormulaire({ ...VALIDE, cpuMhz: '', cpuCores: '0' })
     expect(Object.keys(erreurs)).toEqual(['cpuMhz', 'cpuCores'])
+  })
+})
+
+describe('versApi', () => {
+  // la virgule, le point et l'arrondi, sur les vrais facteurs de CHAMPS
+  it.each([
+    ['ramMb', '16', 16384],
+    ['ramMb', '15,8', 16179],
+    ['ramMb', '15.8', 16179],
+    ['cpuMhz', '2,1', 2100],
+    ['cpuMhz', '2,03', 2030],
+    ['cpuCores', '2.5', 2.5]
+  ])('%s : « %s » donne %s', (nom, brut, attendu) => {
+    const champ = CHAMPS.find(c => c.nom === nom)
+    expect(versApi(champ, brut)).toBe(attendu)
   })
 })
