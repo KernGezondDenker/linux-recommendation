@@ -407,19 +407,20 @@ export default function App() {
           {/* tabIndex : sans lui, un titre ne peut pas recevoir le focus. -1 l'autorise
               depuis le code, sans ajouter un arret a la touche Tab */}
           <h2 ref={titreResultats} tabIndex={-1}>Résultats</h2>
-          {/* RG-01 : si le moteur a utilise le repli, on previent l'utilisateur
-          qu'aucune distribution ne convient vraiment a sa machine */}
+          {/* RG-01 : avec le repli, rien ne prouve qu'une distribution convienne. ne pas
+              ecrire « aucune ne satisfait » : Manjaro et Gentoo passent les filtres
+              parce qu'elles ne publient aucun minimum (#241) */}
           {resultats.fallbackApplied && (
             <p role="alert" className="avertissement">
-              Aucune distribution du catalogue ne satisfait toutes les exigences
-              de votre machine. Voici les plus légères, à titre indicatif.
+              Nous ne pouvons pas garantir qu'une distribution du catalogue convient à votre machine.
+              Voici, à titre indicatif, celles qui demandent le moins de mémoire, ou dont l'éditeur ne publie pas de minimum. 
             </p>
           )}
           {/* i est la position dans la liste, que le moteur a deja triee : le front
               affiche le classement, il ne le recalcule jamais */}
           {resultats.results.map((d, i) => {
-            // avec le repli RG-01, rien ne convient vraiment : recommander la
-            // premiere contredirait l'avertissement affiche juste au-dessus
+            // avec le repli RG-01, rien ne prouve que la premiere convienne : la
+            // recommander contredirait l'avertissement affiche juste au-dessus
             const premiere = i === 0 && !resultats.fallbackApplied
             return (
               <article key={d.distributionId} className={premiere ? 'premiere' : undefined}>
