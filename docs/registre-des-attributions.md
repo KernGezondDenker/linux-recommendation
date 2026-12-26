@@ -101,15 +101,15 @@ non héritées de Core : la base ne change pas.
 | Distribution | `ships_proprietary_drivers` | Fait observé | `supports_32bit` |
 |---|---|---|---|
 | Linux Mint | **FALSE** | « Proprietary drivers such as the ATI or Nvidia drivers are easy to install but **not installed by default** » | FALSE (abandonné après la version 20) |
-| Ubuntu Studio | TRUE | Fournis | FALSE |
+| Ubuntu Studio | TRUE | Case à cocher dans l'installateur : « Tick the first one if you have an NVIDIA graphics card » ([source](https://www.ubuntustudio.org/help/install/)) | FALSE |
 | Fedora Workstation | **FALSE** ⚠ | Voir ci-dessous | FALSE |
-| CachyOS | TRUE | Proposés à l'installation | FALSE |
+| CachyOS | TRUE | L'outil `chwd`, lancé pendant l'installation, installe le pilote de la carte détectée ([source](https://wiki.cachyos.org/features/chwd/chwd/)) | FALSE |
 | Zorin OS Education | TRUE | Entrée de démarrage « modern NVIDIA drivers », pour les cartes produites après 2019 ; guide commun à toutes les éditions, Education citée ([source](https://help.zorin.com/docs/getting-started/install-zorin-os/)) | FALSE |
 | Xubuntu | TRUE | Nouvel installateur Ubuntu : option « logiciels tiers » ([source](https://lists.snapcraft.io/archives/technical-board/2025-May/003016.html)) | FALSE |
 | Ubuntu | TRUE | Option « logiciels tiers » de l'installateur ([source](https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/)) | FALSE |
 | MX Linux | **FALSE** | Outil « Nvidia driver installer » à lancer après l'installation ([source](https://mxlinux.org/wiki/help-files/help-amd-ati-and-nvidia-installers/)) | FALSE (« Beginning with MX-25, MX Linux only offers 64-bit architecture », manuel officiel §2.1.1) |
 | Bazzite | TRUE | « built in Nvidia drivers », image choisie selon la carte ([source](https://bazzite.gg/)) | FALSE (architecture publiée : « x86-64 », page d'exigences du §1) |
-| Manjaro | TRUE | Entrée de démarrage « nonfree » ([source](https://wiki.manjaro.org/index.php?title=UEFI_-_Install_Guide)) | FALSE ([32 bits abandonné](https://lists.manjaro.org/pipermail/manjaro-general/Week-of-Mon-20170828/000531.html) en novembre 2017) |
+| Manjaro | TRUE | Entrée de démarrage « Boot with proprietary drivers » ([source](https://wiki.manjaro.org/index.php?title=UEFI_-_Install_Guide)) | FALSE ([32 bits abandonné](https://lists.manjaro.org/pipermail/manjaro-general/Week-of-Mon-20170828/000531.html) en novembre 2017) |
 | Debian | **FALSE** | Dépôts contrib et non-free à activer, puis paquet à installer ([source](https://wiki.debian.org/NvidiaGraphicsDrivers)) | FALSE (i386 n'est plus installable depuis Debian 13) |
 | antiX | **FALSE** | Configuration NVIDIA rangée en « Post Installation » ([source](https://robin-antix.codeberg.page/antiX-FAQ/antiX26/)) | **TRUE** (versions 32 et 64 bits, même page) |
 | Arch Linux | TRUE | Proposé par `archinstall` pendant l'installation ([source](https://wiki.archlinux.org/title/NVIDIA)) | FALSE |
@@ -165,7 +165,7 @@ difficulté porte déjà : `FALSE`.
 | Ubuntu | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Installateur graphique avec option « logiciels tiers » ; App Center ; pilotes gérables par « Additional Drivers » | `https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/` |
 | MX Linux | 2 | Installation graphique ; une opération courante peut nécessiter une commande ponctuelle documentée | Installateur graphique ; l'outil d'installation du pilote NVIDIA pose ses questions en mode texte | `https://mxlinux.org/wiki/help-files/help-amd-ati-and-nvidia-installers/` |
 | Bazzite | 2 | Installation graphique ; une opération courante peut nécessiter une commande ponctuelle documentée | Installation graphique, logithèque Bazaar ; certaines opérations, comme changer d'image, se font en terminal | `https://bazzite.gg/` |
-| Manjaro | 2 | Installation graphique ; une opération courante peut nécessiter une commande ponctuelle documentée | Installateur graphique ; entrée de démarrage « nonfree » pour les pilotes propriétaires | `https://wiki.manjaro.org/index.php?title=UEFI_-_Install_Guide` |
+| Manjaro | 2 | Installation graphique ; une opération courante peut nécessiter une commande ponctuelle documentée | Installateur graphique ; entrée de démarrage « Boot with proprietary drivers » | `https://wiki.manjaro.org/index.php?title=UEFI_-_Install_Guide` |
 | Debian | 4 | L'installation impose des choix techniques (sélection de l'environnement de bureau) | L'installateur fait choisir le bureau ; le pilote NVIDIA demande de modifier les dépôts en terminal | `https://www.debian.org/releases/trixie/amd64/` ; `https://wiki.debian.org/NvidiaGraphicsDrivers` |
 | antiX | 3 | Configuration post-installation attendue (dépôts tiers, codecs, pilotes) ; la documentation suppose des notions de terminal | Installateur graphique ; pilote NVIDIA à configurer après l'installation avec ddm-mx ou smxi | `https://github.com/gazelle-installer/gazelle-installer` ; `https://robin-antix.codeberg.page/antiX-FAQ/antiX26/` |
 | Arch Linux | 4 | L'installation impose des choix techniques (partitionnement, environnement de bureau) ; terminal nécessaire régulièrement | Assistant `archinstall` en mode texte | `https://man.archlinux.org/man/archinstall.1.en` |
@@ -369,31 +369,36 @@ Seule entrée `DISTRO_SPECIFIC` du catalogue actuel : le pilote graphique
 NVIDIA propriétaire. Il est disponible partout, mais la manière de
 l'obtenir varie — et c'est cette différence que l'utilisateur ressent.
 
-| Distribution | Disponible | `install_method` |
-|---|---|---|
-| Linux Mint | oui | Gestionnaire de pilotes graphique, non installé par défaut |
-| Ubuntu Studio | oui | Outil « Pilotes additionnels », graphique |
-| Fedora Workstation | oui | Dépôt tiers RPM Fusion à activer dans Logiciels, graphique |
-| CachyOS | oui | Proposé par l'installateur |
-| Zorin OS Education | oui | Intégré à l'installation |
-| Xubuntu | oui | Option « logiciels tiers » de l'installateur, graphique |
-| Ubuntu | oui | Option logiciels tiers de l'installateur, graphique |
-| MX Linux | oui | Outil Nvidia driver installer des MX Tools, après l'installation |
-| Bazzite | oui | Intégré à l'image à choisir au téléchargement selon la carte graphique |
-| Manjaro | oui | Entrée de démarrage nonfree du support d'installation |
-| Debian | oui | Dépôts contrib et non-free à activer, puis paquet à installer, en ligne de commande |
-| antiX | oui | Outils ddm-mx ou smxi, après l'installation, en ligne de commande |
-| Arch Linux | oui | Proposé par l'assistant d'installation archinstall |
-| Gentoo | oui | Pilote compilé après l'installation, en ligne de commande |
+| Distribution | Disponible | `install_method` | Source |
+|---|---|---|---|
+| Linux Mint | oui | Gestionnaire de pilotes graphique, non installé par défaut | `https://linuxmint-installation-guide.readthedocs.io/en/latest/drivers.html` ; `https://linuxmint.com/rel_wilma.php` |
+| Ubuntu Studio | oui | Option logiciels tiers de l'installateur, graphique | `https://www.ubuntustudio.org/help/install/` |
+| Fedora Workstation | oui | Dépôt tiers RPM Fusion à activer dans Logiciels, graphique | `https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/` |
+| CachyOS | oui | Installé automatiquement par l'installateur, selon la carte détectée | `https://wiki.cachyos.org/features/chwd/chwd/` |
+| Zorin OS Education | oui | Intégré à l'installation | `https://help.zorin.com/docs/getting-started/install-zorin-os/` |
+| Xubuntu | oui | Option « logiciels tiers » de l'installateur, graphique | `https://docs.xubuntu.org/user/C/installation.html` |
+| Ubuntu | oui | Option logiciels tiers de l'installateur, graphique | `https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/` |
+| MX Linux | oui | Outil Nvidia driver installer des MX Tools, après l'installation | `https://mxlinux.org/wiki/help-files/help-amd-ati-and-nvidia-installers/` |
+| Bazzite | oui | Intégré à l'image à choisir au téléchargement selon la carte graphique | `https://bazzite.gg/` |
+| Manjaro | oui | Entrée de démarrage « proprietary drivers » du support d'installation | `https://wiki.manjaro.org/index.php?title=UEFI_-_Install_Guide` |
+| Debian | oui | Dépôts contrib et non-free à activer, puis paquet à installer, en ligne de commande | `https://wiki.debian.org/NvidiaGraphicsDrivers` |
+| antiX | oui | Application du centre de contrôle ou outils smxi, après l'installation | `https://robin-antix.codeberg.page/antiX-FAQ/antiX26/` |
+| Arch Linux | oui | Proposé par l'assistant d'installation archinstall | `https://github.com/archlinux/archinstall/blob/master/archinstall/lib/hardware.py` |
+| Gentoo | oui | Pilote compilé après l'installation, en ligne de commande | `https://wiki.gentoo.org/wiki/NVIDIA/nvidia-drivers` |
 
-**⚠ Libellés à confirmer page par page.** Ils décrivent la politique de
-chaque projet telle qu'elle ressort du relevé, mais chacun doit être
-rattaché à une URL officielle avant toute présentation.
+**Libellés vérifiés page par page le 26/12/2026.** Quatre ne
+correspondaient pas à leur source et sont corrigés par
+`V13__corriger_libelles_pilote_nvidia.sql` : Ubuntu Studio (un outil
+d'après installation, en contradiction avec le `TRUE` du §2), CachyOS
+(« proposé » pour une installation automatique), Manjaro (l'entrée ne
+s'appelle plus « nonfree ») et antiX (la FAQ conseille d'abord une
+application graphique). Aucune note ni aucun booléen ne change.
 
-Fedora Workstation est rattachée depuis V5 :
-`https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/`.
-Les huit distributions ajoutées par V11 le sont par la colonne « Fait
-observé » du §2.
+**Limites relevées sur ces pages.** Le pilote fourni ne couvre pas
+toutes les cartes : celles d'après 2019 pour l'entrée de démarrage de
+Zorin OS, Turing et plus récentes pour `archinstall`. Le wiki de Debian
+signale que le pilote de ses dépôts n'est plus maintenu et ne gère pas
+les RTX 50xx.
 
 ### 5.1 Logiciels et alternatives
 
@@ -440,7 +445,7 @@ colonne `note` signale les limites connues.
 | 2 | ~~Compléter le fait observé de Zorin OS Education~~ : relevé sur l'aide officielle, note 1 confirmée | §3 |
 | 3 | ~~Trancher le critère d'Ubuntu Studio~~ : recodée à 1, base corrigée par V5 | §3 |
 | 4 | ~~Confirmer les valeurs héritées de Zorin Core par l'édition Education~~ : publiées pour toutes les éditions, base inchangée | §1, §2 |
-| 5 | Rattacher chaque `install_method` à une URL officielle | §5 |
+| 5 | ~~Rattacher chaque `install_method` à une URL officielle~~ : fait pour les quatorze distributions, quatre libellés corrigés par V13 | §5 |
 | 6 | ~~Justifier la note 1 de CachyOS / `EDUCATION`~~ : note remontée à 3 ; `GAMING` ramenée de 5 à 4, base corrigée par V12 | §4 |
 | 7 | ~~Corriger en base les poids de Fedora Workstation~~ : `GAMING` 3 et `CREATIVE` 3, base corrigée par V8 | §4 |
 | 8 | ~~Recoder la difficulté de CachyOS~~ : 4, comme Debian, base corrigée par V12 | §3 |

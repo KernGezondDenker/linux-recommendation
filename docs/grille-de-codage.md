@@ -210,7 +210,7 @@ Dans tous les autres cas, la valeur est **non fourni**, quelle que soit la facil
 |---|---|---|
 | Image dédiée NVIDIA au téléchargement | fourni | Pop!_OS, Bazzite |
 | Option de l'installateur | fourni | Ubuntu, archinstall pour Arch Linux |
-| Entrée de démarrage « nonfree » | fourni | Manjaro |
+| Entrée de démarrage « proprietary drivers » | fourni | Manjaro |
 | Gestionnaire de pilotes graphique après installation | non fourni | Linux Mint |
 | Dépôt tiers à activer après installation | non fourni | Fedora Workstation |
 
