@@ -114,7 +114,7 @@ Classées de la plus gênante à la moins gênante.
 
 | Limite | Conséquence | Amélioration possible |
 |---|---|---|
-| **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un nom de domaine et un certificat Let's Encrypt |
+| **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un certificat Let's Encrypt ; le nom de domaine existe déjà (cahier §9.3) |
 | **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
 | **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | Sans limitation de débit, un script peut aussi remplir le disque et fausser les statistiques | `limit_req`, puis une purge des sessions anciennes |
 | **Journaux de nginx** : ils contiennent l'adresse IP et l'heure de chaque requête | La base seule est anonyme, mais un administrateur de la VM pourrait rapprocher une session d'une adresse IP par l'heure | Retirer l'adresse IP du format de journal, ou arrondir la date des sessions au jour |

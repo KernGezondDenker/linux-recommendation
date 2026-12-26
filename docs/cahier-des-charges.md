@@ -45,6 +45,7 @@
 | 2.34 | Consultation des sessions par l'administrateur (US-08, US #133) : requêtes SQL documentées plutôt qu'une route, choix et limites (§7.1) |
 | 2.35 | Trois notes de CachyOS corrigées par la migration V12 (US #214) : difficulté 4, `GAMING` 4, `EDUCATION` 3 ; exemple chiffré et analyse de sensibilité recalculés (§2.3), catalogue (§6.3) |
 | 2.36 | Bandeau illustré et icône d'onglet (US #229) : composant tiers et licence (§5.5) |
+| 2.37 | Nom de domaine Duck DNS (§9.3) ; absence de HTTPS précisée (§4.1, §7.3) |
 
 
 **Documents associés**
@@ -359,7 +360,7 @@ En conséquence, **les cinq descripteurs de la grille de difficulté constituent
 ┌──────────────────────────────────────────┐
 │  Navigateur                              │
 └────────────────┬─────────────────────────┘
-                 │ HTTPS
+                 │ HTTP
 ┌────────────────▼─────────────────────────┐
 │  COUCHE INTERFACE                        │
 │  linux-reco-web  (React + Vite, nginx)   │
@@ -700,7 +701,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
@@ -775,6 +776,10 @@ Déploiement par `docker-compose` sur une machine virtuelle issue d'une offre d'
 **Déploiement continu.** Après la publication d'une image, le workflow `release-please.yml` se connecte en SSH à la VM et met à jour le seul service publié : la version est écrite dans `.env`, le conteneur recréé, puis `/actuator/health` contrôlé. Un échec rend le job rouge. La version en ligne suit ainsi les releases sans intervention, et chaque déploiement laisse une trace dans l'onglet *Actions* (NF-08).
 
 La clé SSH utilisée est dédiée à la CI. Dans `authorized_keys`, elle est limitée par `restrict,command=` au script `deploiement/deployer-linuxreco.sh` : elle ne peut lancer que « service version », avec une liste blanche de services et une version contrôlée au format `x.y.z` avant toute modification de fichier, ce qui ferme la porte à une injection de commande. La clé d'hôte de la VM est fixée dans la CI, et le secret n'est lisible que depuis l'environment GitHub `production`, limité à la branche `main`. Aucune approbation supplémentaire n'est exigée : la fusion de la pull request de release est déjà une décision relue par l'autre membre.
+
+**Nom de domaine.** Le site est accessible à l'adresse `http://linux-recommendation.duckdns.org/`. Ce nom est fourni par Duck DNS, un service gratuit qui associe un sous-domaine de `duckdns.org` à l'adresse IP publique de la VM. Le visiteur n'a donc pas à retenir une adresse IP. Celle-ci est statique : l'association a été enregistrée une fois et n'a pas besoin d'être mise à jour. Le service a été retenu pour sa gratuité, sans comparaison préalable avec d'autres. La gestion d'un nom de domaine dépasse le cadre du cours : ce nom est un confort d'accès, pas une exigence du projet.
+
+Duck DNS ne fait que traduire le nom en adresse : le navigateur contacte ensuite directement la VM, sur le port 80. Le code n'a pas changé : nginx accepte n'importe quel nom d'hôte (`server_name _`) et l'interface appelle l'API par des chemins relatifs. La CI, elle, se connecte à la VM par son adresse IP et ne dépend pas de ce nom. Si Duck DNS tombe en panne, le site reste joignable par l'adresse IP de la VM.
 
 **Limite reconnue.** Le port 22 de la VM reste ouvert à Internet, comme pour l'administration manuelle, et l'utilisateur de déploiement dispose de `sudo` : la commande forcée en est la seule borne. Un accès par Identity-Aware Proxy de Google Cloud fermerait le port 22 au public ; il est écarté au regard du temps restant. La discussion figure dans `docs/securite.md`.
 
@@ -881,6 +886,7 @@ Documentation officielle consultée pour l'établissement des choix techniques d
 - release-please-action : `https://github.com/googleapis/release-please-action`
 - Conventional Commits, spécification 1.0.0 : `https://www.conventionalcommits.org/fr/v1.0.0/`
 - Semantic Versioning : `https://semver.org/lang/fr/`
+- Duck DNS, présentation du service : `https://www.duckdns.org/about.jsp`
 
 **Sécurité et licence**
 
