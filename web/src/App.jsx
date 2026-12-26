@@ -32,6 +32,10 @@ const NIVEAUX = [
   'Je sais assembler et administrer un système Linux',
 ]
 
+// le bouton d'aide des deux cases du materiel (#238) : on y repond par oui ou par
+// non, « ou trouver cette valeur » n'aurait pas de sens. \u00A0 = espace insecable
+const QUESTION_CASE = 'Comment le savoir\u00A0?'
+
 export default function App() {
 
   // UN seul objet d'etat pour tout le formulaire. ses cles portent les
@@ -368,13 +372,15 @@ export default function App() {
                 onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
-            <p id="aide-hasProprietaryGpu" className="aide">{AIDES_CASES.hasProprietaryGpu}</p>
+            <Aide id="aide-hasProprietaryGpu" question={QUESTION_CASE}
+              sujet="Carte graphique NVIDIA" texte={AIDES_CASES.hasProprietaryGpu} />
             <label>
               <input type="checkbox" aria-describedby="aide-is32bitOnly" checked={form.is32bitOnly}
                 onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
-            <p id="aide-is32bitOnly" className="aide">{AIDES_CASES.is32bitOnly}</p>
+            <Aide id="aide-is32bitOnly" question={QUESTION_CASE}
+              sujet="Processeur 32 bits uniquement" texte={AIDES_CASES.is32bitOnly} />
           </div>
         </fieldset>
 

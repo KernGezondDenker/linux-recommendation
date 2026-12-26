@@ -323,10 +323,8 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   .niveau-choisi { display: block; }
 }
 
-/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la
-   case. la marge haute negative rattrape celle de .cases label */
-.cases .aide { margin: -.3rem 0 .9rem 1.8rem; }
-
+/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la case */
+.cases .aide { margin: 0 0 .9rem 1.8rem; }
 
 /* #238 : le bouton qui ouvre une aide. il ressemble a un lien, pas aux boutons
    pleins : il y en a un par champ, ils ne doivent pas attirer plus que les champs.
@@ -348,6 +346,10 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* le padding du bouton separe deja l'aide du champ */
 .champ .aide { margin-top: 0; }
+
+/* sous une case, le bouton s'aligne comme l'aide. la marge haute negative
+   rattrape celle de .cases label */
+.cases .ouvrir-aide { margin: -.5rem 0 .4rem 1.8rem; }
 
 /* #123 : la fiche d'une distribution. la regle generale « button » prend
    toute la largeur : ici le bouton est secondaire, il suit son texte */
