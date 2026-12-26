@@ -39,14 +39,17 @@ export default function App() {
   // vide ne pourrait plus etre signale. ils redeviennent des nombres dans
   // envoyer(), au moment de construire corps
   const [form, setForm] = useState({
-    ramMb: '8',
-    storageGb: '256',
-    cpuMhz: '2,4',
-    cpuCores: '4',
+    // rien n'est rempli au depart : une valeur oubliee donnerait un conseil
+    // calcule pour un autre ordinateur (#237)
+    ramMb: '',
+    storageGb: '',
+    cpuMhz: '',
+    cpuCores: '',
     is32bitOnly: false,
-    hasProprietaryGpu: true,
-    skillLevel: 2,
-    selectedUseCases: ['OFFICE', 'CREATIVE'],
+    hasProprietaryGpu: false,
+    // '' = pas encore choisi, puis un nombre de 1 a 5
+    skillLevel: '',
+    selectedUseCases: [],
     // #176 : une INTENTION de l'utilisateur, pas un fait sur sa machine.
     // decochee par defaut : sans elle, le classement est celui d'avant
     // (le serveur traite aussi un champ absent comme false, #175)
@@ -340,6 +343,7 @@ export default function App() {
                       devenait 158 (#236). inputMode garde le clavier a chiffres du
                       telephone. les bornes sont verifiees par messageErreur */}
                   <input type="text" name={c.nom} required
+                    placeholder={`Ex. : ${c.exemple}`}
                     inputMode={c.facteur === 1 ? 'numeric' : 'decimal'}
                     value={form[c.nom]}
                     onChange={e => majChamp(c.nom, e.target.value)}

@@ -81,6 +81,10 @@ input[type="text"], select, textarea {
   font-size: .95rem;
 }
 
+/* #237 : l'exemple d'un champ vide, a 7,7:1 sur --carte (4,5:1 exige). opacity :
+   firefox palit ce texte par defaut */
+::placeholder { color: var(--attenue); opacity: 1; }
+
 /* #82 : la zone ou coller le rapport DxDiag. police a chasse fixe : les
    etiquettes du rapport sont alignees par des espaces */
 textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }

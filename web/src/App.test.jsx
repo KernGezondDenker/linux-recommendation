@@ -108,6 +108,33 @@ async function afficherRempli(user) {
 const OBLIGATOIRE = 'Ce champ est obligatoire.'
 
 describe("saisie et message d'erreur", () => {
+
+  // le critere de la tache #237. toutes les cases, y compris celles qu'on
+  // ajouterait plus tard : aucune ne doit etre cochee d'avance
+  it("n'a rien de rempli a l'ouverture", async () => {
+    await afficher()
+
+    expect(screen.getByLabelText('Votre niveau')).toHaveValue('')
+    for (const c of screen.getAllByRole('checkbox')) expect(c).not.toBeChecked()
+    for (const { nom, exemple } of CHAMPS) {
+      expect(champ(nom)).toHaveValue('')
+      expect(champ(nom)).toHaveAttribute('placeholder', `Ex. : ${exemple}`)
+    }
+  })
+
+  it('signale tout ce qui manque et place le focus sur le niveau', async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await user.click(boutonEnvoi())
+
+    expect(screen.getByLabelText('Votre niveau')).toHaveFocus()
+    expect(screen.getByLabelText('Votre niveau')).toHaveAccessibleDescription('Choisissez votre niveau.')
+    expect(screen.getByText('Cochez au moins un usage.')).toBeInTheDocument()
+    expect(screen.getAllByText(OBLIGATOIRE)).toHaveLength(CHAMPS.length)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   // pas de reproche pendant la frappe : vider un champ est souvent la premiere
   // etape pour y taper une autre valeur
   it('attend la sortie du champ pour afficher le message', async () => {
@@ -461,6 +488,10 @@ describe('import du rapport DxDiag', () => {
   it('remplit les champs, et laisse intact celui que le rapport ne donne pas', async () => {
     const user = userEvent.setup()
     await afficherRempli(user)
+
+    // cochee d'abord : deja decochee, elle ne prouverait pas que l'import agit (#237)
+    await user.click(screen.getByLabelText('Carte graphique NVIDIA'))
+
     fetch.mockResolvedValueOnce(Response.json(MATERIEL))
 
     await coller(user, 'Machine name: PC-SECRET\nMemory: 32768MB RAM')

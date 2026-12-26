@@ -90,6 +90,11 @@ describe('erreursDuFormulaire', () => {
   })
 })
 
+// un exemple refuse par le formulaire induirait en erreur (#237)
+it.each(CHAMPS)('donne un exemple valide pour $nom', champ => {
+  expect(messageErreur(champ, champ.exemple)).toBeNull()
+})
+
 describe('versApi', () => {
   // la virgule, le point et l'arrondi, sur les vrais facteurs de CHAMPS
   it.each([
