@@ -5,6 +5,7 @@ import { AIDES_CASES, CHAMPS, erreursDuFormulaire, versApi } from './validation.
 import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 import IconeUsage from './IconeUsage.jsx'
+import Aide from './Aide.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -30,6 +31,10 @@ const NIVEAUX = [
   'Je configure mon système moi-même',
   'Je sais assembler et administrer un système Linux',
 ]
+
+// le bouton d'aide des deux cases du materiel (#238) : on y repond par oui ou par
+// non, « ou trouver cette valeur » n'aurait pas de sens. \u00A0 = espace insecable
+const QUESTION_CASE = 'Comment le savoir\u00A0?'
 
 export default function App() {
 
@@ -351,10 +356,9 @@ export default function App() {
                     aria-invalid={message ? true : undefined}
                     aria-describedby={message ? `${idAide} ${idErreur}` : idAide} />
                 </label>
-                {/* toujours affichee, jamais en info-bulle : le survol n'existe ni au
-                    clavier ni sur ecran tactile (NF-04, #197). HORS du label, sinon le
+                {/* fermee au depart, un bouton l'ouvre (#238). HORS du label, sinon le
                     lecteur d'ecran la lirait deux fois, comme nom puis comme description */}
-                <p id={idAide} className="aide">{c.aide}</p>
+                <Aide id={idAide} sujet={c.libelle} texte={c.aide} />
                 {message && <p id={idErreur} className="erreur-champ">{message}</p>}
               </div>
             )
@@ -368,13 +372,15 @@ export default function App() {
                 onChange={e => majChamp('hasProprietaryGpu', e.target.checked)} />
               <span>Carte graphique NVIDIA</span>
             </label>
-            <p id="aide-hasProprietaryGpu" className="aide">{AIDES_CASES.hasProprietaryGpu}</p>
+            <Aide id="aide-hasProprietaryGpu" question={QUESTION_CASE}
+              sujet="Carte graphique NVIDIA" texte={AIDES_CASES.hasProprietaryGpu} />
             <label>
               <input type="checkbox" aria-describedby="aide-is32bitOnly" checked={form.is32bitOnly}
                 onChange={e => majChamp('is32bitOnly', e.target.checked)} />
               <span>Processeur 32 bits uniquement</span>
             </label>
-            <p id="aide-is32bitOnly" className="aide">{AIDES_CASES.is32bitOnly}</p>
+            <Aide id="aide-is32bitOnly" question={QUESTION_CASE}
+              sujet="Processeur 32 bits uniquement" texte={AIDES_CASES.is32bitOnly} />
           </div>
         </fieldset>
 

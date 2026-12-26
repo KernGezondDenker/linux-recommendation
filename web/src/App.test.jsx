@@ -5,7 +5,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
-import { CHAMPS } from './validation.js'
+import { AIDES_CASES, CHAMPS } from './validation.js'
 
 // la reponse simulee de /api/v1/use-cases, au format { code, label } de l'api
 const USAGES = [
@@ -195,6 +195,47 @@ describe("saisie et message d'erreur", () => {
     expect(screen.getByRole('group', { name: /Vos usages/ }))
       .toHaveAccessibleDescription('Cochez au moins un usage.')
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+// le bouton d'aide d'un champ. une fonction et non un texte : son nom finit par
+// le libelle, qu'on lit dans CHAMPS pour ne pas le recopier ici
+const boutonAide = nom => {
+  const { libelle } = CHAMPS.find(c => c.nom === nom)
+  return screen.getByRole('button', { name: n => n.endsWith(libelle) })
+}
+
+describe('aides depliables', () => {
+  // le critere de la tache #238 : fermee, mais toujours lue avec son champ
+  it.each(CHAMPS)("ferme l'aide du champ $nom, sans la detacher de lui", async ({ nom, aide }) => {
+    await afficher()
+    expect(boutonAide(nom)).toHaveAttribute('aria-expanded', 'false')
+    expect(champ(nom)).toHaveAccessibleDescription(aide)
+  })
+
+  // les deux cases ne sont pas dans CHAMPS : leur aide est branchee a part
+  it.each([
+    ['Carte graphique NVIDIA', AIDES_CASES.hasProprietaryGpu],
+    ['Processeur 32 bits uniquement', AIDES_CASES.is32bitOnly],
+  ])("ferme l'aide de la case %s, sans la detacher d'elle", async (etiquette, aide) => {
+    await afficher()
+    const bouton = screen.getByRole('button', { name: `Comment le savoir\u00A0? ${etiquette}` })
+    expect(bouton).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByLabelText(etiquette)).toHaveAccessibleDescription(aide)
+  })
+
+  // le visiteur est dans un champ vide et cherche l'aide du suivant : pas de
+  // reproche, sinon le message decalerait le bouton pendant le clic
+  it('ouvre une seule aide, sans reprocher le champ vide', async () => {
+    const user = userEvent.setup()
+    await afficher()
+
+    await user.click(champ('ramMb'))
+    await user.click(boutonAide('storageGb'))
+
+    expect(boutonAide('storageGb')).toHaveAttribute('aria-expanded', 'true')
+    expect(boutonAide('ramMb')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText(OBLIGATOIRE)).not.toBeInTheDocument()
   })
 })
 
