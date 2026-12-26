@@ -85,6 +85,26 @@ describe('affichage du formulaire', () => {
 // retrouve un champ par sa cle : le libelle affiche peut changer, pas la cle
 const champ = nom => screen.getByLabelText(CHAMPS.find(c => c.nom === nom).libelle)
 
+// un formulaire complet, comme le laisserait un visiteur (#237). un test qui
+// envoie part d'ici, puis ne change que ce qu'il etudie
+async function afficherRempli(user) {
+  await afficher()
+
+  const machine = { ramMb: '8', storageGb: '256', cpuMhz: '2,4', cpuCores: '4' }
+  for (const [nom, valeur] of Object.entries(machine)) {
+    await user.clear(champ(nom))
+    await user.type(champ(nom), valeur)
+  }
+
+  await user.selectOptions(screen.getByLabelText('Votre niveau'), '2')
+
+  for (const usage of USAGES) {
+    const tuile = screen.getByLabelText(usage.label)
+    // un clic sur une case deja cochee la decocherait
+    if (!tuile.checked) await user.click(tuile)
+  }
+}
+
 const OBLIGATOIRE = 'Ce champ est obligatoire.'
 
 describe("saisie et message d'erreur", () => {
@@ -108,7 +128,7 @@ describe("saisie et message d'erreur", () => {
   // un message qui resterait apres la correction ferait douter d'une valeur juste
   it('retire le message quand la valeur est corrigee', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
 
     await user.clear(champ('ramMb'))
     await user.tab()
@@ -123,7 +143,7 @@ describe("saisie et message d'erreur", () => {
   // deux champs en erreur, pour verifier que le curseur va bien au PREMIER
   it("bloque l'envoi et place le curseur sur le premier champ en erreur", async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
 
     await user.clear(champ('storageGb'))
     await user.clear(champ('cpuMhz'))
@@ -138,7 +158,7 @@ describe("saisie et message d'erreur", () => {
   // #237 : les usages sont plusieurs cases, le focus va donc a la premiere
   it('reclame un usage et place le focus sur la premiere tuile', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     for (const usage of USAGES) await user.click(screen.getByLabelText(usage.label))
 
     await user.click(boutonEnvoi())
@@ -175,7 +195,7 @@ describe('envoi du formulaire', () => {
   // se fait a l'envoi, et rien a l'ecran ne montrerait qu'elle a disparu
   it('envoie des nombres et des booleens, pas du texte', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     await user.clear(champ('ramMb'))
@@ -204,7 +224,7 @@ describe('envoi du formulaire', () => {
   // et le moteur doit recevoir exactement ce qui est affiche
   it('decoche un usage au clavier et envoie les autres', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     screen.getByLabelText('Bureautique').focus()
@@ -219,7 +239,7 @@ describe('envoi du formulaire', () => {
 
   it('affiche les distributions recommandees', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     await user.click(boutonEnvoi())
@@ -232,7 +252,7 @@ describe('envoi du formulaire', () => {
   // le critere de la tache #123 : un clic sur un resultat affiche sa fiche
   it("ouvre la fiche d'une distribution recommandee", async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
     await user.click(boutonEnvoi())
 
@@ -247,7 +267,7 @@ describe('envoi du formulaire', () => {
   // jour, l'utilisateur doit savoir pourquoi rien ne s'affiche
   it('explique un refus du serveur', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json({}, { status: 400 }))
 
     await user.click(boutonEnvoi())
@@ -266,7 +286,7 @@ describe('envoi du formulaire', () => {
     ['repli RG-01', { ...RECOMMANDATION, fallbackApplied: true }],
   ])('place le focus sur le titre des resultats (%s)', async (_cas, reponse) => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(reponse))
 
     await user.click(boutonEnvoi())
@@ -279,7 +299,7 @@ describe('envoi du formulaire', () => {
   // #231 : le message s'affiche sous le bouton, donc parfois sous l'ecran
   it("place le focus sur le message d'erreur du serveur", async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
 
     await user.click(boutonEnvoi())
@@ -293,7 +313,7 @@ describe('envoi du formulaire', () => {
   // place : sans celui-ci, ils pourraient remonter sans que rien n'echoue
   it('affiche les resultats entre le bouton et les logiciels', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     await user.click(boutonEnvoi())
@@ -311,7 +331,7 @@ describe('envoi du formulaire', () => {
   // reprendre le focus a chaque reponse, pas seulement a la premiere
   it('replace le focus sur le titre au second envoi', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
 
     for (let envoi = 1; envoi <= 2; envoi++) {
       // une reponse neuve a chaque tour : son contenu ne se lit qu'une fois
@@ -329,7 +349,7 @@ describe('envoi du formulaire', () => {
   // que le defilement est demande sur le bon element, pas la position obtenue
   it("fait defiler la page jusqu'au titre des resultats", async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(RECOMMANDATION))
 
     await user.click(boutonEnvoi())
@@ -345,7 +365,7 @@ describe('envoi du formulaire', () => {
   // le calcul du composant, et une erreur s'y repeterait sans etre vue
   it('affiche le rang et le score sur 100, et recommande la premiere', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(TROIS_RESULTATS))
 
     await user.click(boutonEnvoi())
@@ -363,7 +383,7 @@ describe('envoi du formulaire', () => {
   // contredirait. le rang reste affiche : c'est l'ordre du moteur
   it('ne recommande aucune distribution avec le repli RG-01', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json({ ...TROIS_RESULTATS, fallbackApplied: true }))
 
     await user.click(boutonEnvoi())
@@ -440,7 +460,7 @@ describe('import du rapport DxDiag', () => {
 
   it('remplit les champs, et laisse intact celui que le rapport ne donne pas', async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json(MATERIEL))
 
     await coller(user, 'Machine name: PC-SECRET\nMemory: 32768MB RAM')
@@ -489,7 +509,7 @@ describe('import du rapport DxDiag', () => {
 
   it("explique un refus du serveur et n'efface rien", async () => {
     const user = userEvent.setup()
-    await afficher()
+    await afficherRempli(user)
     fetch.mockResolvedValueOnce(Response.json({}, { status: 422 }))
 
     await coller(user, 'Memory: illisible')
