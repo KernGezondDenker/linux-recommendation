@@ -28,8 +28,8 @@ sans cela, les résultats ne se comparent pas.
 
 Les poser dans cet ordre, résultats encore affichés, sans corriger les réponses.
 
-1. Qu'avez-vous compris du résultat ? *Si aucun nom n'est cité :* laquelle le site vous recommande ?
-2. Qu'est-ce qui vous a bloqué ?
+1. Qu'avez-vous compris du résultat ? *Si aucun nom n'est cité :* laquelle le site vous conseille-t-il ?
+2. Avez-vous été bloqué à un moment ? Si oui, où ?
 3. Feriez-vous confiance à ce conseil ? Pourquoi ?
 
 ## Fiche de notes
