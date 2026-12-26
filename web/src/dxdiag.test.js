@@ -62,7 +62,9 @@ describe('versFormulaire', () => {
   // l'import et le formulaire doivent parler la meme unite : 8192 Go serait
   // refuse a l'envoi (#236)
   it('donne des valeurs que le formulaire accepte', () => {
-    expect(erreursDuFormulaire(versFormulaire(COMPLET).valeurs)).toEqual({})
+    // le rapport ne dit rien du profil : on le complete, comme le visiteur (#237)
+    const profil = { skillLevel: 2, selectedUseCases: ['OFFICE'] }
+    expect(erreursDuFormulaire({ ...profil, ...versFormulaire(COMPLET).valeurs })).toEqual({})
   })
 
   // false est une reponse, null une absence de reponse : ne pas les confondre
