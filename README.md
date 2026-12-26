@@ -487,6 +487,7 @@ tenu à jour au §4.3.
 | `docs/releve-des-distributions.xlsx` | Relevé brut des 21 distributions examinées |
 | `docs/securite.md` | Revue de sécurité : surface d'attaque, preuves des parades, limites |
 | `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
+| `docs/essais/consigne.md` | Consigne, questions et fiche de notes des essais utilisateurs |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 
 ## Licence
