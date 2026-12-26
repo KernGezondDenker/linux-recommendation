@@ -23,6 +23,9 @@ const VERDICTS = {
   },
 }
 
+// l'ordre alphabetique francais : sort() seul placerait « Éducation » apres « Vidéo »
+const alphabetique = (a, b) => a.localeCompare(b, 'fr')
+
 /**
  * Le repertoire des logiciels et de leurs alternatives (US-07, tache #128).
  *
@@ -93,6 +96,10 @@ export default function AlternativesLogiciels({ api }) {
   // une valeur absente de la table : l'encadre n'est alors pas affiche
   const verdict = VERDICTS[logiciel?.linuxAvailability]
 
+  // les categories du catalogue, une fois chacune. Set retire les doublons, et une
+  // categorie ajoutee en base apparait sans toucher au front
+  const categories = [...new Set(logiciels?.map(l => l.category))].sort(alphabetique)
+
   return (
     <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
@@ -120,7 +127,16 @@ export default function AlternativesLogiciels({ api }) {
           <span>Votre logiciel</span>
           <select value={choisi} onChange={e => setChoisi(e.target.value)}>
             <option value="">Choisissez un logiciel</option>
-            {logiciels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+            {/* optgroup : le navigateur affiche le nom du groupe, sans qu'on puisse le
+                choisir, et un lecteur d'ecran l'annonce */}
+            {categories.map(c => (
+              <optgroup key={c} label={c}>
+                {logiciels
+                  .filter(l => l.category === c)
+                  .sort((a, b) => alphabetique(a.name, b.name))
+                  .map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
       )}

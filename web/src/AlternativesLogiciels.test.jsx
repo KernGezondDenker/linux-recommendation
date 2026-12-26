@@ -1,6 +1,6 @@
 // les tests de l'ecran des alternatives (#128). comme pour VoirFiche, fetch
 // est remplace par une fausse fonction : aucun serveur ne tourne
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
@@ -9,11 +9,12 @@ import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 // le vrai serveur : une faute dans l'adresse fait donc echouer le test
 const REPONSES = {
   '/api/v1/applications': [
-    { id: 1, name: 'Microsoft Word', linuxAvailability: 'NONE' },
-    { id: 3, name: 'Adobe Photoshop', linuxAvailability: 'NONE' },
-    { id: 7, name: 'GIMP', linuxAvailability: 'ALL_DISTROS' },
-    { id: 10, name: 'Pilote NVIDIA', linuxAvailability: 'DISTRO_SPECIFIC' },
-    { id: 24, name: 'Valorant', linuxAvailability: 'NONE' },
+    { id: 1, name: 'Microsoft Word', category: 'Bureautique', linuxAvailability: 'NONE' },
+    { id: 7, name: 'GIMP', category: 'Graphisme', linuxAvailability: 'ALL_DISTROS' },
+    { id: 3, name: 'Adobe Photoshop', category: 'Graphisme', linuxAvailability: 'NONE' },
+    { id: 10, name: 'Pilote NVIDIA', category: 'Pilote', linuxAvailability: 'DISTRO_SPECIFIC' },
+    { id: 24, name: 'Valorant', category: 'Jeux', linuxAvailability: 'NONE' },
+    { id: 40, name: 'GCompris', category: 'Éducation', linuxAvailability: 'ALL_DISTROS' },
   ],
   '/api/v1/applications/1/alternatives': [{ id: 5, name: 'LibreOffice Writer' }],
   '/api/v1/applications/3/alternatives': [{ id: 7, name: 'GIMP' }, { id: 8, name: 'Krita' }],
@@ -43,6 +44,20 @@ describe('AlternativesLogiciels', () => {
 
     expect(screen.getByText(/n'existent pas sous Linux/)).toBeVisible()
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  // #245 : le faux catalogue est volontairement dans le desordre. « Éducation »
+  // verifie les accents : un tri ordinaire la placerait apres « Pilote »
+  it("range les logiciels par categorie, dans l'ordre alphabetique", async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+
+    const groupes = within(liste).getAllByRole('group')
+    expect(groupes.map(g => g.label)).toEqual(['Bureautique', 'Éducation', 'Graphisme', 'Jeux', 'Pilote'])
+
+    const graphisme = within(liste).getByRole('group', { name: 'Graphisme' })
+    const noms = within(graphisme).getAllByRole('option').map(o => o.textContent)
+    expect(noms).toEqual(['Adobe Photoshop', 'GIMP'])
   })
 
   // le critere de la tache #128. on cherche des elements de liste (listitem) :
