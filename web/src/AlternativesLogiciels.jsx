@@ -77,6 +77,13 @@ export default function AlternativesLogiciels({ api }) {
   return (
     <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
+      {/* hors du bloc depliable : on doit savoir a quoi sert la rubrique avant de
+          l'ouvrir. un seul exemple, la liste complete vient du catalogue */}
+      <p className="sous-titre">
+        Certains logiciels Windows, comme Microsoft Word, n'existent pas sous Linux.
+        Avant de changer, vérifiez si vous pourrez garder les vôtres, ou par quoi
+        les remplacer.
+      </p>
       {/* aria-expanded : un lecteur d'ecran annonce si le bloc est ouvert */}
       <button type="button" className="voir-fiche" aria-expanded={ouvert} onClick={basculer}>
         {ouvert ? 'Masquer' : 'Voir'} les alternatives à mes logiciels

@@ -34,6 +34,17 @@ async function ouvrir(user) {
 }
 
 describe('AlternativesLogiciels', () => {
+
+  // le bloc est ferme au depart : sans cette phrase, le visiteur devrait cliquer
+  // pour decouvrir a quoi il sert. fetch : expliquer ne doit rien charger
+  it('explique a quoi sert la rubrique avant le premier clic', () => {
+    render(<AlternativesLogiciels api="" />)
+
+    expect(screen.getByText(/n'existent pas sous Linux/)).toBeVisible()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+
   // le critere de la tache #128. on cherche des elements de liste (listitem) :
   // GIMP est aussi une option du menu deroulant
   it('affiche les alternatives du logiciel choisi', async () => {
