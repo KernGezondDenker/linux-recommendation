@@ -447,8 +447,8 @@ describe('envoi du formulaire', () => {
     expect(screen.getAllByText(/notre recommandation/)).toHaveLength(1)
   })
 
-  // RG-01 : recommander une distribution juste sous « aucune ne satisfait » se
-  // contredirait. le rang reste affiche : c'est l'ordre du moteur
+  // RG-01 : recommander une distribution juste sous « nous ne pouvons pas garantir »
+  // se contredirait. le rang reste affiche : c'est l'ordre du moteur
   it('ne recommande aucune distribution avec le repli RG-01', async () => {
     const user = userEvent.setup()
     await afficherRempli(user)
@@ -460,6 +460,36 @@ describe('envoi du formulaire', () => {
     // aucun resultat ne s'affichait
     expect(await screen.findByText('N° 1')).toBeInTheDocument()
     expect(screen.queryByText(/notre recommandation/)).not.toBeInTheDocument()
+  })
+
+  // RG-01 : le repli se declenche aussi quand Manjaro ou Gentoo passent les filtres
+  // sans publier de minimum. le texte doit donc dire « on ne peut pas garantir », et
+  // jamais « aucune ne satisfait ». on verifie les deux idees, pas toute la phrase :
+  // une virgule deplacee ne doit pas faire echouer le test
+  it('previent sans rien affirmer de faux avec le repli RG-01', async () => {
+    const user = userEvent.setup()
+    await afficherRempli(user)
+    fetch.mockResolvedValueOnce(Response.json({ ...TROIS_RESULTATS, fallbackApplied: true }))
+
+    await user.click(boutonEnvoi())
+
+    const avertissement = await screen.findByRole('alert')
+    expect(avertissement).toHaveTextContent("Nous ne pouvons pas garantir")
+    expect(avertissement).toHaveTextContent("dont l'éditeur ne publie pas de minimum")
+  })
+
+  // l'inverse : un avertissement toujours visible ferait douter d'un bon resultat.
+  // on attend d'abord les cartes : sans elles, le test passerait aussi si la
+  // reponse n'etait pas encore affichee
+  it("n'affiche pas l'avertissement sans le repli RG-01", async () => {
+    const user = userEvent.setup()
+    await afficherRempli(user)
+    fetch.mockResolvedValueOnce(Response.json(TROIS_RESULTATS))
+
+    await user.click(boutonEnvoi())
+
+    expect(await screen.findAllByRole('article')).toHaveLength(3)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
 })
