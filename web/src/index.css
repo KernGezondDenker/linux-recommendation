@@ -429,3 +429,16 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .alternatives label span { color: inherit; font-weight: 600; }
 .alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
 .alternatives ul { margin: 0; padding-left: 1.2rem; }
+
+/* #245 : le verdict, une icone puis la phrase. la couleur vient de la deuxieme classe,
+   .avertissement ou .disponible : --texte sur --accent-clair donne 12,5:1 */
+.verdict { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 0; }
+.disponible {
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-clair);
+  font-weight: 600;
+}
+/* .icone est petrole partout : sur le jaune, elle prend la couleur du texte */
+.avertissement .icone { stroke: currentColor; }

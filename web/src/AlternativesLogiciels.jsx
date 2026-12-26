@@ -1,11 +1,25 @@
 import { useEffect, useState } from 'react'
 
-// ce qu'on dit de chaque logiciel, selon sa disponibilite sous Linux. les
-// cles sont les valeurs de linuxAvailability rendues par le catalogue
-const MESSAGES = {
-  NONE: "Ce logiciel n'existe pas sous Linux.",
-  ALL_DISTROS: 'Ce logiciel existe sous Linux\u00A0: vous pouvez le garder.',
-  DISTRO_SPECIFIC: "Disponible sous Linux, mais l'installation dépend de la distribution.",
+// ce qu'on montre pour chaque valeur de linuxAvailability rendue par le catalogue :
+// la phrase, le style de l'encadre et le trace de l'icone, sur une grille de 24 x 24
+// comme dans IconeUsage. chaque icone est un cercle avec un signe dedans : une croix,
+// une coche ou un « i ». une seule table : une nouvelle valeur s'ajoute a un seul endroit
+const VERDICTS = {
+  NONE: {
+    texte: "Ce logiciel n'existe pas sous Linux.",
+    classe: 'avertissement',
+    trace: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
+  },
+  ALL_DISTROS: {
+    texte: 'Ce logiciel existe sous Linux\u00A0: vous pouvez le garder.',
+    classe: 'disponible',
+    trace: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8 12.5l2.7 2.7L16 9.5',
+  },
+  DISTRO_SPECIFIC: {
+    texte: "Disponible sous Linux, mais l'installation dépend de la distribution.",
+    classe: 'disponible',
+    trace: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 11v5M12 8h.01',
+  },
 }
 
 /**
@@ -74,6 +88,10 @@ export default function AlternativesLogiciels({ api }) {
   // catalogue est un NOMBRE (3) : sans conversion, === ne trouve jamais rien
   const logiciel = logiciels?.find(l => l.id === Number(choisi))
 
+  // undefined tant qu'aucun logiciel n'est choisi, ou si le catalogue envoie un jour
+  // une valeur absente de la table : l'encadre n'est alors pas affiche
+  const verdict = VERDICTS[logiciel?.linuxAvailability]
+
   return (
     <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
@@ -110,12 +128,15 @@ export default function AlternativesLogiciels({ api }) {
           sans que l'utilisateur ait a le chercher */}
       {ouvert && logiciels && (
         <div aria-live="polite">
-          {/* la reponse a la premiere question du visiteur : puis-je le garder ?
-              seule la mauvaise nouvelle est encadree : si tout l'etait, plus
-              rien ne se remarquerait */}
-          {logiciel && (
-            <p className={logiciel.linuxAvailability === 'NONE' ? 'avertissement' : undefined}>
-              {MESSAGES[logiciel.linuxAvailability]}
+          {/* la reponse a la premiere question du visiteur : puis-je le garder ? le
+              jaune reste reserve a la mauvaise nouvelle, sinon elle ne se remarquerait
+              plus. l'icone est decorative : la phrase dit deja tout */}
+          {verdict && (
+            <p className={`verdict ${verdict.classe}`}>
+              <svg className="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={verdict.trace} />
+              </svg>
+              {verdict.texte}
             </p>
           )}
           {erreurAlternatives && (

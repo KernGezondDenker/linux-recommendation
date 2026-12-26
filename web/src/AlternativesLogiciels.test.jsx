@@ -140,9 +140,9 @@ describe('AlternativesLogiciels', () => {
     expect(await screen.findByText(message)).toBeInTheDocument()
   })
 
-  // le critere de la tache #127. on verifie aussi l'inverse : un encadre
-  // present partout ne mettrait plus rien en evidence
-  it('encadre seulement les logiciels absents de Linux', async () => {
+  // le critere de la tache #127. on verifie aussi l'inverse : un jaune present
+  // partout ne mettrait plus rien en evidence
+  it('reserve le jaune aux logiciels absents de Linux', async () => {
     const user = userEvent.setup()
     const liste = await ouvrir(user)
 
@@ -150,7 +150,9 @@ describe('AlternativesLogiciels', () => {
     expect(await screen.findByText(/n'existe pas sous Linux/)).toHaveClass('avertissement')
 
     await user.selectOptions(liste, 'GIMP')
-    expect(await screen.findByText(/vous pouvez le garder/)).not.toHaveClass('avertissement')
+    const garder = await screen.findByText(/vous pouvez le garder/)
+    expect(garder).toHaveClass('disponible')
+    expect(garder).not.toHaveClass('avertissement')
   })
 
 })
