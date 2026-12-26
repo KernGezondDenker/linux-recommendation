@@ -414,7 +414,7 @@ colonne `note` signale les limites connues.
 | 4 | Confirmer les valeurs héritées de Zorin Core par l'édition Education | §1, §2 |
 | 5 | Rattacher chaque `install_method` à une URL officielle | §5 |
 | 6 | Justifier la note 1 de CachyOS / `EDUCATION` | §4 |
-| 7 | Corriger en base les poids de Fedora Workstation (`GAMING` 3, `CREATIVE` 3) par une migration | §4 |
+| 7 | ~~Corriger en base les poids de Fedora Workstation~~ : `GAMING` 3 et `CREATIVE` 3, base corrigée par V8 | §4 |
 | 8 | Recoder la difficulté de CachyOS : même hésitation 3-4 que Debian, tranchée à 4 pour Debian | §3 |
 | 9 | ~~Recoder antiX en jeu et en création~~ : 3 et 3 (V11). Lubuntu n'est pas intégrée ; à recoder si elle l'est un jour | §4 |
 
