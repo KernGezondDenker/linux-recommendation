@@ -36,6 +36,15 @@ async function afficher() {
 }
 
 describe('affichage du formulaire', () => {
+  // un seul h1 : getByRole echoue s'il en trouve deux, donc si l'ancien titre est
+  // reste dans App. hors de main, sinon <header> perd son role de banniere (#244)
+  it('affiche un seul titre de page, dans le bandeau et hors du contenu principal', async () => {
+    await afficher()
+    const titre = screen.getByRole('heading', { level: 1 })
+    expect(screen.getByRole('banner')).toContainElement(titre)
+    expect(screen.getByRole('main')).not.toContainElement(titre)
+  })
+
   // getByLabelText ne trouve un champ que si son etiquette lui est reliee : le
   // test protege aussi le lecteur d'ecran. le libelle vient de CHAMPS, pour
   // qu'une simple reformulation ne casse pas le test
