@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import { AIDES_CASES, CHAMPS } from './validation.js'
 
-
 // la reponse simulee de /api/v1/use-cases, au format { code, label } de l'api
 const USAGES = [
   { code: 'OFFICE', label: 'Bureautique' },
