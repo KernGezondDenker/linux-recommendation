@@ -52,7 +52,10 @@ describe('messageErreur', () => {
 })
 
 // une saisie valide, dont chaque test ne change que ce qu'il etudie
-const VALIDE = { ramMb: '8', storageGb: '256', cpuMhz: '2,4', cpuCores: '4' }
+const VALIDE = {
+  skillLevel: 2, selectedUseCases: ['OFFICE'],
+  ramMb: '8', storageGb: '256', cpuMhz: '2,4', cpuCores: '4',
+}
 
 describe('erreursDuFormulaire', () => {
   // envoyer() se fie a cet objet pour laisser partir la requete
@@ -66,6 +69,30 @@ describe('erreursDuFormulaire', () => {
     const erreurs = erreursDuFormulaire({ ...VALIDE, cpuMhz: '', cpuCores: '0' })
     expect(Object.keys(erreurs)).toEqual(['cpuMhz', 'cpuCores'])
   })
+
+  // le formulaire a l'ouverture (#237). toEqual sur un tableau verifie aussi
+  // l'ORDRE : envoyer() place le focus sur la premiere cle
+  it("cite tout ce qui manque, dans l'ordre de l'ecran", () => {
+    const vide = {
+      skillLevel: '', selectedUseCases: [],
+      ramMb: '', storageGb: '', cpuMhz: '', cpuCores: '',
+    }
+    expect(Object.keys(erreursDuFormulaire(vide))).toEqual(
+      ['skillLevel', 'selectedUseCases', 'ramMb', 'storageGb', 'cpuMhz', 'cpuCores'])
+  })
+
+  // une ligne par question du profil : la valeur vide et son message
+  it.each([
+    ['skillLevel', '', 'Choisissez votre niveau.'],
+    ['selectedUseCases', [], 'Cochez au moins un usage.'],
+  ])('reclame %s quand il manque', (nom, valeur, message) => {
+    expect(erreursDuFormulaire({ ...VALIDE, [nom]: valeur })).toEqual({ [nom]: message })
+  })
+})
+
+// un exemple refuse par le formulaire induirait en erreur (#237)
+it.each(CHAMPS)('donne un exemple valide pour $nom', champ => {
+  expect(messageErreur(champ, champ.exemple)).toBeNull()
 })
 
 describe('versApi', () => {

@@ -41,6 +41,7 @@
 | 2.30 | Premier audit d'accessibilité (US #149, NF-04) : résultats et défauts à corriger dans `docs/mesures/nf-04.md` |
 | 2.31 | Temps de réponse mesuré à nouveau sur les 14 distributions (US #181, NF-01) : résultats dans `docs/mesures/nf-01.md` |
 | 2.32 | Défauts d'accessibilité corrigés et second audit (US #149, NF-04) : résultats dans `docs/mesures/nf-04.md` |
+| 2.33 | Consigne des essais utilisateurs (US #225) : texte lu aux testeurs, questions et fiche de notes dans `docs/essais/consigne.md` |
 
 
 **Documents associés**
@@ -51,6 +52,7 @@
 - `docs/mesures/nf-01.md` : temps de réponse du moteur : trois séries de mesures, avec 5 puis 14 distributions
 - `docs/mesures/nf-04.md` : audit d'accessibilité : résultats par écran, parcours au clavier et défauts trouvés
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
+- `docs/essais/consigne.md` : essais utilisateurs : consigne lue aux testeurs, trois questions et fiche de notes
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
 - `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma commenté

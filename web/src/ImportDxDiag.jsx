@@ -148,7 +148,7 @@ export default function ImportDxDiag({ api, onValeurs }) {
                 </p>
               )}
               {bilan.manquants.length > 0 && (
-                <p>Absents du rapport, à vérifier vous-même&nbsp;: {bilan.manquants.join(', ')}.</p>
+                <p>Absents du rapport, à compléter vous-même&nbsp;: {bilan.manquants.join(', ')}.</p>
               )}
             </div>
           )}
