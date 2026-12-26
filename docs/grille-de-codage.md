@@ -53,6 +53,8 @@ Critère général : quelle compétence technique l'usage courant de cette distr
 
 **Options de l'installateur.** Une opération que l'installateur propose de faire (logiciels tiers, pilotes propriétaires) n'est pas une opération courante après l'installation : elle ne déclenche pas le niveau 2, même si la documentation décrit aussi comment la faire plus tard. C'est la même règle que pour `ships_proprietary_drivers` (§5.5).
 
+**Choix du bureau.** Le critère « sélection de l'environnement de bureau » du niveau 4 est vérifié dès que l'installateur pose la question, même si un bureau est présélectionné : l'utilisateur doit comprendre ce qu'on lui demande. C'est le cas de Debian et de CachyOS. Choisir une image déjà liée à un bureau au moment du téléchargement ne le déclenche pas.
+
 ---
 
 ## 4. Grille — `weight` (pertinence pour un cas d'usage)
@@ -248,7 +250,7 @@ L'objection d'arbitraire se traite définitivement en mesurant l'effet réel de 
 
 Ce test automatisé, `SensitivityAnalysisTest`, complète les tests unitaires du moteur de recommandation.
 
-**Résultat (23/12/2026).** Sur vingt profils, quatorze distributions et 156 perturbations, 183 essais sur 3 120 (5,9 %) changent les trois distributions recommandées : le classement n'est pas stable au sens strict. La difficulté est la note la plus sensible (19 % des essais, contre 4 % pour les poids d'usage). Des deux corrections ci-dessus, la seconde est à privilégier : consolider d'abord les difficultés de Manjaro, de CachyOS et de MX Linux. Le détail figure dans `docs/mesures/nf-06.md`.
+**Résultat (26/12/2026).** Sur vingt profils, quatorze distributions et 158 perturbations, 187 essais sur 3 160 (5,9 %) changent les trois distributions recommandées : le classement n'est pas stable au sens strict. La difficulté est la note la plus sensible (18 % des essais, contre 4 % pour les poids d'usage). Des deux corrections ci-dessus, la seconde est à privilégier : la difficulté de CachyOS a été tranchée le 26/12/2026, celles de Manjaro et de MX Linux restent à consolider. Le détail figure dans `docs/mesures/nf-06.md`.
 
 ---
 

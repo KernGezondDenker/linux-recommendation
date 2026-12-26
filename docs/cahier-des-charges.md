@@ -43,6 +43,7 @@
 | 2.32 | Défauts d'accessibilité corrigés et second audit (US #149, NF-04) : résultats dans `docs/mesures/nf-04.md` |
 | 2.33 | Consigne des essais utilisateurs (US #225) : texte lu aux testeurs, questions et fiche de notes dans `docs/essais/consigne.md` |
 | 2.34 | Consultation des sessions par l'administrateur (US-08, US #133) : requêtes SQL documentées plutôt qu'une route, choix et limites (§7.1) |
+| 2.35 | Trois notes de CachyOS corrigées par la migration V12 (US #214) : difficulté 4, `GAMING` 4, `EDUCATION` 3 ; exemple chiffré et analyse de sensibilité recalculés (§2.3), catalogue (§6.3) |
 
 
 **Documents associés**
@@ -228,25 +229,25 @@ Les trois meilleurs résultats sont retournés, accompagnés de la liste des cri
 
 Le calcul complet des trois premières :
 
-| | Manjaro | CachyOS | Xubuntu |
+| | Manjaro | Xubuntu | Ubuntu Studio |
 |---|---|---|---|
-| Usage | (4−1)/4 × 40 = **+30** | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** |
-| Compétence | −10 × \|2−2\| = **0** | −10 × \|3−2\| = **−10** | −10 × \|1−2\| = **−10** |
-| Confort matériel | 8192 ≥ 4096 : **+10** | 8192 ≥ 8192 : **+10** | 8192 ≥ 2048 : **+10** |
+| Usage | (4−1)/4 × 40 = **+30** | (3,5−1)/4 × 40 = **+25** | (4,5−1)/4 × 40 = **+35** |
+| Compétence | −10 × \|2−2\| = **0** | −10 × \|1−2\| = **−10** | −10 × \|1−2\| = **−10** |
+| Confort matériel | 8192 ≥ 4096 : **+10** | 8192 ≥ 2048 : **+10** | 8192 < 16384 : **0** |
 | Pilotes | fournis : **+10** | fournis : **+10** | fournis : **+10** |
 | Légèreté *(case non cochée)* | 0 | 0 | 0 |
-| Score brut | **50** | **40** | **35** |
-| **Score final** | (50+55)/125 × 100 = **84** | (40+55)/125 × 100 = **76** | (35+55)/125 × 100 = **72** |
+| Score brut | **50** | **35** | **35** |
+| **Score final** | (50+55)/125 × 100 = **84** | (35+55)/125 × 100 = **72** | (35+55)/125 × 100 = **72** |
 
 Le classement entier :
 
 | Rang | Distribution | Usage | Compétence | Confort | Pilotes | Score brut | Score final |
 |---|---|---|---|---|---|---|---|
 | 1 | **Manjaro** | +30 | 0 | +10 | +10 | 50 | **84** |
-| 2 | **CachyOS** | +30 | −10 | +10 | +10 | 40 | **76** |
-| 3 | **Xubuntu** | +25 | −10 | +10 | +10 | 35 | **72** |
-| 4 | Ubuntu Studio | +35 | −10 | 0 | +10 | 35 | 72 |
-| 5 | Bazzite | +25 | 0 | 0 | +10 | 35 | 72 |
+| 2 | **Xubuntu** | +25 | −10 | +10 | +10 | 35 | **72** |
+| 3 | **Ubuntu Studio** | +35 | −10 | 0 | +10 | 35 | **72** |
+| 4 | Bazzite | +25 | 0 | 0 | +10 | 35 | 72 |
+| 5 | CachyOS | +30 | −20 | +10 | +10 | 30 | 68 |
 | 6 | Ubuntu | +30 | −10 | 0 | +10 | 30 | 68 |
 | 7 | Zorin OS Education | +25 | −10 | 0 | +10 | 25 | 64 |
 | 8 | MX Linux | +25 | 0 | +10 | −15 | 20 | 60 |
@@ -257,28 +258,28 @@ Le classement entier :
 | 13 | Debian | +25 | −20 | +10 | −15 | 0 | 44 |
 | 14 | Gentoo | +20 | −30 | 0 | −15 | −25 | 24 |
 
-Les trois résultats retournés sont donc Manjaro, CachyOS et Xubuntu. Trois distributions sont à égalité pour la troisième place (72) : Xubuntu passe devant, car elle demande 1 024 Mo de RAM contre 4 096 pour Ubuntu Studio et 8 192 pour Bazzite (phase 3).
+Les trois résultats retournés sont donc Manjaro, Xubuntu et Ubuntu Studio. Trois distributions sont à égalité pour les deux dernières places (72) : elles sont départagées par la RAM minimale, 1 024 Mo pour Xubuntu, 4 096 pour Ubuntu Studio et 8 192 pour Bazzite, qui reste quatrième (phase 3).
 
-Avec les six distributions antérieures à la migration V11, les trois résultats étaient CachyOS, Xubuntu et Ubuntu Studio. Leurs scores n'ont pas changé : Manjaro s'est placée devant, parce qu'elle est la seule à réunir une difficulté égale au niveau déclaré, les pilotes fournis et une mémoire recommandée atteinte.
+Avant la migration V12, CachyOS était deuxième (76). Sa difficulté est passée de 3 à 4, parce que son installateur fait choisir l'environnement de bureau (registre des attributions, §3) : elle perd 10 points (68) et Ubuntu Studio prend la troisième place. Manjaro est première parce qu'elle est la seule à réunir une difficulté égale au niveau déclaré, les pilotes fournis et une mémoire recommandée atteinte.
 
 **Le même profil, case de légèreté cochée.** Seules Xubuntu et antiX sont légères : elles gagnent 10 points, les douze autres scores ne bougent pas.
 
 | | Score brut | Score final | Rang |
 |---|---|---|---|
 | Manjaro | **50** | **84** | 1 |
-| Xubuntu | 35 + 10 = **45** | **80** | 2 *(3ᵉ sans la case)* |
-| CachyOS | **40** | **76** | 3 |
+| Xubuntu | 35 + 10 = **45** | **80** | 2 |
+| Ubuntu Studio | **35** | **72** | 3 |
 
-Xubuntu passe devant CachyOS, dont elle n'était séparée que de 5 points, mais pas devant Manjaro, qui en avait 15 d'avance : le souhait départage des distributions proches, sans renverser les autres critères. antiX passe de 48 à 56 et reste hors des trois résultats.
+Xubuntu, à égalité avec Ubuntu Studio sans la case, prend 10 points d'avance sur elle, mais ne passe pas devant Manjaro, qui en avait 15 de plus : le souhait départage des distributions proches, sans renverser les autres critères. antiX passe de 48 à 56 et reste hors des trois résultats.
 
 **Un profil avancé et une machine 32 bits.** Deux profils que le catalogue ne savait pas servir avant V11 :
 
 | Profil | Résultats |
 |---|---|
-| Niveau 5, développement, 16 384 Mo de RAM, sans carte NVIDIA | Debian (68), Fedora Workstation (68), Gentoo (68) |
+| Niveau 5, développement, 16 384 Mo de RAM, sans carte NVIDIA | Debian (68), CachyOS (68), Fedora Workstation (68) |
 | Niveau 1, bureautique, machine 32 bits de 1 024 Mo, case de légèreté cochée | antiX (60), Gentoo (28) |
 
-Le premier profil illustre la règle de départage : à égalité, l'ordre suit la RAM minimale (1 024, 4 096, puis non publiée). Le second ne reçoit que deux résultats, parce que seules antiX et Gentoo acceptent une machine 32 bits.
+Le premier profil illustre la règle de départage : à égalité, l'ordre suit la RAM minimale (1 024, 3 072, puis 4 096). Gentoo, seule distribution de niveau 5, obtient aussi 68, mais elle ne publie pas de RAM minimale : elle passe quatrième et n'est pas retournée. Le second ne reçoit que deux résultats, parce que seules antiX et Gentoo acceptent une machine 32 bits.
 
 **Le repli RG-01.** Une liste de distributions compatibles qui n'est pas vide ne prouve pas que la machine convient : Gentoo et Manjaro ne publient aucune exigence minimale, donc elles passent la phase 1 quelles que soient la mémoire et la place disponibles. Le repli se déclenche donc dès qu'aucune distribution compatible ne publie au moins un minimum (RAM, stockage, fréquence ou nombre de cœurs). L'interface affiche alors l'avertissement, et aucune carte n'est présentée comme recommandée.
 
@@ -295,9 +296,9 @@ Les chiffres de cette section sont vérifiés par `SpecificationExampleTest`, qu
 
 **Un résultat contre-intuitif, et ce qu'il révèle.** Linux Mint, réputée la plus accessible aux débutants, n'arrive que douzième sur quatorze, derrière Fedora Workstation, pour un profil de niveau 2. Deux causes sont isolables. La première : elle perd 15 points parce qu'elle **ne fournit pas** les pilotes propriétaires, alors que le relevé du catalogue note qu'ils s'installent aisément depuis son gestionnaire de pilotes. La seconde : depuis la version 22.3, le projet ne publie plus de configuration recommandée, et une valeur non publiée ne rapporte pas le bonus de confort. Un manque de documentation de l'éditeur pèse donc contre la distribution, ce qui est voulu (§2.3, phase 2) mais mérite d'être su. Le critère ne distingue que deux états — fourni, non fourni — là où la réalité en compte trois : fourni d'origine, installable en quelques clics, installable en ligne de commande. Remplacer le booléen `ships_proprietary_drivers` par une échelle à trois niveaux constitue l'amélioration la plus rentable identifiée à ce stade. Le résultat n'est pas tenu pour une erreur : « facile à installer » n'est pas « déjà installé », et un débutant équipé d'une carte NVIDIA rencontrera bien un affichage dégradé au premier démarrage.
 
-**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS passe en tête (80), suivie de Fedora Workstation (72), dixième au niveau 2, puis de Manjaro (72). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. Fedora Workstation et Manjaro sont à égalité ; la seconde ne publie pas de RAM minimale, et une exigence non publiée passe en dernier (phase 3).
+**Analyse de sensibilité.** Le même profil déclaré au niveau 3 produit un classement différent : CachyOS, cinquième au niveau 2, passe en tête (72), à égalité avec Fedora Workstation (72), dixième au niveau 2, et Manjaro (72). Le niveau déclaré est donc la question la plus déterminante du questionnaire : il intervient dans deux critères sur cinq. La RAM minimale les départage : 3 072 Mo pour CachyOS, 4 096 pour Fedora Workstation, et Manjaro, qui n'en publie pas, passe en dernier (phase 3).
 
-**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1. Sur les quatorze distributions, 183 essais sur 3 120 (5,9 %) changent les trois distributions recommandées, contre 47 sur 1 260 (3,7 %) avec les six précédentes. NF-06 n'est donc pas satisfaite au sens strict, et l'élargissement du catalogue a rendu le classement un peu moins stable, parce que les scores sont plus serrés : neuf profils sur vingt ont une égalité à la troisième place, contre cinq. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième (132 cas sur 183), et la première recommandée ne sort du trio que dans 10 essais. Une erreur sur la difficulté est cinq fois plus risquée qu'une erreur sur un poids d'usage (19 % des essais contre 4 %). Les trois notes les plus sensibles sont les difficultés de Manjaro, de CachyOS et de MX Linux, que le registre signale déjà comme hésitantes : ce sont les premières à consolider. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
+**Robustesse des notes (NF-06).** L'analyse a été étendue à vingt profils représentatifs et à toutes les notes du catalogue, chacune modifiée de ±1. Sur les quatorze distributions, 187 essais sur 3 160 (5,9 %) changent les trois distributions recommandées, contre 47 sur 1 260 (3,7 %) avec les six précédentes. NF-06 n'est donc pas satisfaite au sens strict, et l'élargissement du catalogue a rendu le classement un peu moins stable, parce que les scores sont plus serrés : douze profils sur vingt ont une égalité à la troisième place, contre cinq. L'effet reste limité : une seule distribution est remplacée à chaque fois, le plus souvent la troisième (141 cas sur 187), et la première recommandée ne sort du trio que dans 9 essais. Une erreur sur la difficulté est près de cinq fois plus risquée qu'une erreur sur un poids d'usage (18 % des essais contre 4 %). Les notes les plus sensibles sont des difficultés, celle de Manjaro en tête. Celle de CachyOS a été tranchée par la migration V12 ; celles de Manjaro et de MX Linux, que le registre signale comme hésitantes, sont les premières à consolider. Les profils, les cas instables et les corrections envisagées sont détaillés dans `docs/mesures/nf-06.md` ; les nombres par profil sont vérifiés par `SensitivityAnalysisTest`.
 
 Les coefficients du moteur (`USAGE_AMPLITUDE`, `SKILL_PENALTY_PER_LEVEL`, `COMFORT_BONUS`, `LIGHTWEIGHT_BONUS`, les bornes de normalisation) sont déclarés en constantes nommées dans `ScoringEngine`, regroupées en tête de classe. Leur externalisation dans un fichier de configuration est identifiée comme amélioration (§11) mais n'est pas implémentée : la modification d'un coefficient exige aujourd'hui une recompilation.
 
@@ -643,8 +644,8 @@ Une distribution inconnue est refusée (réponse 422) par le service et non par 
 | 2 | Bazzite | Cible explicite de `GAMING`, la plus exigeante (8 Go, 4 cœurs) |
 | 2 | Manjaro | Dérivée d'Arch accessible, pilote fourni |
 | 3 | Fedora Workstation | Cible explicite de `DEVELOPMENT` |
-| 3 | CachyOS | Cible explicite de `GAMING`, pour un utilisateur plus avancé que Bazzite |
 | 3 | antiX | Légère (512 Mo) et compatible 32 bits |
+| 4 | CachyOS | Dérivée d'Arch optimisée, adaptée au jeu pour un utilisateur plus avancé que Bazzite, pilote fourni |
 | 4 | Debian | Stabilité, choix du bureau à l'installation |
 | 4 | Arch Linux | Publication continue, système composé par l'utilisateur |
 | 5 | Gentoo | Seul niveau 5, compatible 32 bits |
