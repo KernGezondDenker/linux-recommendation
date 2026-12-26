@@ -412,10 +412,51 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
    soulignement reste, la couleur seule ne suffirait pas */
 .fiche a { color: var(--accent); font-weight: 600; }
 
-/* #128 : le repertoire des logiciels. ce bloc est pose sur le fond de la
-   page, pas sur une carte : --texte y atteint 12,6:1 (4,5:1 exige) */
-.alternatives { color: var(--texte); }
+/* #128 : le repertoire des logiciels. la meme carte blanche que les groupes du
+   formulaire : --texte y atteint 14,8:1 et --attenue 7,7:1 (4,5:1 exige) */
+.alternatives {
+  padding: 1.1rem 1.25rem 1.4rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--texte);
+}
+/* le padding de la carte espace deja le titre du bord */
+.alternatives h2 { margin: 0 0 .4rem; }
 .alternatives label { margin: 1rem 0 0; }
 .alternatives label span { color: inherit; font-weight: 600; }
 .alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
-.alternatives ul { margin: 0; padding-left: 1.2rem; }
+
+/* #245 : le verdict, une icone puis la phrase. la couleur vient de la deuxieme classe,
+   .avertissement ou .disponible : --texte sur --accent-clair donne 12,5:1 */
+.verdict { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 0; }
+.disponible {
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-clair);
+  font-weight: 600;
+}
+/* .icone est petrole partout : sur le jaune, elle prend la couleur du texte */
+.avertissement .icone { stroke: currentColor; }
+
+/* #245 : les logiciels de remplacement, en tuiles. pas le cadre fonce ni le curseur
+   des tuiles du formulaire : celles-ci ne se cliquent pas. auto-fit met autant de
+   colonnes de 15rem que possible, donc une seule sur un telephone */
+.remplacants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.remplacants li {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .8rem .9rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  font-weight: 600;
+}
