@@ -44,6 +44,7 @@
 | 2.33 | Consigne des essais utilisateurs (US #225) : texte lu aux testeurs, questions et fiche de notes dans `docs/essais/consigne.md` |
 | 2.34 | Consultation des sessions par l'administrateur (US-08, US #133) : requêtes SQL documentées plutôt qu'une route, choix et limites (§7.1) |
 | 2.35 | Trois notes de CachyOS corrigées par la migration V12 (US #214) : difficulté 4, `GAMING` 4, `EDUCATION` 3 ; exemple chiffré et analyse de sensibilité recalculés (§2.3), catalogue (§6.3) |
+| 2.36 | Bandeau illustré et icône d'onglet (US #229) : composant tiers et licence (§5.5) |
 
 
 **Documents associés**
@@ -563,6 +564,8 @@ Les données de référence — distributions, cas d'usage, applications — son
 ### 5.5 Licence
 
 **MIT.** Licence permissive, courte et largement comprise, elle autorise la réutilisation du code à des fins pédagogiques ou personnelles tout en préservant l'attribution. Une licence copyleft telle que la GPL-3.0 aurait imposé aux réutilisateurs de publier leurs propres travaux dérivés sous la même licence — une contrainte sans objet pour un projet dont la finalité est l'apprentissage et le partage.
+
+**Composant tiers.** L'icône du manchot, dans le bandeau et l'onglet, vient de ProIcons, aussi sous licence MIT. Son copyright et le texte de sa licence sont publiés avec le site (`web/public/licences.txt`).
 
 ---
 
