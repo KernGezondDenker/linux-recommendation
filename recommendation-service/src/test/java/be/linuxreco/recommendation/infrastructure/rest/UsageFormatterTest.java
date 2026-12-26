@@ -42,7 +42,8 @@ class UsageFormatterTest {
         assertThat(UsageFormatter.name(code)).isEqualTo(expected);
     }
 
-    // les vraies notes de CachyOS au catalogue : la distribution qui a revele l'erreur
+    // les notes de CachyOS avant V12, gardees expres : c'est la note 1 en
+    // EDUCATION qui a revele l'erreur, et elle n'existe plus au catalogue
     private static final Map<String, Integer> CACHYOS = Map.of(
             "OFFICE", 4, "GAMING", 5, "CREATIVE", 4, "DEVELOPMENT", 4, "EDUCATION", 1);
 

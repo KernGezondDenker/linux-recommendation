@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 // jpa, et le conteneur) et dire comment y relire une session.
 //
 // ce que les tests unitaires ne voient pas : le schema reel. flyway
-// joue V1 a V11, puis hibernate compare chaque entite au schema obtenu
+// joue V1 a V12, puis hibernate compare chaque entite au schema obtenu
 // (ddl-auto: validate). une coquille dans une migration, ou un champ
 // java mal accorde a sa colonne, empeche le contexte de demarrer :
 // tous les tests echouent.

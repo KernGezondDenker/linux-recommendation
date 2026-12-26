@@ -159,7 +159,7 @@ difficulté porte déjà : `FALSE`.
 | Linux Mint | 1 | Installation entièrement graphique ; aucune commande nécessaire pour un usage courant | Tout est en interface graphique, système prêt à l'emploi | Guide d'installation officiel |
 | Ubuntu Studio | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Installateur Ubuntu graphique (option logiciels tiers) ; outil graphique « Ubuntu Studio Installer » pour ajouter des flux de travail | `https://ubuntustudio.org/download/` |
 | Fedora Workstation | 3 | Configuration post-installation attendue (dépôts tiers, codecs, pilotes) | Pilote NVIDIA et codecs multimédias complets dans des dépôts tiers (RPM Fusion) à activer après l'installation | `https://docs.fedoraproject.org/en-US/workstation-working-group/third-party-repos/` |
-| CachyOS | 3 | Configuration post-installation attendue, en ligne de commande | Liste d'étapes post-installation documentée par le projet | `https://wiki.cachyos.org/configuration/post_install_setup/` |
+| CachyOS | 4 | L'installation impose des choix techniques (sélection de l'environnement de bureau) | L'installateur fait choisir le bureau (« Please select only one Desktop Environment during the installation ») ; liste d'étapes post-installation, dont plusieurs en ligne de commande | `https://wiki.cachyos.org/installation/desktop_environments/` ; `https://wiki.cachyos.org/configuration/post_install_setup/` |
 | Zorin OS Education | 1 | Installation entièrement graphique ; installation de logiciels par une logithèque graphique ; aucune commande nécessaire pour un usage courant | Guide d'installation commun à toutes les éditions, Education citée (clé USB de 16 Go) : installateur graphique, entrée de démarrage avec pilotes NVIDIA ; logithèque « Software », méthode recommandée ; mises à jour par l'outil graphique « Software Updater » | `https://help.zorin.com/docs/getting-started/install-zorin-os/` ; `https://help.zorin.com/docs/apps-games/install-apps/` ; `https://help.zorin.com/docs/getting-started/upgrade-zorin-os/` |
 | Xubuntu | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Nouvel installateur Ubuntu, graphique, avec option « logiciels tiers » (pilotes, codecs) ; logithèque, mises à jour et pilotes additionnels en interface graphique | `https://docs.xubuntu.org/user/C/installation.html` ; `https://docs.xubuntu.org/user/C/software-management.html` |
 | Ubuntu | 1 | Installation entièrement graphique, sans choix technique ; pilotes détectés et proposés automatiquement ; aucune commande nécessaire pour un usage courant | Installateur graphique avec option « logiciels tiers » ; App Center ; pilotes gérables par « Additional Drivers » | `https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/` |
@@ -212,6 +212,16 @@ graphiques. L'hésitation vers 2 venait de ce que les pilotes ne sont pas
 installés d'office — mais le critère du niveau 2 porte sur la nécessité
 d'une commande, pas sur une case à cocher dans une interface.
 
+**Hésitation tranchée : CachyOS, 3 → 4 (26/12/2026, décision des deux
+membres, tâche #218).** L'installateur fait choisir l'environnement de
+bureau, critère du niveau 4. Un bureau est présélectionné, mais c'est
+aussi le cas chez Debian (GNOME par défaut,
+`https://www.debian.org/releases/trixie/amd64/ch06s03.en.html`), notée 4
+pour ce même critère : deux distributions dans la même situation
+reçoivent la même note. Le critère du niveau 3 (étapes après
+l'installation) reste vérifié, mais la règle retient le niveau le plus
+élevé. `V12__corriger_notes_cachyos.sql` corrige la base.
+
 ---
 
 ## 4. Poids de pertinence
@@ -223,7 +233,7 @@ Matrice complète : quatorze distributions × cinq cas d'usage.
 | Linux Mint | 4 | 3 | 4 | 4 | 4 |
 | Ubuntu Studio | 4 | 3 | **5** | 3 | 2 |
 | Fedora Workstation | 4 | 3 | 3 | **5** | 3 |
-| CachyOS | 4 | **5** | 4 | 4 | 1 |
+| CachyOS | 4 | 4 | 4 | 4 | 3 |
 | Zorin OS Education | 4 | 3 | 3 | 4 | **5** |
 | Xubuntu | 4 | 3 | 3 | 4 | 3 |
 | Ubuntu | 4 | 3 | 4 | 4 | 3 |
@@ -245,14 +255,33 @@ vocation :
 | Note | Justification |
 |---|---|
 | Ubuntu Studio / `CREATIVE` | « Système destiné aux créatifs : production audio, production vidéo, graphisme, photographie » — page d'accueil du projet |
-| CachyOS / `GAMING` | Noyau ajusté et paquets compilés pour le processeur, orientation annoncée vers le jeu |
 | Bazzite / `GAMING` | Steam et Lutris préinstallés, distribution orientée jeu (`https://bazzite.gg/`) |
 | Fedora Workstation / `DEVELOPMENT` | Positionnement annoncé vers les développeurs, versions logicielles récentes |
 | Zorin OS Education / `EDUCATION` | « For teachers and students with special tools integrated » — édition dédiée, page officielle |
 
-**Note 1 à justifier** : CachyOS / `EDUCATION`. Une affirmation
-d'impraticabilité demande une preuve. Vérifier qu'aucune logithèque
-éducative n'est proposée, ou remonter la note.
+**CachyOS, `EDUCATION` : 1 → 3 (26/12/2026, décision des deux membres,
+tâche #217).** La note 1 (« impraticable en l'état ») n'avait pas de
+preuve, et les sources la contredisent : GCompris est dans les dépôts
+d'Arch Linux et de CachyOS
+(`https://archlinux.org/packages/extra/x86_64/gcompris-qt/`,
+`https://packages.cachyos.org/package/extra/x86_64/gcompris-qt`) et
+s'installe avec l'outil graphique « Package Installer »
+(`https://wiki.cachyos.org/configuration/post_install_setup/`). La note 3
+est celle de Debian, Xubuntu et Fedora Workstation dans la même
+situation : un logiciel éducatif présent dans les dépôts ne suffit pas
+pour 4 (arbitrages du 19/12/2026, ci-dessous).
+
+**CachyOS, `GAMING` : 5 → 4 (26/12/2026, même décision).** La note 5
+demande une vocation annoncée ou un outillage préinstallé (grille §4.5).
+L'édition de bureau, celle du catalogue, cite le jeu parmi d'autres
+usages (« Browse, develop, create, and game »,
+`https://cachyos.org/download/`), et ses paquets de jeu s'ajoutent après
+l'installation, avec un bouton
+(`https://wiki.cachyos.org/configuration/gaming/`). Seule l'édition pour
+consoles portables annonce des outils de jeu préinstallés. Bazzite reste
+la cible explicite de cet axe.
+
+`V12__corriger_notes_cachyos.sql` corrige les deux poids en base.
 
 **Recodage de la colonne `EDUCATION` (16/11/2026).** Chaque membre a noté les distributions séparément sur le critère « usage scolaire et éducatif » (grille de codage §4.5), puis les notes ont été comparées. Le recodage confirme les valeurs du relevé (`releve-des-distributions.xlsx`). V2 les avait mal transcrites pour Linux Mint (2 au lieu de 4) et Fedora Workstation (2 au lieu de 3) ; la migration `V3__recoder_education.sql` les corrige.
 
@@ -412,9 +441,9 @@ colonne `note` signale les limites connues.
 | 3 | ~~Trancher le critère d'Ubuntu Studio~~ : recodée à 1, base corrigée par V5 | §3 |
 | 4 | ~~Confirmer les valeurs héritées de Zorin Core par l'édition Education~~ : publiées pour toutes les éditions, base inchangée | §1, §2 |
 | 5 | Rattacher chaque `install_method` à une URL officielle | §5 |
-| 6 | Justifier la note 1 de CachyOS / `EDUCATION` | §4 |
+| 6 | ~~Justifier la note 1 de CachyOS / `EDUCATION`~~ : note remontée à 3 ; `GAMING` ramenée de 5 à 4, base corrigée par V12 | §4 |
 | 7 | ~~Corriger en base les poids de Fedora Workstation~~ : `GAMING` 3 et `CREATIVE` 3, base corrigée par V8 | §4 |
-| 8 | Recoder la difficulté de CachyOS : même hésitation 3-4 que Debian, tranchée à 4 pour Debian | §3 |
+| 8 | ~~Recoder la difficulté de CachyOS~~ : 4, comme Debian, base corrigée par V12 | §3 |
 | 9 | ~~Recoder antiX en jeu et en création~~ : 3 et 3 (V11). Lubuntu n'est pas intégrée ; à recoder si elle l'est un jour | §4 |
 
 Les sept distributions écartées du catalogue, et leurs motifs, figurent au
