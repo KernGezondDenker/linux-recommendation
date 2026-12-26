@@ -72,7 +72,7 @@ describe('affichage du formulaire', () => {
   it('relie chaque intitule a ses cases', async () => {
     await afficher()
 
-    const usages = screen.getByRole('group', { name: 'Vos usages' })
+    const usages = screen.getByRole('group', { name: 'Vos usages (au moins un)' })
     for (const usage of USAGES) {
       expect(within(usages).getByRole('checkbox', { name: usage.label })).toBeInTheDocument()
     }
@@ -135,6 +135,21 @@ describe("saisie et message d'erreur", () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
+
+  // #237 : les usages sont plusieurs cases, le focus va donc a la premiere
+  it('reclame un usage et place le focus sur la premiere tuile', async () => {
+    const user = userEvent.setup()
+    await afficher()
+    for (const usage of USAGES) await user.click(screen.getByLabelText(usage.label))
+
+    await user.click(boutonEnvoi())
+
+    expect(screen.getByLabelText('Bureautique')).toHaveFocus()
+    // le message est relie au GROUPE : le lecteur d'ecran le lit avec la question
+    expect(screen.getByRole('group', { name: /Vos usages/ }))
+      .toHaveAccessibleDescription('Cochez au moins un usage.')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
 
 // la reponse simulee de /api/v1/recommendations, au format du record
 // RecommendationResponse cote java

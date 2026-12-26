@@ -296,7 +296,12 @@ article.premiere { border: 2px solid var(--accent); border-left-width: 8px; padd
   color: var(--erreur);
   font-size: .85rem;
 }
-input[aria-invalid="true"] { border-color: var(--erreur); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--erreur); }
+
+/* #237 : les messages du profil. la marge haute negative rattrape celle de
+   label ; sous l'intitule des usages, il n'y a rien a rattraper */
+#erreur-skillLevel { margin: -.55rem 0 .9rem; }
+#erreur-selectedUseCases { margin: 0 0 .6rem; }
 
 /* #197 : l'aide « ou trouver cette valeur ». plus petite et plus claire que le
    texte saisi, pour rester secondaire, mais a 7,7:1 sur --carte (4,5:1 exige) */

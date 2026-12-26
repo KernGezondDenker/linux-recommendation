@@ -135,6 +135,15 @@ export default function App() {
   // champs. les champs absents du rapport ne bougent pas
   const remplirMateriel = valeurs => setForm(p => ({ ...p, ...valeurs }))
 
+
+  // l'utilisateur quitte un champ : son message d'erreur peut maintenant s'afficher
+  const quitter = (nom, e) => {
+    // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
+    // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
+    if (e.relatedTarget?.type === 'submit') return
+    setTouches(t => ({ ...t, [nom]: true }))
+  }
+
   const basculerUsage = code => setForm(p => ({
     ...p,
     selectedUseCases: p.selectedUseCases.includes(code)
@@ -148,15 +157,19 @@ export default function App() {
     // garde le formulaire sous la main : apres un await, React aura vide e.currentTarget
     const formulaire = e.currentTarget
 
-    const premier = CHAMPS.find(c => erreurs[c.nom])
+    // la premiere cle est le premier champ a completer, dans l'ordre de l'ecran
+    // (voir erreursDuFormulaire). undefined si tout est valide
+    const [premier] = Object.keys(erreurs)
 
     if (premier) {
       // tous les champs passent en « touches » : chaque message s'affiche, meme
       // pour un champ jamais visite. flushSync met le DOM a jour AVANT le focus,
       // pour que le lecteur d'ecran lise le message relie au champ
-      flushSync(() => setTouches(Object.fromEntries(CHAMPS.map(c => [c.nom, true]))))
-      // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher
-      formulaire.elements[premier.nom].focus()
+      flushSync(() => setTouches(Object.fromEntries(Object.keys(form).map(nom => [nom, true]))))
+      // emmene l'utilisateur au premier probleme, plutot que de le laisser chercher.
+      // querySelector et non elements[premier] : les usages partagent le meme name,
+      // et elements rendrait alors une liste, qui n'a pas de focus() (#237)
+      formulaire.querySelector(`[name="${premier}"]`).focus()
       return                    // rien n'est envoye
     }
 
@@ -202,6 +215,11 @@ export default function App() {
   // au lieu de les ranger dans un useState, qui pourrait se desynchroniser
   const erreurs = erreursDuFormulaire(form)
 
+  // les messages des deux questions du profil (#237). ceux du materiel sont lus
+  // dans la boucle sur CHAMPS
+  const messageNiveau = touches.skillLevel ? erreurs.skillLevel : undefined
+  const messageUsages = touches.selectedUseCases ? erreurs.selectedUseCases : undefined
+
   return (
     <main>
       <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
@@ -221,23 +239,41 @@ export default function App() {
 
           <label>
             <span>Votre niveau</span>
-            <select value={form.skillLevel} onChange={e => majChamp('skillLevel', Number(e.target.value))}>{NIVEAUX.map((libelle, i) => (<option key={i} value={i + 1}>{i + 1} — {libelle}</option>))}
+            <select name="skillLevel" required value={form.skillLevel}
+              onChange={e => majChamp('skillLevel', Number(e.target.value))}
+              onBlur={e => quitter('skillLevel', e)}
+              aria-invalid={messageNiveau ? true : undefined}
+              aria-describedby={messageNiveau ? 'erreur-skillLevel' : undefined}>
+              {/* affichee tant que rien n'est choisi. disabled : on ne peut pas y
+                  revenir, ce n'est pas une reponse (#237) */}
+              <option value="" disabled>Choisissez votre niveau</option>
+              {NIVEAUX.map((libelle, i) => (
+                <option key={i} value={i + 1}>{i + 1} — {libelle}</option>
+              ))}
             </select>
           </label>
+          {messageNiveau && <p id="erreur-skillLevel" className="erreur-champ">{messageNiveau}</p>}
 
           {/* sur un telephone, la liste fermee coupe le texte du niveau : on le
               repete en entier dessous. index.css ne l'affiche que sur un ecran etroit.
               aria-hidden : un lecteur d'ecran lit deja l'option entiere, il
               l'annoncerait deux fois */}
-          <p className="aide niveau-choisi" aria-hidden="true">
-            Votre choix&nbsp;: {NIVEAUX[form.skillLevel - 1]}
-          </p>
+          {form.skillLevel !== '' && (
+            <p className="aide niveau-choisi" aria-hidden="true">
+              Votre choix&nbsp;: {NIVEAUX[form.skillLevel - 1]}
+            </p>
+          )}
 
           {/* role="group" relie l'intitule a ses cases : sans lui, un lecteur d'ecran
               dit « Jeux video, case a cocher » sans dire a quelle question elle
               repond (NF-04, #152) */}
-          <div className="cases" role="group" aria-labelledby="titre-usages">
-            <span id="titre-usages">Vos usages</span>
+          <div className="cases" role="group" aria-labelledby="titre-usages"
+            aria-describedby={messageUsages ? 'erreur-selectedUseCases' : undefined}>
+            <span id="titre-usages">Vos usages (au moins un)</span>
+
+            {/* au-dessus des tuiles : le focus va a la premiere, le message reste
+                donc visible juste au-dessus, meme sur un telephone (#237) */}
+            {messageUsages && <p id="erreur-selectedUseCases" className="erreur-champ">{messageUsages}</p>}
 
             {erreurUsages && (
               <p role="alert" className="avertissement">{erreurUsages}</p>
@@ -257,6 +293,7 @@ export default function App() {
               {usages.map(u => (
                 <label key={u.code} className="tuile">
                   <input type="checkbox"
+                    name="selectedUseCases"
                     checked={form.selectedUseCases.includes(u.code)}
                     onChange={() => basculerUsage(u.code)} />
                   <IconeUsage code={u.code} />
@@ -307,12 +344,7 @@ export default function App() {
                     inputMode={c.facteur === 1 ? 'numeric' : 'decimal'}
                     value={form[c.nom]}
                     onChange={e => majChamp(c.nom, e.target.value)}
-                    onBlur={e => {
-                      // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.
-                      // sinon le message decalerait le bouton pendant le clic, et le clic serait perdu
-                      if (e.relatedTarget?.type === 'submit') return
-                      setTouches(t => ({ ...t, [c.nom]: true }))
-                    }}
+                    onBlur={e => quitter(c.nom, e)}
                     aria-invalid={message ? true : undefined}
                     aria-describedby={message ? `${idAide} ${idErreur}` : idAide} />
                 </label>
