@@ -13,11 +13,13 @@ const REPONSES = {
     { id: 3, name: 'Adobe Photoshop', linuxAvailability: 'NONE' },
     { id: 7, name: 'GIMP', linuxAvailability: 'ALL_DISTROS' },
     { id: 10, name: 'Pilote NVIDIA', linuxAvailability: 'DISTRO_SPECIFIC' },
+    { id: 24, name: 'Valorant', linuxAvailability: 'NONE' },
   ],
   '/api/v1/applications/1/alternatives': [{ id: 5, name: 'LibreOffice Writer' }],
   '/api/v1/applications/3/alternatives': [{ id: 7, name: 'GIMP' }, { id: 8, name: 'Krita' }],
   '/api/v1/applications/7/alternatives': [],
   '/api/v1/applications/10/alternatives': [],
+  '/api/v1/applications/24/alternatives': [],
 }
 
 beforeEach(() => {
@@ -57,13 +59,41 @@ describe('AlternativesLogiciels', () => {
 
   // une liste vide est une vraie reponse : on le dit, au lieu de ne rien
   // afficher et de laisser croire a une panne
-  it("le dit quand aucun autre logiciel n'est propose", async () => {
+  it("le dit quand un logiciel absent de Linux n'a pas de remplacant", async () => {
     const user = userEvent.setup()
     const liste = await ouvrir(user)
 
-    await user.selectOptions(liste, 'GIMP')
+    await user.selectOptions(liste, 'Valorant')
 
     expect(await screen.findByText(/Aucun autre logiciel/)).toBeInTheDocument()
+  })
+
+  // on peut garder ces logiciels : annoncer qu'aucun autre n'est propose sonnerait
+  // comme un echec. la reponse est retenue puis envoyee dans act : sans cela, le
+  // test passerait avant meme que la phrase ait pu s'afficher
+  it.each(['GIMP', 'Pilote NVIDIA'])("n'annonce pas de manque pour %s, qui existe sous Linux", async nom => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+    let repondre
+    fetch.mockReturnValueOnce(new Promise(resolve => { repondre = resolve }))
+
+    await user.selectOptions(liste, nom)
+    await act(async () => repondre(Response.json([])))
+
+    expect(screen.queryByText(/Aucun autre logiciel/)).not.toBeInTheDocument()
+  })
+
+  // juste apres ce choix, il n'y a plus de logiciel, mais ses alternatives sont
+  // encore en memoire : une erreur a cet instant viderait toute la page
+  it('revient a la liste vide sans planter', async () => {
+    const user = userEvent.setup()
+    const liste = await ouvrir(user)
+    await user.selectOptions(liste, 'Valorant')
+    await screen.findByText(/Aucun autre logiciel/)
+
+    await user.selectOptions(liste, 'Choisissez un logiciel')
+
+    expect(liste).toBeInTheDocument()
   })
 
   it('previent quand les alternatives ne peuvent pas etre chargees', async () => {

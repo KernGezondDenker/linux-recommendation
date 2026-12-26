@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 // cles sont les valeurs de linuxAvailability rendues par le catalogue
 const MESSAGES = {
   NONE: "Ce logiciel n'existe pas sous Linux.",
-  ALL_DISTROS: 'Ce logiciel existe sous Linux : vous pouvez le garder.',
+  ALL_DISTROS: 'Ce logiciel existe sous Linux\u00A0: vous pouvez le garder.',
   DISTRO_SPECIFIC: "Disponible sous Linux, mais l'installation dépend de la distribution.",
 }
 
@@ -124,7 +124,10 @@ export default function AlternativesLogiciels({ api }) {
               logiciel, puis revenez à celui-ci.
             </p>
           )}
-          {alternatives && alternatives.length === 0 && (
+          {/* seulement si le logiciel n'existe pas sous Linux : quand on peut le
+              garder, l'absence d'alternative n'est pas un manque. ?. : juste apres le
+              retour a « Choisissez un logiciel », il n'y a plus de logiciel choisi */}
+          {alternatives && alternatives.length === 0 && logiciel?.linuxAvailability === 'NONE' && (
             <p>Aucun autre logiciel n'est proposé pour celui-ci.</p>
           )}
           {alternatives && alternatives.length > 0 && (
