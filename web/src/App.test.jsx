@@ -7,6 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import { AIDES_CASES, CHAMPS } from './validation.js'
 
+// la rubrique des logiciels a ses propres tests. ici, seul son titre compte : elle
+// charge sa liste des l'arrivee, et cet appel fausserait le nombre d'appels a fetch
+// verifie dans ce fichier (#245)
+vi.mock('./AlternativesLogiciels.jsx', () => ({
+  default: () => <h2>Vos logiciels sous Linux</h2>,
+}))
+
 // la reponse simulee de /api/v1/use-cases, au format { code, label } de l'api
 const USAGES = [
   { code: 'OFFICE', label: 'Bureautique' },

@@ -125,10 +125,9 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .import-dxdiag label { margin-bottom: 0; }
 .import-dxdiag button { margin-top: .7rem; }
 
-/* #239 : le bouton qui deplie un bloc, DxDiag ou la rubrique des logiciels. fond
-   clair et non plein : le bouton plein reste reserve aux actions. le nom du bloc est
-   devant, sinon « .import-dxdiag button », plus precise, garderait sa marge, et les
-   boutons d'aide, qui sont aussi des .deplier, prendraient cet aspect */
+/* #239 : le bouton qui deplie DxDiag. fond clair et non plein : le bouton
+   plein reste reserve aux actions. « .import-dxdiag » devant, sinon la regle
+   juste au-dessus, plus precise, garderait sa marge */
 .alternatives .deplier,
 .import-dxdiag .deplier {
   display: flex;

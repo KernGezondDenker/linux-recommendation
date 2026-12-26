@@ -29,28 +29,36 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-// ouvre le bloc et rend la liste deroulante, une fois chargee
-async function ouvrir(user) {
+// affiche la rubrique et rend la liste deroulante, une fois chargee
+async function afficher() {
   render(<AlternativesLogiciels api="" />)
-  await user.click(screen.getByRole('button', { name: /alternatives à mes logiciels/ }))
   return screen.findByLabelText('Votre logiciel')
 }
 
 describe('AlternativesLogiciels', () => {
-  // le bloc est ferme au depart : sans cette phrase, le visiteur devrait cliquer
-  // pour decouvrir a quoi il sert. fetch : expliquer ne doit rien charger
-  it('explique a quoi sert la rubrique avant le premier clic', () => {
-    render(<AlternativesLogiciels api="" />)
+  // #245 : plus de bouton pour ouvrir la rubrique, tout est la des l'arrivee
+  it('affiche la rubrique et sa liste sans aucun clic', async () => {
+    const liste = await afficher()
 
     expect(screen.getByText(/n'existent pas sous Linux/)).toBeVisible()
-    expect(fetch).not.toHaveBeenCalled()
+    expect(liste).toBeVisible()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  // le visiteur doit savoir que la rubrique est en panne, et non la croire vide
+  it('previent quand la liste des logiciels ne peut pas etre chargee', async () => {
+    fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+    render(<AlternativesLogiciels api="" />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/n'a pas pu être chargée/)
+    expect(screen.queryByLabelText('Votre logiciel')).not.toBeInTheDocument()
   })
 
   // #245 : le faux catalogue est volontairement dans le desordre. « Éducation »
   // verifie les accents : un tri ordinaire la placerait apres « Pilote »
   it("range les logiciels par categorie, dans l'ordre alphabetique", async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
 
     const groupes = within(liste).getAllByRole('group')
     expect(groupes.map(g => g.label)).toEqual(['Bureautique', 'Éducation', 'Graphisme', 'Jeux', 'Pilote'])
@@ -64,7 +72,7 @@ describe('AlternativesLogiciels', () => {
   // GIMP est aussi une option du menu deroulant
   it('affiche les alternatives du logiciel choisi', async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
 
     await user.selectOptions(liste, 'Adobe Photoshop')
 
@@ -76,7 +84,7 @@ describe('AlternativesLogiciels', () => {
   // afficher et de laisser croire a une panne
   it("le dit quand un logiciel absent de Linux n'a pas de remplacant", async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
 
     await user.selectOptions(liste, 'Valorant')
 
@@ -88,7 +96,7 @@ describe('AlternativesLogiciels', () => {
   // test passerait avant meme que la phrase ait pu s'afficher
   it.each(['GIMP', 'Pilote NVIDIA'])("n'annonce pas de manque pour %s, qui existe sous Linux", async nom => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
     let repondre
     fetch.mockReturnValueOnce(new Promise(resolve => { repondre = resolve }))
 
@@ -102,7 +110,7 @@ describe('AlternativesLogiciels', () => {
   // encore en memoire : une erreur a cet instant viderait toute la page
   it('revient a la liste vide sans planter', async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
     await user.selectOptions(liste, 'Valorant')
     await screen.findByText(/Aucun autre logiciel/)
 
@@ -113,7 +121,7 @@ describe('AlternativesLogiciels', () => {
 
   it('previent quand les alternatives ne peuvent pas etre chargees', async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
     // la prochaine reponse du faux serveur sera une panne
     fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))
 
@@ -126,7 +134,7 @@ describe('AlternativesLogiciels', () => {
   // ne doit pas remplacer celle de Photoshop
   it('ignore une reponse arrivee en retard', async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
     let repondrePourWord
     fetch.mockReturnValueOnce(new Promise(resolve => { repondrePourWord = resolve }))
 
@@ -148,7 +156,7 @@ describe('AlternativesLogiciels', () => {
     ['Pilote NVIDIA', /dépend de la distribution/],
   ])('dit si %s existe sous Linux', async (nom, message) => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
 
     await user.selectOptions(liste, nom)
 
@@ -159,7 +167,7 @@ describe('AlternativesLogiciels', () => {
   // partout ne mettrait plus rien en evidence
   it('reserve le jaune aux logiciels absents de Linux', async () => {
     const user = userEvent.setup()
-    const liste = await ouvrir(user)
+    const liste = await afficher()
 
     await user.selectOptions(liste, 'Microsoft Word')
     expect(await screen.findByText(/n'existe pas sous Linux/)).toHaveClass('avertissement')

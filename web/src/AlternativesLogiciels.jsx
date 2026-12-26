@@ -29,13 +29,12 @@ const alphabetique = (a, b) => a.localeCompare(b, 'fr')
 /**
  * Le repertoire des logiciels et de leurs alternatives (US-07, tache #128).
  *
- * Comme VoirFiche, il charge ses donnees au premier clic seulement : la
- * plupart des visiteurs viennent pour la recommandation.
+ * Toujours visible, sans bouton pour l'ouvrir : le visiteur voit tout de suite
+ * qu'il peut verifier ses logiciels.
  *
  * @param {{ api: string }} props
  */
 export default function AlternativesLogiciels({ api }) {
-  const [ouvert, setOuvert] = useState(false)
   const [logiciels, setLogiciels] = useState(null)   // null : pas encore charges
   const [erreur, setErreur] = useState(false)
   // l'id du logiciel choisi. un select rend toujours du TEXTE : '' veut
@@ -44,6 +43,26 @@ export default function AlternativesLogiciels({ api }) {
 
   const [alternatives, setAlternatives] = useState(null)   // null : rien a montrer
   const [erreurAlternatives, setErreurAlternatives] = useState(false)
+
+  // a l'arrivee sur la page : la liste doit etre prete sans aucun clic. annule : si le
+  // composant disparait avant la reponse, on n'ecrit plus dans son etat (voir App)
+  useEffect(() => {
+    let annule = false
+    fetch(`${api}/api/v1/applications`)
+      .then(r => {
+        if (!r.ok) throw new Error(`Le catalogue a repondu ${r.status}.`)
+        return r.json()
+      })
+      .then(liste => { if (!annule) setLogiciels(liste) })
+      .catch(err => {
+        // la cause exacte reste dans la console, le message affiche dit
+        // seulement quoi faire
+        console.error('chargement des logiciels', err)
+        if (!annule) setErreur(true)
+      })
+
+    return () => { annule = true }
+  }, [api])
 
   // a chaque changement de logiciel, on demande ses alternatives
   useEffect(() => {
@@ -70,24 +89,6 @@ export default function AlternativesLogiciels({ api }) {
     return () => { annule = true }
   }, [api, choisi])
 
-  async function basculer() {
-    setOuvert(!ouvert)
-    // on vient de fermer, ou la liste est deja la : rien a charger
-    if (ouvert || logiciels) return
-
-    setErreur(false)
-    try {
-      const r = await fetch(`${api}/api/v1/applications`)
-      if (!r.ok) throw new Error(`Le catalogue a repondu ${r.status}.`)
-      setLogiciels(await r.json())
-    } catch (err) {
-      // la cause exacte reste dans la console, le message affiche dit
-      // seulement quoi faire
-      console.error('chargement des logiciels', err)
-      setErreur(true)
-    }
-  }
-
   // le logiciel choisi, en entier. un select rend du TEXTE ('3') et l'id du
   // catalogue est un NOMBRE (3) : sans conversion, === ne trouve jamais rien
   const logiciel = logiciels?.find(l => l.id === Number(choisi))
@@ -103,26 +104,21 @@ export default function AlternativesLogiciels({ api }) {
   return (
     <section className="alternatives">
       <h2>Vos logiciels sous Linux</h2>
-      {/* hors du bloc depliable : on doit savoir a quoi sert la rubrique avant de
-          l'ouvrir. un seul exemple, la liste complete vient du catalogue */}
+      {/* un seul exemple, la liste complete vient du catalogue */}
       <p className="sous-titre">
         Certains logiciels Windows, comme Microsoft Word, n'existent pas sous Linux.
         Avant de changer, vérifiez si vous pourrez garder les vôtres, ou par quoi
         les remplacer.
       </p>
-      {/* aria-expanded : un lecteur d'ecran annonce si le bloc est ouvert */}
-      <button type="button" className="deplier" aria-expanded={ouvert} onClick={basculer}>
-        {ouvert ? 'Masquer' : 'Voir'} les alternatives à mes logiciels
-      </button>
 
-      {ouvert && erreur && (
+      {erreur && (
         <p className="erreur" role="alert">
-          La liste n'a pas pu être chargée. Fermez ce bloc puis rouvrez-le pour réessayer.
+          La liste n'a pas pu être chargée. Rechargez la page pour réessayer.
         </p>
       )}
-      {ouvert && !erreur && !logiciels && <p role="status" className="aide">Chargement des logiciels…</p>}
+      {!erreur && !logiciels && <p role="status" className="aide">Chargement des logiciels…</p>}
 
-      {ouvert && logiciels && (
+      {logiciels && (
         <label>
           <span>Votre logiciel</span>
           <select value={choisi} onChange={e => setChoisi(e.target.value)}>
@@ -143,7 +139,7 @@ export default function AlternativesLogiciels({ api }) {
 
       {/* aria-live : un lecteur d'ecran lit le resultat des qu'il change,
           sans que l'utilisateur ait a le chercher */}
-      {ouvert && logiciels && (
+      {logiciels && (
         <div aria-live="polite">
           {/* la reponse a la premiere question du visiteur : puis-je le garder ? le
               jaune reste reserve a la mauvaise nouvelle, sinon elle ne se remarquerait
