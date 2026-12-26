@@ -496,3 +496,5 @@ tenu à jour au §4.3.
 ## Licence
 
 MIT — voir `LICENSE`.
+L'icône du manchot (bandeau et onglet) vient de ProIcons, licence MIT :
+voir `web/public/licences.txt`.

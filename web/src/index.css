@@ -51,10 +51,42 @@ body {
   line-height: 1.55;
 }
 
-main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+main { max-width: 760px; margin: 0 auto; padding: 1.75rem 1rem 4rem; }
 
-h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+h1 { margin: 0 0 .5rem; font-size: 1.9rem; line-height: 1.25; }
 p.sous-titre { color: var(--attenue); margin-top: 0; }
+
+/* #244 : le bandeau du haut. il occupe toute la largeur, son contenu s'aligne sur
+   celui de main. --sur-accent sur --accent : 7,8:1 de contraste (4,5:1 exige) */
+.bandeau { background: var(--accent); color: var(--sur-accent); }
+.bandeau-contenu {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+/* seulement dans le bandeau : la rubrique des logiciels utilise la meme classe,
+   sur un fond clair ou le blanc serait illisible */
+.bandeau .sous-titre { margin: 0; color: inherit; }
+
+/* sans largeur, un svg prend toute la place. flex: none, sinon le texte
+   l'ecraserait sur un ecran moyen */
+.dessin { flex: none; width: 7.5rem; }
+
+/* meme seuil que les tuiles. sur un telephone, le dessin passe au-dessus du titre :
+   il reste apres lui dans le html, seul l'affichage est inverse */
+@media (max-width: 760px) {
+  .bandeau-contenu {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1rem;
+  }
+  h1 { font-size: 1.5rem; }
+  .dessin { width: 5rem; }
+}
 
 /* Les champs d'un meme groupe sont regroupes dans un <fieldset> avec
    sa <legend> : c'est la structure semantique attendue d'un

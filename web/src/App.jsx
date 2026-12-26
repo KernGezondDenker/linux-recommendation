@@ -6,6 +6,7 @@ import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 import IconeUsage from './IconeUsage.jsx'
 import Aide from './Aide.jsx'
+import Bandeau from './Bandeau.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -228,17 +229,11 @@ export default function App() {
   const messageUsages = touches.selectedUseCases ? erreurs.selectedUseCases : undefined
 
   return (
-    <main>
-      <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
-      {/* aucun nombre de distributions ici : il deviendrait faux a chaque ajout au
-          catalogue. « distribution » est explique, car le visiteur vise ne connait
-          pas forcement le mot (cahier §1.4) */}
-      <p className="sous-titre">
-        Une distribution est une version de Linux. Décrivez votre ordinateur et vos
-        usages pour découvrir celles qui vous conviennent, et pourquoi.
-      </p>
+    <>
+      <Bandeau />
 
-      <form onSubmit={envoyer} noValidate>
+      <main>
+        <form onSubmit={envoyer} noValidate>
         <fieldset>
           {/* le numero est ecrit dans le texte, pas ajoute en css : il fait ainsi
               toujours partie du nom lu par un lecteur d'ecran (#239) */}
@@ -446,8 +441,9 @@ export default function App() {
         </section>
       )}
 
-      <AlternativesLogiciels api={API} />
+        <AlternativesLogiciels api={API} />
 
-    </main>
+      </main>
+    </>
   )
 }
