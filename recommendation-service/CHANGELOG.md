@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.6.0...recommendation-service-v0.6.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **db:** corriger trois notes de cachyos ([#217](https://github.com/KernGezondDenker/linux-recommendation/issues/217), [#218](https://github.com/KernGezondDenker/linux-recommendation/issues/218)) ([#154](https://github.com/KernGezondDenker/linux-recommendation/issues/154)) ([a4db17f](https://github.com/KernGezondDenker/linux-recommendation/commit/a4db17fc184ea6fb10bede615db19cd0c8cdd86a))
+
 ## [0.6.0](https://github.com/KernGezondDenker/linux-recommendation/compare/recommendation-service-v0.5.0...recommendation-service-v0.6.0) (2026-12-24)
 
 

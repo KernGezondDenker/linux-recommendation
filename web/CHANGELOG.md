@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.10.0...web-v0.11.0) (2026-12-26)
+
+
+### Features
+
+* **web:** expliquer la rubrique des logiciels ([#242](https://github.com/KernGezondDenker/linux-recommendation/issues/242)) ([#153](https://github.com/KernGezondDenker/linux-recommendation/issues/153)) ([98dfe9c](https://github.com/KernGezondDenker/linux-recommendation/commit/98dfe9c75b57b5b1f147c9d90015995adb4cac92))
+* **web:** remplacer les valeurs preremplies par des exemples ([#237](https://github.com/KernGezondDenker/linux-recommendation/issues/237)) ([#146](https://github.com/KernGezondDenker/linux-recommendation/issues/146)) ([2eb9fe5](https://github.com/KernGezondDenker/linux-recommendation/commit/2eb9fe5623c75540315e5e7af0f58dc0b890772c))
+* **web:** rendre les aides du formulaire depliables ([#238](https://github.com/KernGezondDenker/linux-recommendation/issues/238)) ([#152](https://github.com/KernGezondDenker/linux-recommendation/issues/152)) ([746fe6f](https://github.com/KernGezondDenker/linux-recommendation/commit/746fe6f7ba929de81029535173213847b8a2b36a))
+* **web:** saisir la memoire en Go et la frequence en GHz ([#236](https://github.com/KernGezondDenker/linux-recommendation/issues/236)) ([#144](https://github.com/KernGezondDenker/linux-recommendation/issues/144)) ([a29b35f](https://github.com/KernGezondDenker/linux-recommendation/commit/a29b35ff3d99a93bc761809de4a1fcbaab596e0f))
+
+
+### Bug Fixes
+
+* **web:** aligner l'avertissement RG-01 sur la nouvelle regle ([#243](https://github.com/KernGezondDenker/linux-recommendation/issues/243)) ([#155](https://github.com/KernGezondDenker/linux-recommendation/issues/155)) ([07747ce](https://github.com/KernGezondDenker/linux-recommendation/commit/07747ceb7fc37bfa6615776140dbf7a2c810a207))
+
 ## [0.10.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.9.0...web-v0.10.0) (2026-12-24)
 
 
