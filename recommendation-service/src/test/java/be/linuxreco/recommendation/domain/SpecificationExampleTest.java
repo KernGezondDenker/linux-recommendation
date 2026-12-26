@@ -63,10 +63,10 @@ class SpecificationExampleTest {
     @CsvSource({
             // distribution,     usage, competence, confort, pilotes, brut, final
             "Manjaro,              30,   0, 10,  10,  50, 84",
-            "CachyOS,              30, -10, 10,  10,  40, 76",
             "Xubuntu,              25, -10, 10,  10,  35, 72",
             "Ubuntu Studio,        35, -10,  0,  10,  35, 72",
             "Bazzite,              25,   0,  0,  10,  35, 72",
+            "CachyOS,              30, -20, 10,  10,  30, 68",
             "Ubuntu,               30, -10,  0,  10,  30, 68",
             "Zorin OS Education,   25, -10,  0,  10,  25, 64",
             "MX Linux,             25,   0, 10, -15,  20, 60",
@@ -100,44 +100,48 @@ class SpecificationExampleTest {
     }
 
     @Test
-    @DisplayName("Niveau 2 : Manjaro, CachyOS, Xubuntu")
+    @DisplayName("Niveau 2 : Manjaro, Xubuntu, Ubuntu Studio")
     void levelTwoExample() {
         // Xubuntu, Ubuntu Studio et Bazzite sont a egalite (brut 35) :
         // Xubuntu passe devant, car elle demande le moins de RAM
         assertThat(results(example(2, false)))
-                .containsExactly("Manjaro 84", "CachyOS 76", "Xubuntu 72");
+                .containsExactly("Manjaro 84", "Xubuntu 72", "Ubuntu Studio 72");
     }
 
     @Test
-    @DisplayName("Niveau 2, case de legerete cochee : Xubuntu passe devant CachyOS")
+    @DisplayName("Niveau 2, case de legerete cochee : Xubuntu creuse l'ecart sur Ubuntu Studio")
     void levelTwoExampleWithTheLightweightBox() {
         assertThat(results(example(2, true)))
-                .containsExactly("Manjaro 84", "Xubuntu 80", "CachyOS 76");
+                .containsExactly("Manjaro 84", "Xubuntu 80", "Ubuntu Studio 72");
     }
 
     @Test
     @DisplayName("Meme profil au niveau 3 : CachyOS, Fedora Workstation, Manjaro")
     void sameProfileAtLevelThree() {
-        // Fedora et Manjaro sont a egalite : Manjaro ne publie pas de RAM
-        // minimale, et une exigence inconnue passe en dernier
+        // les trois sont a egalite (brut 35) : CachyOS passe devant, car
+        // elle demande 3072 Mo de RAM contre 4096 pour Fedora. Manjaro ne
+        // publie pas de RAM minimale, et une exigence inconnue passe en
+        // dernier
         assertThat(results(example(3, false)))
-                .containsExactly("CachyOS 80", "Fedora Workstation 72", "Manjaro 72");
+                .containsExactly("CachyOS 72", "Fedora Workstation 72", "Manjaro 72");
     }
 
     // ---- niveau 5 ----
 
     @Test
-    @DisplayName("Niveau 5, developpement : Debian, Fedora Workstation, Gentoo")
+    @DisplayName("Niveau 5, developpement : Debian, CachyOS, Fedora Workstation")
     void levelFiveDeveloper() {
         // avant V11, aucune distribution ne depassait le niveau 3.
-        //   Debian : usage +30, competence -10, confort +10 = 30
-        //   Fedora : usage +40, competence -20, confort +10 = 30
-        //   Gentoo : usage +30, competence   0, confort   0 = 30
-        // egalite departagee par la RAM : 1024, 4096, puis non publiee
+        //   Debian  : usage +30, competence -10, confort +10 = 30
+        //   CachyOS : usage +30, competence -10, confort +10 = 30
+        //   Fedora  : usage +40, competence -20, confort +10 = 30
+        //   Gentoo  : usage +30, competence   0, confort   0 = 30
+        // egalite departagee par la RAM : 1024, 3072, 4096, puis non
+        // publiee. Gentoo sort donc du trio depuis V12
         var profile = new UserProfile(16384, 512, 2800, 8, false, false, 5, Set.of("DEVELOPMENT"), false);
 
         assertThat(results(profile))
-                .containsExactly("Debian 68", "Fedora Workstation 68", "Gentoo 68");
+                .containsExactly("Debian 68", "CachyOS 68", "Fedora Workstation 68");
     }
 
     // ---- machine 32 bits ----

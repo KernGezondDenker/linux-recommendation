@@ -83,16 +83,16 @@
     "minStorageGb": 30,
     "minCpuMhz": null,
     "minCpuCores": null,
-    "difficultyLevel": 3,
+    "difficultyLevel": 4,
     "shipsProprietaryDrivers": true,
     "supports32bit": false,
     "isLightweight": false,
     "useCaseWeights": {
       "OFFICE": 4,
-      "GAMING": 5,
+      "GAMING": 4,
       "CREATIVE": 4,
       "DEVELOPMENT": 4,
-      "EDUCATION": 1
+      "EDUCATION": 3
     }
   },
   {

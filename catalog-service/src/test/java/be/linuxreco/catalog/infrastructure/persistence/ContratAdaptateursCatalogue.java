@@ -214,6 +214,24 @@ public abstract class ContratAdaptateursCatalogue {
         ));
     }
 
+    // V12 revoit trois notes de CachyOS (registre des attributions §3 et
+    // §4, #217 et #218). les cinq poids sont verifies, et pas seulement
+    // les deux corriges : un WHERE trop large toucherait un autre axe.
+    // Fedora Workstation sert de temoin : elle doit rester a 3
+    @Test
+    void les_notes_de_cachyos_refletent_la_migration_v12() {
+        Distribution cachyos = parNom("CachyOS");
+        assertThat(cachyos.difficultyLevel()).isEqualTo(4);
+        assertThat(cachyos.useCaseWeights()).containsExactlyInAnyOrderEntriesOf(Map.of(
+                "OFFICE", 4,
+                "GAMING", 4,
+                "CREATIVE", 4,
+                "DEVELOPMENT", 4,
+                "EDUCATION", 3
+        ));
+        assertThat(parNom("Fedora Workstation").difficultyLevel()).isEqualTo(3);
+    }
+
     // une exigence non publiee par l'editeur reste NULL en base (§6.2) :
     // elle doit arriver null dans le domaine, et non 0.
     // mint ne publie plus de ram recommandee pour la 22.3 (V5)
@@ -233,7 +251,7 @@ public abstract class ContratAdaptateursCatalogue {
 
         assertThat(distributions.findById(id)).hasValueSatisfying(d -> {
             assertThat(d.name()).isEqualTo("CachyOS");
-            assertThat(d.useCaseWeights()).containsEntry("GAMING", 5);
+            assertThat(d.useCaseWeights()).containsEntry("GAMING", 4);
         });
     }
 

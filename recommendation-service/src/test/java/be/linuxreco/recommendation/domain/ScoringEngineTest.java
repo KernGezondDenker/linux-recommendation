@@ -66,7 +66,7 @@ private static DistributionCandidate ubuntuStudio() {
 
 private static DistributionCandidate cachyOs() {
         return new DistributionCandidate(11L, "CachyOS",
-                3072, 8192, 30, null, null, 3, true, false, false,
+                3072, 8192, 30, null, null, 4, true, false, false,
                 Map.of("OFFICE", 4, "CREATIVE", 4));
     }
 
@@ -362,16 +362,16 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("CachyOS obtient 76")
-        void cachyOsScores76() {
+        @DisplayName("CachyOS obtient 68")
+        void cachyOsScores68() {
             //   usage      moyenne(4, 4) = 4    ->  (4-1)/4 x 40   = +30
-            //   competence -10 x |3-2|                           = -10
+            //   competence -10 x |4-2|                           = -20
             //   confort    8192 >= 8192 (RAM recommandee)        = +10
             //   pilotes    niveau 2, GPU proprietaire, fournis   = +10
-            //   brut = 40  ->  (40+55)/125 x 100 = 76
+            //   brut = 30  ->  (30+55)/125 x 100 = 68
             var result = ScoringEngine.score(cachyOs(), creativeProfile());
-            assertThat(result.rawScore()).isEqualTo(40);
-            assertThat(result.finalScore()).isEqualTo(76);
+            assertThat(result.rawScore()).isEqualTo(30);
+            assertThat(result.finalScore()).isEqualTo(68);
         }
 
         @Test
@@ -504,7 +504,7 @@ private static DistributionCandidate fedora() {
         }
 
         @Test
-        @DisplayName("Case cochee : le bonus fait passer Xubuntu devant CachyOS")
+        @DisplayName("Case cochee : le bonus fait passer Xubuntu devant une distribution mieux notee")
         void checkedBoxCanChangeRanking() {
             // profil de l'exemple du cahier, avec la case cochee, sur six
             // distributions seulement (le vrai catalogue : voir
@@ -522,12 +522,23 @@ private static DistributionCandidate fedora() {
             assertThat(scored.rawScore()).isEqualTo(45);
             assertThat(scored.finalScore()).isEqualTo(80);
 
-            var ranking = ScoringEngine.recommend(
-                    List.of(cachyOs(), ubuntuStudio(), linuxMintV23(), zorin(), fedora(), xubuntu()),
-                    avec).results();
-            assertThat(ranking)
+            // une distribution fictive, a 5 points devant xubuntu sans la
+            // case : usage +30, competence -10, confort +10, pilotes +10
+            // = brut 40. CachyOS tenait ce role avant V12, mais sa note
+            // peut encore changer ; ce test verifie une regle du moteur,
+            // il ne doit pas dependre du catalogue
+            var rivale = new DistributionCandidate(99L, "Rivale fictive",
+                    3072, 8192, 30, null, null, 3, true, false, false,
+                    Map.of("OFFICE", 4, "CREATIVE", 4));
+            var candidates = List.of(rivale, ubuntuStudio(), linuxMintV23(), zorin(), fedora(), xubuntu());
+
+            // sans la case, la rivale est devant ; avec, xubuntu la depasse
+            assertThat(ScoringEngine.recommend(candidates, creativeProfile()).results())
                     .extracting(s -> s.distribution().name())
-                    .containsExactly("Xubuntu", "CachyOS", "Ubuntu Studio");
+                    .containsExactly("Rivale fictive", "Xubuntu", "Ubuntu Studio");
+            assertThat(ScoringEngine.recommend(candidates, avec).results())
+                    .extracting(s -> s.distribution().name())
+                    .containsExactly("Xubuntu", "Rivale fictive", "Ubuntu Studio");
         }
     }
 
