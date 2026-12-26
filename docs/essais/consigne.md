@@ -28,7 +28,7 @@ sans cela, les résultats ne se comparent pas.
 
 Les poser dans cet ordre, résultats encore affichés, sans corriger les réponses.
 
-1. Qu'avez-vous compris du résultat ? *Si aucun nom n'est cité :* laquelle le site vous conseille-t-il en premier ?
+1. Qu'avez-vous compris du résultat ? *Si aucun nom n'est cité :* laquelle le site vous recommande ?
 2. Qu'est-ce qui vous a bloqué ?
 3. Feriez-vous confiance à ce conseil ? Pourquoi ?
 
