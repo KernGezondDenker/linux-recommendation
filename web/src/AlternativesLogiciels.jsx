@@ -85,7 +85,7 @@ export default function AlternativesLogiciels({ api }) {
         les remplacer.
       </p>
       {/* aria-expanded : un lecteur d'ecran annonce si le bloc est ouvert */}
-      <button type="button" className="voir-fiche" aria-expanded={ouvert} onClick={basculer}>
+      <button type="button" className="deplier" aria-expanded={ouvert} onClick={basculer}>
         {ouvert ? 'Masquer' : 'Voir'} les alternatives à mes logiciels
       </button>
 

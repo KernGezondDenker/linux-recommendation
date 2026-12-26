@@ -125,9 +125,11 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .import-dxdiag label { margin-bottom: 0; }
 .import-dxdiag button { margin-top: .7rem; }
 
-/* #239 : le bouton qui deplie DxDiag. fond clair et non plein : le bouton
-   plein reste reserve aux actions. « .import-dxdiag » devant, sinon la regle
-   juste au-dessus, plus precise, garderait sa marge */
+/* #239 : le bouton qui deplie un bloc, DxDiag ou la rubrique des logiciels. fond
+   clair et non plein : le bouton plein reste reserve aux actions. le nom du bloc est
+   devant, sinon « .import-dxdiag button », plus precise, garderait sa marge, et les
+   boutons d'aide, qui sont aussi des .deplier, prendraient cet aspect */
+.alternatives .deplier,
 .import-dxdiag .deplier {
   display: flex;
   justify-content: space-between;
@@ -412,9 +414,17 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
    soulignement reste, la couleur seule ne suffirait pas */
 .fiche a { color: var(--accent); font-weight: 600; }
 
-/* #128 : le repertoire des logiciels. ce bloc est pose sur le fond de la
-   page, pas sur une carte : --texte y atteint 12,6:1 (4,5:1 exige) */
-.alternatives { color: var(--texte); }
+/* #128 : le repertoire des logiciels. la meme carte blanche que les groupes du
+   formulaire : --texte y atteint 14,8:1 et --attenue 7,7:1 (4,5:1 exige) */
+.alternatives {
+  padding: 1.1rem 1.25rem 1.4rem;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--texte);
+}
+/* le padding de la carte espace deja le titre du bord */
+.alternatives h2 { margin: 0 0 .4rem; }
 .alternatives label { margin: 1rem 0 0; }
 .alternatives label span { color: inherit; font-weight: 600; }
 .alternatives h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
