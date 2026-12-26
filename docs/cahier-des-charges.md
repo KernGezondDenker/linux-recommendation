@@ -42,6 +42,7 @@
 | 2.31 | Temps de réponse mesuré à nouveau sur les 14 distributions (US #181, NF-01) : résultats dans `docs/mesures/nf-01.md` |
 | 2.32 | Défauts d'accessibilité corrigés et second audit (US #149, NF-04) : résultats dans `docs/mesures/nf-04.md` |
 | 2.33 | Consigne des essais utilisateurs (US #225) : texte lu aux testeurs, questions et fiche de notes dans `docs/essais/consigne.md` |
+| 2.34 | Consultation des sessions par l'administrateur (US-08, US #133) : requêtes SQL documentées plutôt qu'une route, choix et limites (§7.1) |
 
 
 **Documents associés**
@@ -54,6 +55,7 @@
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
 - `docs/essais/consigne.md` : essais utilisateurs : consigne lue aux testeurs, trois questions et fiche de notes
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
+- `docs/consulter-les-sessions.md` : consultation des recommandations générées par l'administrateur (US-08) : choix, commandes, lecture et limites
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
 - `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma commenté
 - `CONTRIBUTING.md` — règles de contribution : branches, commits, pull requests
@@ -667,6 +669,8 @@ Le catalogue couvre ainsi les cinq niveaux de difficulté, les deux politiques d
 ### 7.1 Surface d'attaque
 
 L'application n'expose ni compte utilisateur, ni authentification, ni donnée personnelle. **Ce choix est délibéré** : il supprime d'emblée les vulnérabilités les plus fréquentes et les plus lourdes à traiter correctement — gestion des mots de passe, des sessions, des jetons, des droits. Les entrées non fiables se limitent au formulaire et au rapport DxDiag collé.
+
+**Consulter les sessions sans authentification (US-08).** Aucune route ne permet de lire les sessions enregistrées : sans authentification, elle serait publique. L'administrateur les lit par des requêtes SQL versionnées (`catalog-service/requetes/`), lancées dans le conteneur MySQL. Le contrôle d'accès est donc celui de la machine, par clé SSH, et l'application n'expose rien de plus. Trois limites sont assumées : la consultation demande un terminal ; seule la distribution classée première est connue, et non les trois proposées ; une session n'indique pas la version du moteur qui l'a produite. Les autres modes étudiés et le mode d'emploi figurent dans `docs/consulter-les-sessions.md`.
 
 L'absence de publicité et de traçage écarte par ailleurs toute obligation de recueil du consentement et tout traitement de données à caractère personnel.
 

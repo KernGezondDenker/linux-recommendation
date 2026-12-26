@@ -30,7 +30,9 @@ US #129, sans rien qui identifie le visiteur (RG-05) : `SessionController`
 n'accepte qu'une liste fermée de champs bornés, et `SessionService` ne garde
 que les cas d'usage connus du catalogue. nginx ne relaie pas
 `POST /api/v1/sessions` vers `catalog-service` : le navigateur ne peut pas
-appeler cette route directement.
+appeler cette route directement. Aucune route ne relit les sessions :
+l'administrateur passe par SSH et des requêtes SQL (US-08,
+`docs/consulter-les-sessions.md`), ce qui n'ajoute aucune entrée au tableau.
 
 ## Vérification des risques du §7.2
 
