@@ -135,7 +135,6 @@ export default function App() {
   // champs. les champs absents du rapport ne bougent pas
   const remplirMateriel = valeurs => setForm(p => ({ ...p, ...valeurs }))
 
-
   // l'utilisateur quitte un champ : son message d'erreur peut maintenant s'afficher
   const quitter = (nom, e) => {
     // vers le bouton d'envoi : on ne marque rien, la soumission s'en charge.

@@ -134,7 +134,6 @@ describe("saisie et message d'erreur", () => {
     // la requete de recommandation est partie malgre les erreurs
     expect(fetch).toHaveBeenCalledTimes(1)
   })
-})
 
   // #237 : les usages sont plusieurs cases, le focus va donc a la premiere
   it('reclame un usage et place le focus sur la premiere tuile', async () => {
@@ -150,6 +149,7 @@ describe("saisie et message d'erreur", () => {
       .toHaveAccessibleDescription('Cochez au moins un usage.')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
+})
 
 // la reponse simulee de /api/v1/recommendations, au format du record
 // RecommendationResponse cote java
