@@ -9,14 +9,14 @@ export default function Bandeau() {
     <header className="bandeau">
       <div className="bandeau-contenu">
         <div>
-      <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
-      {/* aucun nombre de distributions ici : il deviendrait faux a chaque ajout au
-          catalogue. « distribution » est explique, car le visiteur vise ne connait
-          pas forcement le mot (cahier §1.4) */}
-      <p className="sous-titre">
-        Une distribution est une version de Linux. Décrivez votre ordinateur et vos
-        usages pour découvrir celles qui vous conviennent, et pourquoi.
-      </p>
+            <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
+            {/* aucun nombre de distributions ici : il deviendrait faux a chaque ajout au
+                catalogue. « distribution » est explique, car le visiteur vise ne connait
+                pas forcement le mot (cahier §1.4) */}
+            <p className="sous-titre">
+                Une distribution est une version de Linux. Décrivez votre ordinateur et vos
+                usages pour découvrir celles qui vous conviennent, et pourquoi.
+            </p>
         </div>
         <Dessin />
       </div>

@@ -22,6 +22,6 @@ describe('bandeau', () => {
   // cherche directement dans le html, comme les icones des usages (#239)
   it("cache le dessin aux lecteurs d'ecran", () => {
     const { container } = render(<Bandeau />)
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', "true")
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
 })
