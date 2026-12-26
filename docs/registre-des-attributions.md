@@ -31,7 +31,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | Ubuntu Studio 26.04.1 | 4096 | 16384 | 32 | 64 | NULL | NULL |
 | Fedora Workstation 45 | 4096 | 8192 | 15 | 20 | 2000 | 2 |
 | CachyOS 261123 | 3072 | 8192 | 30 | 50 | NULL | NULL |
-| Zorin OS Education 18.2 | 2048 | NULL | 35 | NULL | 1000 ⚠ | 2 |
+| Zorin OS Education 18.2 | 2048 | NULL | 35 | NULL | 1000 | 2 |
 | Xubuntu 26.04.1 | 1024 | 2048 | 9 | 20 | NULL | NULL |
 | Ubuntu 26.04.1 | 6144 | NULL | 25 | NULL | 2000 | 2 |
 | MX Linux 25 | 1024 | 2048 | 20 | 35 | NULL | NULL |
@@ -50,8 +50,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | Ubuntu Studio | `https://ubuntustudio.org/download/` |
 | Fedora Workstation | `https://docs.fedoraproject.org/en-US/release-notes/f45/` |
 | CachyOS | `https://wiki.cachyos.org/installation/installation_prepare/` |
-| Zorin OS | `https://help.zorin.com/docs/getting-started/system-requirements/` |
-| Zorin OS Education | `https://zorin.com/os/download/18/education/` |
+| Zorin OS Education | `https://help.zorin.com/docs/getting-started/system-requirements/` |
 | Xubuntu | `https://xubuntu.org/download/` |
 | Ubuntu | `https://documentation.ubuntu.com/release-notes/26.04/` |
 | MX Linux | `https://raw.githubusercontent.com/MX-Linux/mx-docs/master/mxum_en.pdf` (§2.1.3) |
@@ -89,17 +88,11 @@ exigences publiées, et ils ne sont donc pas retenus.
   annoncent une fréquence, quand elles annoncent quelque chose. La
   colonne `min_cpu_score` a donc été remplacée par `min_cpu_mhz`.
 
-**⚠ À confirmer avant présentation**
-
-- `min_cpu_mhz` de Zorin OS Education : la valeur 1000 est reprise de la
-  page de prérequis de l'édition **Core**. La page de l'édition
-  Education ne la répète pas. Vérifier qu'elle s'applique bien, ou
-  passer la valeur à `NULL`.
-- Même question pour `ships_proprietary_drivers` de l'édition Education,
-  hérité de l'édition Core.
-- Le relevé portait `2000` pour la RAM de Zorin Education et `2GB`
-  ailleurs. 2 Go valent 2048 Mo : la valeur a été harmonisée à 2048.
-  Conversion à relire.
+**Zorin OS Education, résolu le 26/12/2026.** La page officielle des
+prérequis couvre toutes les éditions : « 1 GHz Dual Core » et 2 Go de RAM
+y sont communs, seul le stockage change (« 35 GB (Education) »). Les
+valeurs 1000, 2 et 2048 sont donc publiées pour l'édition Education, et
+non héritées de Core : la base ne change pas.
 
 ---
 
@@ -111,7 +104,7 @@ exigences publiées, et ils ne sont donc pas retenus.
 | Ubuntu Studio | TRUE | Fournis | FALSE |
 | Fedora Workstation | **FALSE** ⚠ | Voir ci-dessous | FALSE |
 | CachyOS | TRUE | Proposés à l'installation | FALSE |
-| Zorin OS Education | TRUE ⚠ | Hérité de l'édition Core | FALSE |
+| Zorin OS Education | TRUE | Entrée de démarrage « modern NVIDIA drivers », pour les cartes produites après 2019 ; guide commun à toutes les éditions, Education citée ([source](https://help.zorin.com/docs/getting-started/install-zorin-os/)) | FALSE |
 | Xubuntu | TRUE | Nouvel installateur Ubuntu : option « logiciels tiers » ([source](https://lists.snapcraft.io/archives/technical-board/2025-May/003016.html)) | FALSE |
 | Ubuntu | TRUE | Option « logiciels tiers » de l'installateur ([source](https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/)) | FALSE |
 | MX Linux | **FALSE** | Outil « Nvidia driver installer » à lancer après l'installation ([source](https://mxlinux.org/wiki/help-files/help-amd-ati-and-nvidia-installers/)) | FALSE (« Beginning with MX-25, MX Linux only offers 64-bit architecture », manuel officiel §2.1.1) |
@@ -417,7 +410,7 @@ colonne `note` signale les limites connues.
 | 1 | ~~Remplacer les sources Fedora non officielles~~ : documentation Fedora sur les dépôts tiers | §3, §4 |
 | 2 | ~~Compléter le fait observé de Zorin OS Education~~ : relevé sur l'aide officielle, note 1 confirmée | §3 |
 | 3 | ~~Trancher le critère d'Ubuntu Studio~~ : recodée à 1, base corrigée par V5 | §3 |
-| 4 | Confirmer les valeurs héritées de Zorin Core par l'édition Education | §1, §2 |
+| 4 | ~~Confirmer les valeurs héritées de Zorin Core par l'édition Education~~ : publiées pour toutes les éditions, base inchangée | §1, §2 |
 | 5 | Rattacher chaque `install_method` à une URL officielle | §5 |
 | 6 | Justifier la note 1 de CachyOS / `EDUCATION` | §4 |
 | 7 | Corriger en base les poids de Fedora Workstation (`GAMING` 3, `CREATIVE` 3) par une migration | §4 |
