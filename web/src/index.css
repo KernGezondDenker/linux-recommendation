@@ -327,6 +327,28 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
    case. la marge haute negative rattrape celle de .cases label */
 .cases .aide { margin: -.3rem 0 .9rem 1.8rem; }
 
+
+/* #238 : le bouton qui ouvre une aide. il ressemble a un lien, pas aux boutons
+   pleins : il y en a un par champ, ils ne doivent pas attirer plus que les champs.
+   souligne, car la couleur seule ne suffit pas a montrer qu'on peut cliquer. la
+   fleche vient de .deplier. le padding donne 28 px de haut, 24 exiges (WCAG 2.5.8) */
+.ouvrir-aide {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  padding: .4rem 0;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: .85rem;
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+/* le padding du bouton separe deja l'aide du champ */
+.champ .aide { margin-top: 0; }
+
 /* #123 : la fiche d'une distribution. la regle generale « button » prend
    toute la largeur : ici le bouton est secondaire, il suit son texte */
 .voir-fiche {

@@ -5,6 +5,7 @@ import { AIDES_CASES, CHAMPS, erreursDuFormulaire, versApi } from './validation.
 import VoirFiche from './VoirFiche.jsx'
 import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 import IconeUsage from './IconeUsage.jsx'
+import Aide from './Aide.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -351,10 +352,9 @@ export default function App() {
                     aria-invalid={message ? true : undefined}
                     aria-describedby={message ? `${idAide} ${idErreur}` : idAide} />
                 </label>
-                {/* toujours affichee, jamais en info-bulle : le survol n'existe ni au
-                    clavier ni sur ecran tactile (NF-04, #197). HORS du label, sinon le
+                {/* fermee au depart, un bouton l'ouvre (#238). HORS du label, sinon le
                     lecteur d'ecran la lirait deux fois, comme nom puis comme description */}
-                <p id={idAide} className="aide">{c.aide}</p>
+                <Aide id={idAide} sujet={c.libelle} texte={c.aide} />
                 {message && <p id={idErreur} className="erreur-champ">{message}</p>}
               </div>
             )
