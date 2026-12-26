@@ -2,7 +2,7 @@
 // L ou l trace une ligne, a trace un arc. ecrits ici et non pris dans une
 // bibliotheque : cinq petits dessins ne justifient pas une dependance de plus.
 // les cles sont les codes de use_case.code en base, qui ne changent jamais
-const TRACES = {
+export const TRACES = {
   OFFICE: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   GAMING: 'M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5z' +
           'M7 10v3M5.5 11.5h3M16 11.5h.01M18.5 11.5h.01',

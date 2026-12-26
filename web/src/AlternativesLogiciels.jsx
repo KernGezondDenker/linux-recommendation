@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import IconeCategorie from './IconeCategorie.jsx'
 
 // ce qu'on montre pour chaque valeur de linuxAvailability rendue par le catalogue :
 // la phrase, le style de l'encadre et le trace de l'icone, sur une grille de 24 x 24
@@ -153,9 +154,15 @@ export default function AlternativesLogiciels({ api }) {
           )}
           {alternatives && alternatives.length > 0 && (
             <>
-              <h3>Alternatives sous Linux</h3>
-              <ul>
-                {alternatives.map(a => <li key={a.id}>{a.name}</li>)}
+              <h3>Vous pouvez le remplacer par</h3>
+              {/* role="list" : sans ses puces, safari n'annonce plus une liste */}
+              <ul className="remplacants" role="list">
+                {alternatives.map(a => (
+                  <li key={a.id}>
+                    <IconeCategorie categorie={a.category} />
+                    {a.name}
+                  </li>
+                ))}
               </ul>
             </>
           )}
