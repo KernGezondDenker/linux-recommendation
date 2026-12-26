@@ -137,12 +137,27 @@ export function messageErreur(champ, brut) {
  * Renvoie les erreurs de tout le formulaire, sous la forme { nomDuChamp: message }.
  * Un champ valide n'y figure pas : un objet vide veut dire « formulaire valide ».
  *
+ * Les erreurs sont ajoutees dans l'ordre de l'ecran : la premiere cle est donc
+ * le premier champ a completer, celui qui recevra le focus (#237).
+ *
  * @param {Record<string, unknown>} form l'etat du formulaire
  * @returns {Record<string, string>}
  */
 export function erreursDuFormulaire(form) {
-  return Object.fromEntries(
-    CHAMPS.map(c => [c.nom, messageErreur(c, form[c.nom])])
-      .filter(([_, msg]) => msg !== null)
-  )
+  const erreurs = {}
+
+  // '' = aucun niveau choisi. un niveau choisi est un nombre de 1 a 5 (#237)
+  if (form.skillLevel === '') erreurs.skillLevel = 'Choisissez votre niveau.'
+
+  // le serveur accepte une liste vide, mais le critere d'usage vaudrait alors 0
+  // pour toutes les distributions (cahier §2.3) : le conseil ignorerait le besoin
+  if (form.selectedUseCases.length === 0)
+    erreurs.selectedUseCases = 'Cochez au moins un usage.'
+
+  for (const champ of CHAMPS) {
+    const message = messageErreur(champ, form[champ.nom])
+    if (message !== null) erreurs[champ.nom] = message
+  }
+
+  return erreurs
 }
