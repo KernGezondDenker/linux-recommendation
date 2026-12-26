@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.10.0...catalog-service-v0.11.0) (2026-12-26)
+
+
+### Features
+
+* **catalog:** consulter les sessions par des requetes SQL ([#134](https://github.com/KernGezondDenker/linux-recommendation/issues/134), [#135](https://github.com/KernGezondDenker/linux-recommendation/issues/135)) ([#151](https://github.com/KernGezondDenker/linux-recommendation/issues/151)) ([2c278cd](https://github.com/KernGezondDenker/linux-recommendation/commit/2c278cd2d1cfa3112ea90dfd7d4cd8a8e8aabca0))
+
+
+### Bug Fixes
+
+* **db:** corriger quatre libelles du pilote nvidia ([#219](https://github.com/KernGezondDenker/linux-recommendation/issues/219)) ([#156](https://github.com/KernGezondDenker/linux-recommendation/issues/156)) ([84df312](https://github.com/KernGezondDenker/linux-recommendation/commit/84df312f063383b0807ba96b2a6895360dedbfe5))
+* **db:** corriger trois notes de cachyos ([#217](https://github.com/KernGezondDenker/linux-recommendation/issues/217), [#218](https://github.com/KernGezondDenker/linux-recommendation/issues/218)) ([#154](https://github.com/KernGezondDenker/linux-recommendation/issues/154)) ([a4db17f](https://github.com/KernGezondDenker/linux-recommendation/commit/a4db17fc184ea6fb10bede615db19cd0c8cdd86a))
+
 ## [0.10.0](https://github.com/KernGezondDenker/linux-recommendation/compare/catalog-service-v0.9.0...catalog-service-v0.10.0) (2026-12-24)
 
 
