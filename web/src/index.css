@@ -128,7 +128,6 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 /* #239 : le bouton qui deplie DxDiag. fond clair et non plein : le bouton
    plein reste reserve aux actions. « .import-dxdiag » devant, sinon la regle
    juste au-dessus, plus precise, garderait sa marge */
-.alternatives .deplier,
 .import-dxdiag .deplier {
   display: flex;
   justify-content: space-between;

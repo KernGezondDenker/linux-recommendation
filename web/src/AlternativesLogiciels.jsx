@@ -110,7 +110,6 @@ export default function AlternativesLogiciels({ api }) {
         Avant de changer, vérifiez si vous pourrez garder les vôtres, ou par quoi
         les remplacer.
       </p>
-
       {erreur && (
         <p className="erreur" role="alert">
           La liste n'a pas pu être chargée. Rechargez la page pour réessayer.
