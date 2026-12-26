@@ -13,6 +13,8 @@ Application fonctionnelle, de la base de données à l'interface : questionnaire
 import d'un rapport DxDiag, trois distributions classées et expliquées, fiches
 et alternatives logicielles.
 
+Site en ligne : http://linux-recommendation.duckdns.org/
+
 Le catalogue contient **quatorze distributions réelles**, relevées sur les
 sites et documentations officiels : Linux Mint, Ubuntu, Ubuntu Studio,
 Xubuntu, Zorin OS Education, MX Linux, Bazzite, Manjaro, Fedora
