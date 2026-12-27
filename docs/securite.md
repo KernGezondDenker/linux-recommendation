@@ -4,7 +4,7 @@ Ce document rend compte de la revue de sécurité du projet (US #145). Le
 cahier des charges (§7) annonce les parades ; ici, chacune est vérifiée
 dans le code ou sur la pile en marche.
 
-**En bref.** L'application n'a ni compte, ni donnée personnelle, et sa
+**En bref.** L'application n'a pas de compte, ne demande aucune donnée personnelle, et sa
 seule écriture en base est une trace anonyme de chaque recommandation
 (US #129) : sa surface d'attaque est petite. Les onze
 risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
@@ -117,7 +117,7 @@ Classées de la plus gênante à la moins gênante.
 | **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un certificat Let's Encrypt ; le nom de domaine existe déjà (cahier §9.3) |
 | **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
 | **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | Sans limitation de débit, un script peut aussi remplir le disque et fausser les statistiques | `limit_req`, puis une purge des sessions anciennes |
-| **Journaux de nginx** : ils contiennent l'adresse IP et l'heure de chaque requête | La base seule est anonyme, mais un administrateur de la VM pourrait rapprocher une session d'une adresse IP par l'heure | Retirer l'adresse IP du format de journal, ou arrondir la date des sessions au jour |
+| **Journal d'erreurs de nginx** : il garde l'adresse IP et l'heure des requêtes en erreur, car nginx ne permet pas de changer son format. Le journal d'accès ne note plus l'adresse IP (#249) | Un administrateur de la VM pourrait encore rapprocher une session d'une adresse IP, mais seulement pour un visiteur qui a rencontré une erreur | Arrondir la date des sessions au jour |
 | **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
 | **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
 | **Actions GitHub fixées par étiquette** (`@v7`) et non par empreinte | Une étiquette déplacée par un attaquant changerait le code exécuté par la CI | Fixer l'empreinte complète du commit |
