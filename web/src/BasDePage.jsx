@@ -19,7 +19,11 @@ export default function BasDePage() {
   return (
     <footer className="bas-de-page">
       <div className="bas-de-page-contenu">
-        <p>Projet de Bachelor en informatique, gratuit et sans but commercial.</p>
+        {/* les noms sont ceux du fichier LICENSE */}
+        <p>
+          Projet de Bachelier en informatique de Mucahit Gursever et Martin Buchet,
+          gratuit et sans but commercial.
+        </p>
         <p>
           Recommandations données à titre indicatif&nbsp;: sauvegardez vos fichiers
           avant d'installer Linux.
@@ -31,12 +35,12 @@ export default function BasDePage() {
           déposée de Linus Torvalds aux États-Unis et dans d'autres pays.
         </p>
         <ul>
-          {/* nouvel onglet, sinon le visiteur perdrait ses reponses, et on le previent.
+          {/* nouvel onglet, sinon le visiteur perdrait ses reponses.
               meme choix que le lien officiel de FicheDistribution */}
           {LIENS.map(lien => (
             <li key={lien.adresse}>
               <a href={lien.adresse} target="_blank" rel="noopener noreferrer">
-                {lien.texte} (nouvel onglet)
+                {lien.texte}
               </a>
             </li>
           ))}

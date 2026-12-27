@@ -9,7 +9,9 @@ export default function Bandeau() {
     <header className="bandeau">
       <div className="bandeau-contenu">
         <div>
-            <h1>Quelle distribution Linux pour votre machine&nbsp;?</h1>
+            {/* le ® a la premiere apparition du mot : demande de la Linux Foundation,
+                la mention complete est dans BasDePage */}
+            <h1>Quelle distribution Linux® pour votre machine&nbsp;?</h1>
             {/* aucun nombre de distributions ici : il deviendrait faux a chaque ajout au
                 catalogue. « distribution » est explique, car le visiteur vise ne connait
                 pas forcement le mot (cahier §1.4) */}
