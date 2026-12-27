@@ -182,7 +182,15 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .bilan p + p { margin-top: .5rem; }
 
 .cases label { display: flex; align-items: center; gap: .55rem; margin-bottom: .55rem; }
-.cases input { width: auto; }
+/* #250 : la meme taille pour toutes les cases. sans flex: none, un texte sur
+   deux lignes ecrase la case sur iPhone. chrome ne montre pas ce defaut : le
+   verifier sur un vrai telephone */
+.cases input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
 .cases span { margin: 0; color: var(--texte); }
 
 /* l'intitule « Vos usages » : seul span enfant direct de .cases,
@@ -205,7 +213,6 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
   border-radius: 10px;
   cursor: pointer;
 }
-.tuile input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
 .cases .tuile:hover { border-color: var(--accent); }
 
 /* un trait sans remplissage, de la couleur du site. flex: none, sinon un
@@ -355,8 +362,10 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   .niveau-choisi { display: block; }
 }
 
-/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la case */
-.cases .aide { margin: 0 0 .9rem 1.8rem; }
+/* sous une case, l'aide s'aligne sur le texte de l'etiquette et non sur la case.
+   la marge gauche vaut la largeur de .cases input plus le gap de .cases label :
+   si l'un des deux change, la refaire ici et sur .ouvrir-aide */
+.cases .aide { margin: 0 0 .9rem 1.65rem; }
 
 /* #238 : le bouton qui ouvre une aide. il ressemble a un lien, pas aux boutons
    pleins : il y en a un par champ, ils ne doivent pas attirer plus que les champs.
@@ -381,7 +390,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* sous une case, le bouton s'aligne comme l'aide. la marge haute negative
    rattrape celle de .cases label */
-.cases .ouvrir-aide { margin: -.5rem 0 .4rem 1.8rem; }
+.cases .ouvrir-aide { margin: -.5rem 0 .4rem 1.65rem; }
 
 /* #123 : la fiche d'une distribution. la regle generale « button » prend
    toute la largeur : ici le bouton est secondaire, il suit son texte */
