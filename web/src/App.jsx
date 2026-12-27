@@ -7,6 +7,7 @@ import AlternativesLogiciels from './AlternativesLogiciels.jsx'
 import IconeUsage from './IconeUsage.jsx'
 import Aide from './Aide.jsx'
 import Bandeau from './Bandeau.jsx'
+import BasDePage from './BasDePage.jsx'
 
 // chaine vide par defaut : l'appel devient RELATIF (/api/v1/...) et part
 // vers la meme origine que la page, ou nginx le relaie vers l'api. aucune
@@ -444,6 +445,7 @@ export default function App() {
         <AlternativesLogiciels api={API} />
 
       </main>
+      <BasDePage />
     </>
   )
 }
