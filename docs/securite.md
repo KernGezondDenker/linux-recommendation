@@ -9,8 +9,8 @@ seule écriture en base est une trace anonyme de chaque recommandation
 (US #129) : sa surface d'attaque est petite. Les onze
 risques du §7.2 ont été vérifiés. Trois demandaient une correction, faite
 pendant la revue ; un quatrième, lié au rapport DxDiag, a été traité avec
-l'arrivée de cette route (#80). Les principales limites
-restantes sont l'absence de HTTPS et de limitation de débit.
+l'arrivée de cette route (#80). La principale limite
+restante est l'absence de HTTPS.
 
 ## Surface d'attaque
 
@@ -18,7 +18,7 @@ En production, trois entrées sont accessibles depuis Internet.
 
 | Entrée | Qui peut l'atteindre | Ce qui la protège |
 |---|---|---|
-| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases`, `/api/v1/distributions`, `/api/v1/applications` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié |
+| Port 80 : le site et l'API, servis par nginx | Tout le monde | nginx ne relaie que `/api/`, `/api/v1/use-cases`, `/api/v1/distributions`, `/api/v1/applications` et `/actuator/health` ; les autres conteneurs n'ont aucun port publié ; le débit vers ces adresses est limité par adresse IP (#252) |
 | Port 22 : SSH sur la VM | Tout le monde | Authentification par clé ; la clé de la CI ne peut lancer que `deployer-linuxreco` |
 | La chaîne de publication : GitHub, puis Docker Hub, puis la VM | Les deux membres de l'équipe | Pull request relue par l'autre membre, secrets GitHub, tests avant publication |
 
@@ -102,6 +102,12 @@ anciens défauts de développement de `docker-compose.yml` (retirés, voir
 - **Droits minimaux dans la CI.** Le jeton Docker Hub n'est transmis qu'à
   `publish.yml`, et la clé SSH n'est lisible que depuis l'environment
   `production`, limité à `main`.
+- **Débit limité (#252).** nginx accepte 10 requêtes par seconde et par
+  adresse IP vers les services Java, avec une réserve de 100, puis répond
+  429. La réserve couvre une classe de 30 personnes derrière une même
+  adresse : mesuré en local, 30 pages ouvertes puis 30 formulaires envoyés
+  ensemble font 90 appels, sans refus. La page elle-même n'est pas comptée.
+  Les refus sont dans le journal d'accès, sans adresse IP.
 - **En-têtes HTTP.** nginx envoie `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.
 - **Démarrage refusé sans secret.** Les deux fichiers Compose utilisent
@@ -115,9 +121,9 @@ Classées de la plus gênante à la moins gênante.
 | Limite | Conséquence | Amélioration possible |
 |---|---|---|
 | **Pas de HTTPS** : le site répond en HTTP sur le port 80 | Un intermédiaire sur le réseau peut lire ou modifier les échanges. Aucun mot de passe ni donnée personnelle n'y circule, mais la page elle-même peut être altérée | Un certificat Let's Encrypt ; le nom de domaine existe déjà (cahier §9.3) |
-| **Pas de limitation de débit** | Un script peut saturer la VM par un grand nombre de requêtes | `limit_req` dans `nginx.conf` |
-| **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | Sans limitation de débit, un script peut aussi remplir le disque et fausser les statistiques | `limit_req`, puis une purge des sessions anciennes |
-| **Journal d'erreurs de nginx** : il garde l'adresse IP et l'heure des requêtes en erreur, car nginx ne permet pas de changer son format. Le journal d'accès ne note plus l'adresse IP (#249) | Un administrateur de la VM pourrait encore rapprocher une session d'une adresse IP, mais seulement pour un visiteur qui a rencontré une erreur | Arrondir la date des sessions au jour |
+| **Débit limité par adresse IP seulement** (#252) | Une attaque menée depuis de nombreuses adresses peut encore saturer la VM ; à l'inverse, un très grand groupe derrière une même adresse pourrait recevoir des refus | Un service de protection placé devant la VM |
+| **Sessions sans purge** : chaque recommandation ajoute une ligne en base (US #129) | La limite de débit (#252) ralentit un script sans l'arrêter : à 10 requêtes par seconde, une seule adresse peut encore ajouter 864 000 lignes par jour, donc remplir le disque et fausser les statistiques | Une purge des sessions anciennes, et une limite plus basse pour les recommandations |
+| **Journal d'erreurs de nginx** : il garde l'adresse IP et l'heure des requêtes en erreur, car nginx ne permet pas de changer son format. Le journal d'accès ne note plus l'adresse IP (#249), et les refus de la limite de débit ne vont pas dans le journal d'erreurs (#252) | Un administrateur de la VM pourrait encore rapprocher une session d'une adresse IP, mais seulement pour un visiteur qui a rencontré une erreur | Arrondir la date des sessions au jour |
 | **Port 22 ouvert à Internet**, et l'utilisateur de déploiement a `sudo` | Une clé d'administration volée donne toute la VM | Voir ci-dessous |
 | **Pas d'alerte sur les failles futures** : `dependency-review` ne regarde que les dépendances ajoutées par une pull request, et les alertes Dependabot sont désactivées | Une faille publiée après la fusion passe inaperçue | Activer les seules alertes Dependabot, sans les pull requests automatiques retirées en #189 |
 | **Actions GitHub fixées par étiquette** (`@v7`) et non par empreinte | Une étiquette déplacée par un attaquant changerait le code exécuté par la CI | Fixer l'empreinte complète du commit |
