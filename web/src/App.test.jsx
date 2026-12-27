@@ -369,6 +369,25 @@ describe('envoi du formulaire', () => {
     expect(boutonEnvoi()).toBeEnabled()
   })
 
+  // #251 : une panne doit donner une phrase claire, jamais « Failed to fetch » ni un
+  // code http. deux cas, car ils echouent autrement : un serveur en erreur repond
+  // quand meme, un reseau coupe fait echouer fetch lui-meme
+  it.each([
+    ['serveur en erreur', () => fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))],
+    ['reseau coupe', () => fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+  ])('dit quoi faire en cas de panne (%s)', async (_cas, preparerPanne) => {
+    const user = userEvent.setup()
+    await afficherRempli(user)
+    // apres afficherRempli : le chargement des usages appelle deja fetch
+    preparerPanne()
+
+    await user.click(boutonEnvoi())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("La recommandation n'a pas pu être calculée")
+    // le bouton redevient utilisable : on peut reessayer
+    expect(boutonEnvoi()).toBeEnabled()
+  })
+
   // #231 : les resultats s'affichent sous le bouton, souvent sous l'ecran : c'est
   // le focus qui y amene l'utilisateur. avec le repli RG-01, un avertissement s'ajoute sous le titre :
   // le focus doit aller au titre quand meme.
@@ -641,6 +660,23 @@ describe('import du rapport DxDiag', () => {
     await coller(user, 'Memory: illisible')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('ne ressemble pas à un rapport DxDiag')
+    expect(champ('ramMb')).toHaveValue('8')
+  })
+
+  // #251 : le rapport n'y est pour rien, il doit donc rester dans la zone : on peut
+  // reessayer sans refaire tout le tutoriel. les champs deja remplis ne bougent pas
+  it.each([
+    ['serveur en erreur', () => fetch.mockResolvedValueOnce(Response.json({}, { status: 500 }))],
+    ['reseau coupe', () => fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+  ])("dit quoi faire en cas de panne et n'efface rien (%s)", async (_cas, preparerPanne) => {
+    const user = userEvent.setup()
+    await afficherRempli(user)
+    preparerPanne()
+
+    await coller(user, 'Memory: 32768MB RAM')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Le rapport n'a pas pu être lu.")
+    expect(zone()).toHaveValue('Memory: 32768MB RAM')
     expect(champ('ramMb')).toHaveValue('8')
   })
 

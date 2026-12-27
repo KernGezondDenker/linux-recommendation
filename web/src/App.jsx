@@ -38,6 +38,12 @@ const NIVEAUX = [
 // non, « ou trouver cette valeur » n'aurait pas de sens. \u00A0 = espace insecable
 const QUESTION_CASE = 'Comment le savoir\u00A0?'
 
+// le message d'une panne : service en erreur, reseau coupe ou reponse illisible
+// (#251). le visiteur ne peut pas la reparer : on lui dit seulement quoi faire
+const PANNE =
+  "La recommandation n'a pas pu être calculée. " +
+  'Vérifiez votre connexion internet, puis réessayez dans une minute.'
+
 export default function App() {
 
   // UN seul objet d'etat pour tout le formulaire. ses cles portent les
@@ -203,9 +209,13 @@ export default function App() {
         body: JSON.stringify(corps),
       })
 
-      // trois cas distincts, trois messages distincts. les confondre
-      // reviendrait a dire "ca ne marche pas" sans dire ou chercher
-      if (r.status === 400) throw new Error('Une valeur saisie est hors bornes.')
+      // 400 : une valeur refusee, que le visiteur peut corriger. return et non
+      // throw : le catch est reserve aux pannes. finally s'execute quand meme
+      if (r.status === 400) {
+        setErreur('Une valeur saisie est hors bornes.')
+        return
+      }
+      // ce texte ne va que dans la console, jamais a l'ecran
       if (!r.ok) throw new Error(`Le service a repondu ${r.status}.`)
 
       // la reponse est un objet { fallbackApplied, results }. results compte
@@ -213,10 +223,12 @@ export default function App() {
       setResultats(await r.json())
 
     } catch (err) {
-      // on arrive aussi ici si le reseau tombe ou si CORS bloque
-      setErreur(err.message)
+      // on arrive aussi ici si le reseau tombe ou si CORS bloque. jamais err.message
+      // a l'ecran : ce serait un code http ou le texte anglais du navigateur
+      console.error('envoi du formulaire', err)
+      setErreur(PANNE)
     } finally {
-      setChargement(false)      // execute dans les deux cas
+      setChargement(false)
     }
   }
 
