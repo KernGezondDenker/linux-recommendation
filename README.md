@@ -374,7 +374,7 @@ la branche `main`, avec :
 |---|---|---|
 | `VM_SSH_KEY` | secret | contenu complet de la clé privée `ci-linuxreco` |
 | `VM_HOST` | variable | adresse IP de la VM |
-| `VM_USER` | variable | utilisateur propriétaire de la pile |
+| `VM_USER` | secret| utilisateur propriétaire de la pile |
 | `VM_KNOWN_HOSTS` | variable | la ligne relevée ci-dessus |
 
 Une fois le secret enregistré, supprimer la clé privée du poste.

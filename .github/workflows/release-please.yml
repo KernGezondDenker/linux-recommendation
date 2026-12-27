@@ -99,7 +99,7 @@ jobs:
     permissions:
       contents: read
     env:
-      CIBLE: ${{ vars.VM_USER }}@${{ vars.VM_HOST }}
+      CIBLE: ${{ secrets.VM_USER }}@${{ vars.VM_HOST }}
     steps:
       - name: Préparer la connexion SSH
         env:
