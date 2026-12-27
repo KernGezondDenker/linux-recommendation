@@ -1,0 +1,47 @@
+// l'adresse du depot, ecrite une seule fois : deux liens en dependent
+const DEPOT = 'https://github.com/KernGezondDenker/linux-recommendation'
+
+// licences.txt est dans public/, que Vite copie a la racine du site : son adresse
+// commence donc par / et ne cite pas public
+const LIENS = [
+  { texte: 'Code source, licence MIT', adresse: DEPOT },
+  { texte: 'Licences des composants', adresse: '/licences.txt' },
+  { texte: 'Signaler un problème', adresse: DEPOT + '/issues' },
+]
+
+/**
+ * Le bas de page : la nature du projet, ses limites et les liens utiles.
+ *
+ * Hors de <main>, sa balise devient le repere « informations » de la page : un
+ * lecteur d'ecran l'annonce et permet d'y sauter directement (NF-04).
+ */
+export default function BasDePage() {
+  return (
+    <footer className="bas-de-page">
+      <div className="bas-de-page-contenu">
+        <p>Projet de Bachelor en informatique, gratuit et sans but commercial.</p>
+        <p>
+          Recommandations données à titre indicatif&nbsp;: sauvegardez vos fichiers
+          avant d'installer Linux.
+        </p>
+        {/* la mention de la marque est demandee par la Linux Foundation, meme pour
+            un simple usage du mot */}
+        <p>
+          Site indépendant, sans lien avec les distributions citées. Linux® est une marque
+          déposée de Linus Torvalds aux États-Unis et dans d'autres pays.
+        </p>
+        <ul>
+          {/* nouvel onglet, sinon le visiteur perdrait ses reponses, et on le previent.
+              meme choix que le lien officiel de FicheDistribution */}
+          {LIENS.map(lien => (
+            <li key={lien.adresse}>
+              <a href={lien.adresse} target="_blank" rel="noopener noreferrer">
+                {lien.texte} (nouvel onglet)
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  )
+}

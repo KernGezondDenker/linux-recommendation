@@ -1,7 +1,7 @@
 Composants d'autres auteurs utilises par LinuxRecommendation
 ============================================================
 
-Icone « linux » de ProIcons 4.13.7, dans le bandeau et dans l'icone d'onglet
+Icone "linux" de ProIcons 4.13.7, dans le bandeau et dans l'icone d'onglet
 https://github.com/ProCode-Software/proicons
 
 MIT License
