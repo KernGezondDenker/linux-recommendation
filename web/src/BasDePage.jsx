@@ -28,6 +28,14 @@ export default function BasDePage() {
           Recommandations données à titre indicatif&nbsp;: sauvegardez vos fichiers
           avant d'installer Linux.
         </p>
+        {/* RG-05 : ni la base ni les journaux d'acces ne gardent l'adresse IP. seul le journal
+            d'erreurs de nginx la note, et nginx ne permet pas de l'en retirer. ne pas
+            ecrire « aucune donnee personnelle » (docs/securite.md) */}
+        <p>
+          Vos réponses sont enregistrées pour des statistiques, sans nom, compte, cookie ni
+          adresse IP. En cas d'erreur technique, le serveur peut noter votre adresse IP dans
+          son journal.
+        </p>
         {/* la mention de la marque est demandee par la Linux Foundation, meme pour
             un simple usage du mot */}
         <p>

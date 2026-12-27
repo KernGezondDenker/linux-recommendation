@@ -232,6 +232,7 @@ export default function App() {
   return (
     <>
       <Bandeau />
+
       <main>
         <form onSubmit={envoyer} noValidate>
         <fieldset>

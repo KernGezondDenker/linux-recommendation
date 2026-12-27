@@ -460,6 +460,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   border-radius: 10px;
   font-weight: 600;
 }
+
 /* #248 : le bas de page. il reprend les couleurs du bandeau, pour encadrer la page.
    --sur-accent sur --accent : 7,8:1 de contraste (4,5:1 exige) */
 .bas-de-page { background: var(--accent); color: var(--sur-accent); font-size: .9rem; }

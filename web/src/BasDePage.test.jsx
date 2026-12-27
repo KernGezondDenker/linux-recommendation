@@ -35,4 +35,14 @@ describe('bas de page', () => {
     render(<BasDePage />)
     expect(screen.getByText(/Linux® est une marque déposée de Linus Torvalds/)).toBeInTheDocument()
   })
+
+  // RG-05 : le visiteur sait ce qui est garde. la deuxieme phrase doit rester : le
+  // journal d'erreurs de nginx note encore l'adresse IP
+  it('explique ce que le site garde des visiteurs', () => {
+    render(<BasDePage />)
+    const phrase = screen.getByText(/Vos réponses sont enregistrées/)
+    expect(phrase).toHaveTextContent('sans nom, compte, cookie ni adresse IP')
+    expect(phrase).toHaveTextContent('le serveur peut noter votre adresse IP')
+  })
+
 })
