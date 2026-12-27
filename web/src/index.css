@@ -460,3 +460,24 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   border-radius: 10px;
   font-weight: 600;
 }
+
+/* #248 : le bas de page. il reprend les couleurs du bandeau, pour encadrer la page.
+   --sur-accent sur --accent : 7,8:1 de contraste (4,5:1 exige) */
+.bas-de-page { background: var(--accent); color: var(--sur-accent); font-size: .9rem; }
+/* la meme largeur que main et que le bandeau, pour que tout s'aligne */
+.bas-de-page-contenu { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem; }
+.bas-de-page p { margin: 0 0 .5rem; }
+/* les liens cote a cote, et a la ligne quand la place manque */
+.bas-de-page ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* le bleu par defaut d'un lien serait illisible ici : 1,2:1. le soulignement reste, il
+   montre qu'on peut cliquer. le padding donne 28 px de haut, 24 exiges (WCAG 2.5.8) */
+.bas-de-page a { display: inline-block; padding: .2rem 0; color: var(--sur-accent); }
+/* le contour du focus est de la couleur --accent, donc invisible sur ce fond (NF-04) */
+.bas-de-page a:focus-visible { outline-color: var(--sur-accent); }

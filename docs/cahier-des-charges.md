@@ -46,6 +46,7 @@
 | 2.35 | Trois notes de CachyOS corrigées par la migration V12 (US #214) : difficulté 4, `GAMING` 4, `EDUCATION` 3 ; exemple chiffré et analyse de sensibilité recalculés (§2.3), catalogue (§6.3) |
 | 2.36 | Bandeau illustré et icône d'onglet (US #229) : composant tiers et licence (§5.5) |
 | 2.37 | Nom de domaine Duck DNS (§9.3) ; absence de HTTPS précisée (§4.1, §7.3) |
+| 2.38 | Bas de page (US #229) : auteurs, avertissement, données enregistrées, marque Linux et liens utiles (§5.5) |
 
 
 **Documents associés**
@@ -567,6 +568,8 @@ Les données de référence — distributions, cas d'usage, applications — son
 **MIT.** Licence permissive, courte et largement comprise, elle autorise la réutilisation du code à des fins pédagogiques ou personnelles tout en préservant l'attribution. Une licence copyleft telle que la GPL-3.0 aurait imposé aux réutilisateurs de publier leurs propres travaux dérivés sous la même licence — une contrainte sans objet pour un projet dont la finalité est l'apprentissage et le partage.
 
 **Composant tiers.** L'icône du manchot, dans le bandeau et l'onglet, vient de ProIcons, aussi sous licence MIT. Son copyright et le texte de sa licence sont publiés avec le site (`web/public/licences.txt`).
+
+**Bas de page.** Le site affiche ses auteurs, le lien vers le code source et les licences, et la mention de la marque Linux demandée par la Linux Foundation. Il dit aussi ce qui est enregistré : les réponses, sans nom, compte, cookie ni adresse IP (RG-05), et le fait que le journal d'erreurs du serveur peut contenir une adresse IP.
 
 ---
 

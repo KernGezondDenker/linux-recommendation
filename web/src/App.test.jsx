@@ -52,6 +52,14 @@ describe('affichage du formulaire', () => {
     expect(screen.getByRole('main')).not.toContainElement(titre)
   })
 
+  // place dans main, <footer> perdrait son role de bas de page. getByRole ne suffit
+  // pas a le voir : jsdom lui laisse ce role partout, contrairement a un navigateur
+  it('affiche le bas de page hors du contenu principal', async () => {
+    await afficher()
+    const basDePage = screen.getByRole('contentinfo')
+    expect(screen.getByRole('main')).not.toContainElement(basDePage)
+  })
+
   // getByLabelText ne trouve un champ que si son etiquette lui est reliee : le
   // test protege aussi le lecteur d'ecran. le libelle vient de CHAMPS, pour
   // qu'une simple reformulation ne casse pas le test
