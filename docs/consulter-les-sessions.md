@@ -124,5 +124,5 @@ Exemple du deuxième tableau, raccourci, avec des sessions inventées :
   Chaque fichier commence donc par interdire toute écriture à sa
   connexion. Un compte limité à la lecture serait plus sûr.
 - **L'export ne se publie pas.** Il ne contient aucune donnée nominative,
-  mais ses dates, à la seconde près, pourraient être rapprochées des
-  journaux de nginx (`docs/securite.md`).
+  mais ses dates, à la seconde près, pourraient être rapprochées du
+  journal d'erreurs de nginx, qui garde l'adresse IP (`docs/securite.md`).
