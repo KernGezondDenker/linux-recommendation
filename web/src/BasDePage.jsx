@@ -34,6 +34,8 @@ export default function BasDePage() {
           Site indépendant, sans lien avec les distributions citées. Linux® est une marque
           déposée de Linus Torvalds aux États-Unis et dans d'autres pays.
         </p>
+        {/* dit une seule fois pour les trois liens, plutot que repete dans chacun */}
+        <p>Ces liens s'ouvrent dans un nouvel onglet&nbsp;:</p>
         <ul>
           {/* nouvel onglet, sinon le visiteur perdrait ses reponses.
               meme choix que le lien officiel de FicheDistribution */}
