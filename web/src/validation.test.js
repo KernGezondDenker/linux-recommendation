@@ -8,6 +8,7 @@ import { CHAMPS, erreursDuFormulaire, messageErreur, versApi, versSaisie } from 
 // configuration du formulaire. la recherche se fait par 'nom', la cle envoyee au
 // serveur, et non par 'libelle', un texte qui peut etre reformule
 const RAM = CHAMPS.find(c => c.nom === 'ramMb')
+const FREQUENCE = CHAMPS.find(c => c.nom === 'cpuMhz')
 const COEURS = CHAMPS.find(c => c.nom === 'cpuCores')
 
 describe('messageErreur', () => {
@@ -48,6 +49,22 @@ describe('messageErreur', () => {
   // par une espace fine insecable, impossible a distinguer a l'oeil d'une espace
   it.each(['0,124', '1024,001'])('refuse %s, juste hors des bornes', brut => {
     expect(messageErreur(RAM, brut)).toMatch(/entre 0,125 et/)
+  })
+
+  // trop pres de la borne pour survivre a l'arrondi de versApi : 0,1249 Go
+  // donne 128 Mo et 1024,0001 Go donne 1048576 Mo, deux valeurs valides (#247)
+  it.each(['0,1249', '1024,0001'])('refuse %s, que l\'arrondi ramenerait sur la borne', brut => {
+    expect(messageErreur(RAM, brut)).toMatch(/entre 0,125 et/)
+  })
+
+  // 0,21 : la virgule mal placee de 2,1. il ecartait des distributions a tort (#247)
+  it.each(['0,0005', '0,21', '0,4999', '100,0001'])('refuse une frequence de %s GHz', brut => {
+    expect(messageErreur(FREQUENCE, brut)).toBe('Saisissez une valeur entre 0,5 et 100.')
+  })
+
+  // 0,8 : une vitesse de base sous 1 GHz existe, elle ne doit pas bloquer
+  it.each(['0,5', '0,8', '100'])('accepte une frequence de %s GHz', brut => {
+    expect(messageErreur(FREQUENCE, brut)).toBeNull()
   })
 })
 
@@ -93,6 +110,13 @@ describe('erreursDuFormulaire', () => {
 // un exemple refuse par le formulaire induirait en erreur (#237)
 it.each(CHAMPS)('donne un exemple valide pour $nom', champ => {
   expect(messageErreur(champ, champ.exemple)).toBeNull()
+})
+
+// un pc de 8 Go affiche 7,8 : sans la consigne, il perd Bazzite, qui en
+// demande 8 (#247)
+it("demande d'arrondir la memoire au nombre entier superieur", () => {
+  expect(RAM.aide).toContain('Arrondissez au nombre entier supérieur.')
+  expect(RAM.aide).toContain('15,8 Go = 16.')
 })
 
 describe('versApi', () => {

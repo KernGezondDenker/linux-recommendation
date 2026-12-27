@@ -6,9 +6,12 @@
 // garantie (cahier §7.2) ; celle-ci est un confort pour l'utilisateur
 
 // les quatre champs numeriques, decrits une fois au lieu d'etre recopies
-// quatre fois. 'min' et 'max' reprennent EXACTEMENT les @Min/@Max du
-// record Request cote java : si les deux listes divergent, le navigateur
-// laisse passer une valeur que le serveur refusera par un 400
+// quatre fois. 'min' et 'max' reprennent les @Min/@Max du record Request
+// cote java : plus larges, le navigateur laisserait passer une valeur que le
+// serveur refuserait par un 400.
+// seule exception, le minimum de cpuMhz, plus strict ici : le serveur accepte
+// 1 MHz, mais 0,21 GHz est surtout une faute de frappe pour 2,1. 500 et non
+// 1000 : des portables recents ont une vitesse de base sous 1 GHz (#247)
 //
 // 'nom' est la cle envoyee au serveur : ne pas y toucher. 'libelle' n'est que
 // du texte affiche. « Stockage » et non « Stockage disponible » : on demande
@@ -25,10 +28,13 @@
 // (#236). 1 = meme unite des deux cotes. l'API garde les Mo et les MHz
 export const CHAMPS = [
   {
-    nom: 'ramMb', libelle: 'Mémoire vive (Go)', min: 128, max: 1048576, facteur: 1024, exemple: '15,8',
+    nom: 'ramMb', libelle: 'Mémoire vive (Go)', min: 128, max: 1048576, facteur: 1024, exemple: '16',
+    // windows retire du total la memoire reservee au materiel : un pc de 8 Go
+    // affiche 7,8 et perdrait les distributions qui en demandent 8 (#247)
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Mémoire. ' +
           'Le total est affiché en haut à droite, en Go. ' +
-          'Exemple\u00A0: 15,8 Go = 15,8.',
+          'Arrondissez au nombre entier supérieur. ' +
+          'Exemple\u00A0: 15,8 Go = 16.',
   },
   {
     nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576, facteur: 1, exemple: '475',
@@ -39,7 +45,7 @@ export const CHAMPS = [
           "S'il est en To, écrivez 1000.",
   },
   {
-    nom: 'cpuMhz', libelle: 'Fréquence du processeur (GHz)', min: 1, max: 100000, facteur: 1000, exemple: '2,10',
+    nom: 'cpuMhz', libelle: 'Fréquence du processeur (GHz)', min: 500, max: 100000, facteur: 1000, exemple: '2,10',
     aide: 'Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), puis Performances > Processeur. ' +
           'Sous le graphique, lisez la ligne «\u00A0Vitesse de base\u00A0», en GHz. ' +
           'Exemple\u00A0: 2,10 GHz = 2,10.',
@@ -66,10 +72,13 @@ export const AIDES_CASES = {
     'cochez seulement si elle se termine par «\u00A032 bits, processeur x86\u00A0».',
 }
 
+// la virgule et le point sont acceptes : Windows en francais affiche « 15,8 ».
+// un texte illisible donne NaN
+const lireNombre = brut => Number(brut.replace(',', '.'))
+
 /**
  * Convertit le texte saisi vers l'unite attendue par l'API (#236).
  *
- * La virgule et le point sont acceptes : Windows en francais affiche « 15,8 ».
  * Un texte illisible donne NaN, que messageErreur sait deja refuser.
  *
  * @param {{facteur: number}} champ une entree de CHAMPS
@@ -77,7 +86,7 @@ export const AIDES_CASES = {
  * @returns {number}
  */
 export function versApi(champ, brut) {
-  const nombre = Number(brut.replace(',', '.'))
+  const nombre = lireNombre(brut)
 
   // pas d'arrondi sans conversion : 2.5 coeurs deviendrait 3 sans prevenir,
   // au lieu d'etre refuse
@@ -120,18 +129,22 @@ export function messageErreur(champ, brut) {
   // trim : des espaces seuls valent 0 aussi
   if (brut.trim() === '') return 'Ce champ est obligatoire.'
 
-  // les bornes sont dans l'unite de l'API : on compare apres conversion (#236)
-  const valeur = versApi(champ, brut)
+  // la saisie telle quelle, et non versApi : son arrondi ferait passer
+  // 0,1249 Go pour 128 Mo, donc pour une valeur valide (#247)
+  const valeur = lireNombre(brut)
 
   // « 16 Go » ou « 1 024 » : le message sur les entiers serait trompeur
   if (Number.isNaN(valeur)) return 'Saisissez seulement un nombre, sans espace ni unité.'
 
-  // ne concerne que les champs sans conversion : versApi arrondit les autres
-  if (!Number.isInteger(valeur)) return 'Saisissez un nombre entier, sans virgule.'
+  // ne concerne que les champs sans conversion : les autres acceptent les decimales
+  if (champ.facteur === 1 && !Number.isInteger(valeur)) return 'Saisissez un nombre entier, sans virgule.'
 
-  // bornes INCLUSES, comme @Min/@Max cote serveur. affichees dans l'unite du champ
-  if (valeur < champ.min || valeur > champ.max)
-    return `Saisissez une valeur entre ${fmt(champ.min / champ.facteur)} et ${fmt(champ.max / champ.facteur)}.`
+  // les bornes de CHAMPS sont dans l'unite de l'API : on les ramene a celle de
+  // la saisie. bornes INCLUSES, comme @Min/@Max cote serveur
+  const min = champ.min / champ.facteur
+  const max = champ.max / champ.facteur
+  if (valeur < min || valeur > max)
+    return `Saisissez une valeur entre ${fmt(min)} et ${fmt(max)}.`
 
   return null
 }
