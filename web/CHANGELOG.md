@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.11.0...web-v0.12.0) (2026-12-27)
+
+
+### Features
+
+* **web:** ajouter un bas de page ([#248](https://github.com/KernGezondDenker/linux-recommendation/issues/248)) ([#161](https://github.com/KernGezondDenker/linux-recommendation/issues/161)) ([a695832](https://github.com/KernGezondDenker/linux-recommendation/commit/a695832d50e150ee4ced9308d346dd2901b34566))
+* **web:** limiter le debit des requetes ([#252](https://github.com/KernGezondDenker/linux-recommendation/issues/252)) ([#167](https://github.com/KernGezondDenker/linux-recommendation/issues/167)) ([670e273](https://github.com/KernGezondDenker/linux-recommendation/commit/670e27350c28aff34a9d894b25d89eea5cbf6ae7))
+
+
+### Bug Fixes
+
+* **web:** donner la meme taille a toutes les cases ([#250](https://github.com/KernGezondDenker/linux-recommendation/issues/250)) ([#165](https://github.com/KernGezondDenker/linux-recommendation/issues/165)) ([c43ca0a](https://github.com/KernGezondDenker/linux-recommendation/commit/c43ca0aa90578886334b49dc9e816447d460f555))
+* **web:** fiabiliser la saisie du materiel ([#247](https://github.com/KernGezondDenker/linux-recommendation/issues/247)) ([#160](https://github.com/KernGezondDenker/linux-recommendation/issues/160)) ([3569f7f](https://github.com/KernGezondDenker/linux-recommendation/commit/3569f7f6be3f1121b65dc99a842373efef129482))
+* **web:** rendre les messages d'erreur lisibles ([#251](https://github.com/KernGezondDenker/linux-recommendation/issues/251)) ([#166](https://github.com/KernGezondDenker/linux-recommendation/issues/166)) ([7a17f75](https://github.com/KernGezondDenker/linux-recommendation/commit/7a17f750703f33c846becf3355ea98cb06a7ea3d))
+* **web:** retirer l'adresse IP du journal d'acces ([#249](https://github.com/KernGezondDenker/linux-recommendation/issues/249)) ([#163](https://github.com/KernGezondDenker/linux-recommendation/issues/163)) ([95b3fb2](https://github.com/KernGezondDenker/linux-recommendation/commit/95b3fb23e96aa3fa68d27163a0e6bb7adc754cf3))
+
 ## [0.11.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.10.0...web-v0.11.0) (2026-12-26)
 
 
