@@ -5,6 +5,12 @@ const NON_RECONNU =
   "Ce texte ne ressemble pas à un rapport DxDiag. Copiez tout le contenu du fichier enregistré par DxDiag, " +
   'ou remplissez les champs vous-même.'
 
+// le message d'une panne (#251) : distinct de NON_RECONNU, car le rapport n'y est
+// pour rien. remplir les champs a la main reste toujours possible
+const PANNE =
+  "Le rapport n'a pas pu être lu. Vérifiez votre connexion internet et réessayez dans une minute, " +
+  'ou remplissez les champs vous-même.'
+
 /**
  * La zone ou coller son rapport DxDiag (us #78, tache #82).
  *
@@ -46,8 +52,14 @@ export default function ImportDxDiag({ api, onValeurs }) {
         headers: { 'Content-Type': 'text/plain' },
         body: rapport,
       })
-      // 422 : des etiquettes connues, mais aucune valeur lisible
-      if (r.status === 422) throw new Error(NON_RECONNU)
+
+      // 422 : des etiquettes connues, mais aucune valeur lisible. return et non
+      // throw : le catch est reserve aux pannes (voir envoyer dans App)
+      if (r.status === 422) {
+        setErreur(NON_RECONNU)
+        return
+      }
+      // ce texte ne va que dans la console, jamais a l'ecran
       if (!r.ok) throw new Error(`Le service a repondu ${r.status}.`)
 
       const materiel = await r.json()
@@ -57,8 +69,10 @@ export default function ImportDxDiag({ api, onValeurs }) {
       // le rapport a servi, on ne le garde nulle part, pas meme a l'ecran (RG-04)
       setTexte('')
     } catch (err) {
-      // on arrive aussi ici si le reseau tombe
-      setErreur(err.message)
+      // on arrive aussi ici si le reseau tombe. jamais err.message a l'ecran : ce
+      // serait un code http ou le texte anglais du navigateur
+      console.error('lecture du rapport DxDiag', err)
+      setErreur(PANNE)
     } finally {
       setChargement(false)
     }

@@ -182,9 +182,9 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .bilan p + p { margin-top: .5rem; }
 
 .cases label { display: flex; align-items: center; gap: .55rem; margin-bottom: .55rem; }
-/* #250 : la meme taille pour toutes les cases. sans flex: none, un texte sur
-   deux lignes ecrase la case sur iPhone. chrome ne montre pas ce defaut : le
-   verifier sur un vrai telephone */
+/* #250 : la meme taille pour toutes les cases. sans flex: none, la case
+   retrecit quand son texte passe sur deux lignes : sur iPhone, elle ne
+   faisait plus que 8 px */
 .cases input {
   flex: none;
   width: 1.1rem;
