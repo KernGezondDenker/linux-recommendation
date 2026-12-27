@@ -19,11 +19,17 @@ const ETIQUETTES = ['Operating System', 'Processor', 'Memory', 'Card name', 'Dri
  * - le nom du PC et le reste du rapport ne quittent pas le navigateur
  *   (RG-04, RG-05). le site est servi en http : ils circuleraient en clair.
  *
+ * Les espaces insecables, qu'un copier-coller peut ajouter, deviennent des
+ * espaces simples : sinon « Operating System » n'est pas reconnu ici, et le
+ * serveur ne lit pas la valeur de « Memory: 8192MB RAM » (#247).
+ *
  * @param {string} texte le rapport colle
  * @returns {string} les lignes utiles, ou '' si aucune n'est reconnue
  */
 export function reduireRapport(texte) {
   return texte
+    // \u00A0 = espace insecable, \u202F = espace fine insecable
+    .replace(/[\u00A0\u202F]/g, ' ')
     .split(/\r?\n/)
     .filter(ligne => {
       const deuxPoints = ligne.indexOf(':')

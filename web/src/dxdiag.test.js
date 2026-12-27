@@ -37,6 +37,16 @@ describe('reduireRapport', () => {
     expect(reduireRapport(long)).toBe(reduireRapport(RAPPORT))
   })
 
+  // un copier-coller peut remplacer les espaces par des insecables (#247).
+  // toBe : l'etiquette ET la valeur doivent repartir avec des espaces simples,
+  // car le serveur ne lit pas « Memory: 8192MB » apres une espace insecable
+  it.each([
+    ['insecables', '\u00A0'],
+    ['fines insecables', '\u202F'],
+  ])('lit un rapport aux espaces %s', (_, espace) => {
+    expect(reduireRapport(RAPPORT.replaceAll(' ', espace))).toBe(reduireRapport(RAPPORT))
+  })
+
   it.each(['', 'bonjour', ': rien', 'Machine name: PC'])('renvoie un texte vide pour « %s »', texte => {
     expect(reduireRapport(texte)).toBe('')
   })
