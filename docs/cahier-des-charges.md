@@ -47,6 +47,7 @@
 | 2.36 | Bandeau illustré et icône d'onglet (US #229) : composant tiers et licence (§5.5) |
 | 2.37 | Nom de domaine Duck DNS (§9.3) ; absence de HTTPS précisée (§4.1, §7.3) |
 | 2.38 | Bas de page (US #229) : auteurs, avertissement, données enregistrées, marque Linux et liens utiles (§5.5) |
+| 2.39 | Débit des requêtes limité par adresse IP dans nginx (US #145, #252) : réglage et limites (§7.3) |
 
 
 **Documents associés**
@@ -704,7 +705,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. Aucune limitation de débit n'est implémentée ; en cas d'exposition publique prolongée, un limiteur de requêtes constituerait la première amélioration à apporter. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. nginx limite chaque adresse IP à 10 requêtes par seconde vers l'API, avec une réserve de 100, puis répond 429 : cela ralentit un script, mais n'arrête pas une attaque menée depuis de nombreuses adresses. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
