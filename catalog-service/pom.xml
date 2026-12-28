@@ -18,6 +18,16 @@
     <name>catalog-service</name>
     <description>Catalogue des distributions et du materiel</description>
 
+    <!-- Licence du projet (fichier LICENSE a la racine du depot).
+         Sans ce bloc, Maven herite de la licence du parent Spring Boot
+         et annonce Apache 2.0 a la place de MIT. -->
+    <licenses>
+        <license>
+            <name>MIT</name>
+            <url>https://opensource.org/license/mit</url>
+        </license>
+    </licenses>
+
     <properties>
         <java.version>21</java.version>
         <archunit.version>1.5.1</archunit.version>
