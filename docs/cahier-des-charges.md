@@ -48,6 +48,7 @@
 | 2.37 | Nom de domaine Duck DNS (§9.3) ; absence de HTTPS précisée (§4.1, §7.3) |
 | 2.38 | Bas de page (US #229) : auteurs, avertissement, données enregistrées, marque Linux et liens utiles (§5.5) |
 | 2.39 | Débit des requêtes limité par adresse IP dans nginx (US #145, #252) : réglage et limites (§7.3) |
+| 2.40 | Bas de page réparti en trois colonnes (US #229, #254) (§5.5) |
 
 
 **Documents associés**
@@ -570,7 +571,7 @@ Les données de référence — distributions, cas d'usage, applications — son
 
 **Composant tiers.** L'icône du manchot, dans le bandeau et l'onglet, vient de ProIcons, aussi sous licence MIT. Son copyright et le texte de sa licence sont publiés avec le site (`web/public/licences.txt`).
 
-**Bas de page.** Le site affiche ses auteurs, le lien vers le code source et les licences, et la mention de la marque Linux demandée par la Linux Foundation. Il dit aussi ce qui est enregistré : les réponses, sans nom, compte, cookie ni adresse IP (RG-05), et le fait que le journal d'erreurs du serveur peut contenir une adresse IP.
+**Bas de page.** Le site affiche ses auteurs, le lien vers le code source et les licences, et la mention de la marque Linux demandée par la Linux Foundation. Il dit aussi ce qui est enregistré : les réponses, sans nom, compte, cookie ni adresse IP (RG-05), et le fait que le journal d'erreurs du serveur peut contenir une adresse IP. Ces informations sont réparties en trois colonnes titrées (Le projet, Vos données, Liens), empilées sous 760 px de large.
 
 ---
 
