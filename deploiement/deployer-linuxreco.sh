@@ -54,3 +54,23 @@ sed -i "s/^${variable}=.*/${variable}=${version}/" .env
 # Seul le service publie est recree ; les autres conteneurs et le volume
 # mysql-data ne sont pas touches.
 docker compose -f docker-compose.prod.yml up -d "$conteneur"
+
+# "up -d" rend la main avant la fin du demarrage de Spring. Le catalogue
+# met environ 48 secondes a demarrer sur la VM (mesure du 26/12/2026) : on
+# attend jusqu'a deux minutes par route. Passe ce delai, set -e fait
+# echouer le script, donc le job GitHub.
+#
+# Deux routes, car chacune ne prouve que son service :
+#   /actuator/health   : nginx, puis recommendation-service
+#   /api/v1/use-cases  : nginx, puis catalog-service, puis MySQL. Une
+#                        migration en echec empeche le catalogue de
+#                        demarrer, et nginx repond alors 502.
+# Un curl par route : avec deux adresses dans la meme commande, curl ne
+# rend que le resultat de la derniere.
+for route in /actuator/health /api/v1/use-cases; do
+  curl --fail --silent --show-error --output /dev/null \
+    --retry 24 --retry-delay 5 --retry-all-errors \
+    "http://localhost${route}"
+  echo "OK : ${route}"
+done
+echo "$conteneur deploye en version $version"
