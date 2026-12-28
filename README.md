@@ -529,7 +529,7 @@ tenu à jour au §4.3.
 
 | Document | Contenu |
 |---|---|
-| `docs/cahier-des-charges.md` | Périmètre, architecture, choix techniques, sécurité |
+| `docs/cahier-des-charges.md` | Périmètre, architecture, choix techniques, sécurité, plan d'implémentation (§10) |
 | `docs/note-technique-algorithme-et-base.md` | Conception initiale (octobre), conservée à titre historique |
 | `docs/grille-de-codage.md` | Critères d'attribution des notes du catalogue |
 | `docs/registre-des-attributions.md` | Chaque note du catalogue, son fait observé et sa source |
