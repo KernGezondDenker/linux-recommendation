@@ -18,6 +18,7 @@ const LIENS = [
 export default function BasDePage() {
   return (
     <footer className="bas-de-page">
+      <div className="bas-de-page-contenu">
         <div className="colonnes">
           <div>
             <h2>Le projet</h2>
@@ -68,6 +69,7 @@ export default function BasDePage() {
           Site indépendant, sans lien avec les distributions citées. Linux® est une marque
           déposée de Linus Torvalds aux États-Unis et dans d'autres pays.
         </p>
+      </div>
     </footer>
   )
 }
