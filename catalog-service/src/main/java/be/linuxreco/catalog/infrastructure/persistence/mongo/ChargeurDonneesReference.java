@@ -17,8 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 // mysql, cette classe remplit mongo. la SOURCE DE VERITE reste les
 // migrations sql. le fichier json reproduit leur etat final (V2 a V13,
 // sauf install_method, que seule la base mysql contient)
-// et doit etre mis a jour a chaque nouvelle migration de donnees. le
-// test d'integration de T140 verifie que les deux concordent.
+// et doit etre mis a jour a chaque nouvelle migration de donnees.
+// DonneesDeReferenceConcordanceTest verifie que les deux concordent.
 //
 // strategie : saveAll avec des identifiants fixes. spring data fait un
 // REMPLACEMENT quand le document existe deja, une insertion sinon. le

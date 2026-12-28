@@ -42,7 +42,7 @@ public class MongoDistributionRepositoryAdapter implements DistributionRepositor
     // meme mecanique que cote jpa : spring data rend un
     // Optional<DistributionDocument>, le port exige un
     // Optional<Distribution>. .map() traduit sans if, et un Optional
-    // vide traverse tel quel jusqu'au controleur, qui en fera un 404
+    // vide reste vide : c'est a l'appelant de decider quoi en faire
     @Override
     public Optional<Distribution> findById(Long id) {
         return repository.findById(id).map(DocumentMapper::toDomain);

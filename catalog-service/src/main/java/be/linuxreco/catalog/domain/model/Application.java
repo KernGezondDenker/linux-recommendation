@@ -22,8 +22,8 @@ public record Application(
         String category,
 
         // remplace l'ancien booleen available_on_linux, qui supposait
-        // que linux soit un systeme unique. c'est la remarque du prof
-        // avec son exemple du pilote de camera
+        // que linux soit un systeme unique : un pilote de camera peut
+        // exister pour une distribution et manquer sur une autre
         Availability linuxAvailability
 
 ) {
