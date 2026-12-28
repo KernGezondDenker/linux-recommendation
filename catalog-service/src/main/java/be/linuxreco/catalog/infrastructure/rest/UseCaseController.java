@@ -33,9 +33,9 @@ public class UseCaseController {
     // la forme JSON renvoyee, distincte de l'objet du domaine.
     //
     // le domaine porte TROIS champs, le contrat n'en expose que DEUX :
-    // l'id de la base ne sort pas. un client qui s'y serait accroche
-    // aurait ete lie a notre persistance, et le changement de base
-    // prevu au sprint 7 l'aurait casse.
+    // l'id de la base ne sort pas. un client qui s'y accrocherait
+    // serait lie a notre persistance, et un changement de base
+    // pourrait le casser.
     //
     // 'code' est la cle metier stable, celle que le moteur de scoring
     // cherche dans la matrice des poids ; 'label' est l'affichage, et

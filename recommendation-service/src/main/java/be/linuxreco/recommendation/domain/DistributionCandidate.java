@@ -4,8 +4,8 @@ import java.util.Map;
 
 // une distribution telle que catalog-service la renvoie, vue du moteur.
 //
-// classe séparéee de celle du catalogue : les deux services sont
-// indépendants, chacun aà son propre modele et si le catalogue change la
+// classe séparée de celle du catalogue : les deux services sont
+// indépendants, chacun a son propre modele, et si le catalogue change la
 // forme de sa réponse, on adapte la traduction dans CatalogClient sans
 // toucher a l'algorithme
 public record DistributionCandidate(

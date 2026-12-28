@@ -16,9 +16,8 @@ import jakarta.persistence.Table;
 //
 // les deux classes se ressemblent beaucoup ici, et c'est normal : une
 // table de trois colonnes laisse peu de place a la divergence. la
-// separation ne se justifie pas par ce qu'elle apporte AUJOURD'HUI,
-// mais par ce qu'elle empeche : le jour ou mongo arrive, le domaine
-// n'a pas une ligne a changer.
+// separation se justifie par ce qu'elle empeche : l'adaptateur mongo a
+// ete ajoute sans changer une ligne du domaine.
 @Entity
 @Table(name = "use_case")
 public class UseCaseJpaEntity {

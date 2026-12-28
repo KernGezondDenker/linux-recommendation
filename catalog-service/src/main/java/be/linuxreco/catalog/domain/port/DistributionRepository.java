@@ -17,8 +17,8 @@ import java.util.Optional;
  * et sans spring : le test fournit sa propre implementation.
  *
  * un port doit rester ETROIT. chaque methode ajoutee ici engage tous
- * les adaptateurs qui l'implementent - aujourd'hui l'adaptateur jpa,
- * demain l'adaptateur mongo, et le faux depot du test.
+ * les adaptateurs qui l'implementent : l'adaptateur jpa, l'adaptateur
+ * mongo, et le faux depot du test.
  */
 public interface DistributionRepository {
 

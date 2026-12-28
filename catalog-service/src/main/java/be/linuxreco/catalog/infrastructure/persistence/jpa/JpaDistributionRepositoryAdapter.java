@@ -12,11 +12,11 @@ import org.springframework.stereotype.Repository;
 // L'ADAPTATEUR. le fichier central du critère "base de données
 // changeable sans impact sur l'application".
 //
-// il tient la promesse énoncée par le port, en s'appuyant sur jpa. C'est
-// le seul endroit du service ou mysql existe vraiment.
+// il tient la promesse énoncée par le port, en s'appuyant sur jpa. mysql
+// n'existe que dans ce paquetage, jamais dans le domaine ni l'application.
 //
 // @Profile("mysql") : cette classe n'est instanciée que si le profil
-// actif vaut "mysql". l'adaptateur mongodb portera @Profile("mongo").
+// actif vaut "mysql". l'adaptateur mongodb porte @Profile("mongo").
 // spring choisit l'un ou l'autre au demarrage, selon la variable
 // d'environnement SPRING_PROFILES_ACTIVE définie dans docker-compose.yml.
 //
@@ -24,7 +24,8 @@ import org.springframework.stereotype.Repository;
 //   - du paquetage domain
 //   - du paquetage application
 //   - du controleur rest
-// juste l'ajout d'un paquetage voisin, et un mot a changer dans le yml
+// l'adaptateur mongodb vit dans un paquetage voisin, et la bascule se fait
+// par cette seule variable
 @Repository
 @Profile("mysql")
 public class JpaDistributionRepositoryAdapter implements DistributionRepository {
@@ -67,8 +68,8 @@ public class JpaDistributionRepositoryAdapter implements DistributionRepository 
     // la TRADUCTION entite -> domaine.
     //
     // c'est la piece qui permet aux deux classes de rester separees.
-    // quand on ecrira l'adaptateur mongo, il aura sa propre traduction, et
-    // le domaine n'aura pas bouge d'une ligne.
+    // l'adaptateur mongo a sa propre traduction (DocumentMapper), et le
+    // domaine n'a pas bouge d'une ligne.
     // methode privee ici plutot qu'une classe a part : ca garde la
     // traduction a cote de son seul utilisateur
     private Distribution toDomain(DistributionJpaEntity e, Map<String, Integer> weights) {
