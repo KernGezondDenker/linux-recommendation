@@ -450,6 +450,8 @@ colonne `note` signale les limites connues.
 | 7 | ~~Corriger en base les poids de Fedora Workstation~~ : `GAMING` 3 et `CREATIVE` 3, base corrigée par V8 | §4 |
 | 8 | ~~Recoder la difficulté de CachyOS~~ : 4, comme Debian, base corrigée par V12 | §3 |
 | 9 | ~~Recoder antiX en jeu et en création~~ : 3 et 3 (V11). Lubuntu n'est pas intégrée ; à recoder si elle l'est un jour | §4 |
+| 10 | Consolider la difficulté de Manjaro (2) : hésitation 1-2, aucun fait officiel relevé sur la logithèque et les mises à jour | §3 |
+| 11 | Consolider la difficulté de MX Linux (2) : hésitation 1-2, l'outil de pilotes pose ses questions en mode texte | §3 |
 
 Les sept distributions écartées du catalogue, et leurs motifs, figurent au
 cahier des charges (§6.3).

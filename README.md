@@ -97,7 +97,7 @@ curl -X POST http://localhost:8082/api/v1/recommendations \
 
 `prefersLightweight` est facultatif (`false` par défaut) : coché, il
 ajoute un bonus aux distributions dont la légèreté est une vocation
-annoncée (Xubuntu). Sans ce champ, le classement est le même qu'avant.
+annoncée (Xubuntu et antiX). Sans ce champ, le classement est le même qu'avant.
 
 ### Basculer vers MongoDB
 
@@ -453,11 +453,11 @@ Le rapport JaCoCo est généré par `mvnw test` dans `recommendation-service` :
 | Périmètre | Instructions | Branches |
 |---|---|---|
 | Moteur (`domain`) | 100 % | 100 % |
-| Service complet | 61 % | 90 % |
+| Service complet | 99,3 % | 94,9 % |
 
-Mesuré le 14/11/2026 avec JaCoCo 0.8.16 (38 tests). Le total est plus bas
-car seul le moteur a des tests unitaires : les couches `rest` et `catalog`
-relèvent de tests d'intégration, pas encore écrits.
+Mesuré le 28/12/2026 avec JaCoCo 0.8.16, sur les 216 tests de
+`recommendation-service`. `catalog-service` et `web` ont leurs propres tests,
+sans mesure de couverture : NF-05 ne porte que sur le moteur.
 
 ## Périmètre actuel
 
@@ -492,6 +492,9 @@ tenu à jour au §4.3.
 | `docs/securite.md` | Revue de sécurité : surface d'attaque, preuves des parades, limites |
 | `docs/consulter-les-sessions.md` | Lire les recommandations enregistrées : commandes, lecture du bilan, limites |
 | `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
+| `docs/mesures/nf-01.md` | Mesure du temps de réponse |
+| `docs/mesures/nf-04.md` | Audits d'accessibilité et corrections |
+| `docs/mesures/nf-06.md` | Robustesse du classement quand une note change d'un point |
 | `docs/essais/consigne.md` | Consigne, questions et fiche de notes des essais utilisateurs |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 
