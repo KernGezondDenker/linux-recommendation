@@ -38,10 +38,11 @@ import org.testcontainers.utility.MountableFile;
 @Import(MySqlTestcontainersConfiguration.class)
 class RequetesSessionsTest {
 
-    private static final Instant DANS_LA_PERIODE = Instant.parse("2026-12-25T10:00:00Z");
+    private static final Instant DANS_LA_PERIODE = Instant.parse("2026-12-27T10:00:00Z");
 
-    // pendant la mesure NF-01, donc avant la date @depuis du bilan
-    private static final Instant PENDANT_LA_MESURE = Instant.parse("2026-12-24T00:32:30Z");
+    // une minute avant la date @depuis du bilan : cette session a ete calculee
+    // avec les anciennes notes de cachyos, le bilan ne doit pas la compter
+    private static final Instant AVANT_LA_PERIODE = Instant.parse("2026-12-26T23:24:00Z");
 
     @Autowired
     private MySQLContainer mysql;
@@ -67,11 +68,11 @@ class RequetesSessionsTest {
         enregistrer(DANS_LA_PERIODE, "Linux Mint", 2, Set.of("OFFICE"));
         enregistrer(DANS_LA_PERIODE, "Gentoo", 5, Set.of("DEVELOPMENT"));
         enregistrer(DANS_LA_PERIODE, null, 3, Set.of());
-        enregistrer(PENDANT_LA_MESURE, "CachyOS", 2, Set.of("OFFICE"));
+        enregistrer(AVANT_LA_PERIODE, "CachyOS", 2, Set.of("OFFICE"));
 
         assertThat(jouer("bilan-sessions.sql").lines())
-                // 1. volume : la session de la mesure n'est pas comptee
-                .contains("4\t2026-12-25 10:00:00\t2026-12-25 10:00:00\t1")
+                // 1. volume : la session d'avant la periode n'est pas comptee
+                .contains("4\t2026-12-27 10:00:00\t2026-12-27 10:00:00\t1")
                 // 2. distributions, y compris celles jamais premieres
                 .contains("Linux Mint\t2\t66.7", "Gentoo\t1\t33.3", "CachyOS\t0\t0.0")
                 // 3. usages : une ligne par usage coche
@@ -91,15 +92,15 @@ class RequetesSessionsTest {
     // la ligne entiere : un champ json renomme afficherait NULL
     @Test
     void l_export_donne_une_ligne_complete_par_session() throws Exception {
-        enregistrer(PENDANT_LA_MESURE, "Linux Mint", 2, Set.of("OFFICE", "GAMING"));
+        enregistrer(AVANT_LA_PERIODE, "Linux Mint", 2, Set.of("OFFICE", "GAMING"));
         enregistrer(DANS_LA_PERIODE, null, 3, Set.of());
 
         assertThat(jouer("export-sessions.sql").lines()).containsExactly(
                 "date_utc\tdistribution\tniveau\tusages\tsysteme_leger\tmemoire_mo"
                         + "\tstockage_go\tprocesseur_mhz\tcoeurs\tmachine_32_bits\tcarte_nvidia",
-                "2026-12-24 00:32:30\tLinux Mint\t2\tGAMING OFFICE\ttrue\t8192"
+                "2026-12-26 23:24:00\tLinux Mint\t2\tGAMING OFFICE\ttrue\t8192"
                         + "\t256\t2400\t4\tfalse\ttrue",
-                "2026-12-25 10:00:00\tNULL\t3\tNULL\ttrue\t8192"
+                "2026-12-27 10:00:00\tNULL\t3\tNULL\ttrue\t8192"
                         + "\t256\t2400\t4\tfalse\ttrue");
     }
 
