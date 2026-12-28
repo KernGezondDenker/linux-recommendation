@@ -19,42 +19,56 @@ export default function BasDePage() {
   return (
     <footer className="bas-de-page">
       <div className="bas-de-page-contenu">
-        {/* les noms sont ceux du fichier LICENSE */}
-        <p>
-          Projet de Bachelier en informatique de Mucahit Gursever et Martin Buchet,
-          gratuit et sans but commercial.
+        <div className="colonnes">
+          <div>
+            <h2>Le projet</h2>
+            {/* les noms sont ceux du fichier LICENSE */}
+            <p>
+              Projet de Bachelier en informatique de Mucahit Gursever et Martin Buchet,
+              gratuit et sans but commercial.
+            </p>
+          </div>
+          <div>
+            <h2>Vos données</h2>
+            {/* RG-05 : ni la base ni les journaux d'acces ne gardent l'adresse IP. seul le
+                journal d'erreurs de nginx la note, et nginx ne permet pas de l'en retirer.
+                ne pas ecrire « aucune donnee personnelle » (docs/securite.md) */}
+            <p>
+              Vos réponses sont enregistrées pour des statistiques, sans nom, compte, cookie ni
+              adresse IP. En cas d'erreur technique, le serveur peut noter votre adresse IP dans
+              son journal.
+            </p>
+          </div>
+          <div>
+            <h2>Liens</h2>
+            {/* dit une seule fois pour les trois liens, plutot que repete dans chacun */}
+            <p>Ils s'ouvrent dans un nouvel onglet&nbsp;:</p>
+            <ul>
+              {/* nouvel onglet, sinon le visiteur perdrait ses reponses.
+                  meme choix que le lien officiel de FicheDistribution */}
+              {LIENS.map(lien => (
+                <li key={lien.adresse}>
+                  <a href={lien.adresse} target="_blank" rel="noopener noreferrer">
+                    {lien.texte}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* hors des colonnes : c'est un conseil, pas une rubrique de plus */}
+        <p className="avant-installer">
+          <strong>Avant d'installer Linux&nbsp;:</strong> sauvegardez vos fichiers. Les
+          recommandations sont données à titre indicatif.
         </p>
-        <p>
-          Recommandations données à titre indicatif&nbsp;: sauvegardez vos fichiers
-          avant d'installer Linux.
-        </p>
-        {/* RG-05 : ni la base ni les journaux d'acces ne gardent l'adresse IP. seul le journal
-            d'erreurs de nginx la note, et nginx ne permet pas de l'en retirer. ne pas
-            ecrire « aucune donnee personnelle » (docs/securite.md) */}
-        <p>
-          Vos réponses sont enregistrées pour des statistiques, sans nom, compte, cookie ni
-          adresse IP. En cas d'erreur technique, le serveur peut noter votre adresse IP dans
-          son journal.
-        </p>
+
         {/* la mention de la marque est demandee par la Linux Foundation, meme pour
             un simple usage du mot */}
-        <p>
+        <p className="mentions">
           Site indépendant, sans lien avec les distributions citées. Linux® est une marque
           déposée de Linus Torvalds aux États-Unis et dans d'autres pays.
         </p>
-        {/* dit une seule fois pour les trois liens, plutot que repete dans chacun */}
-        <p>Ces liens s'ouvrent dans un nouvel onglet&nbsp;:</p>
-        <ul>
-          {/* nouvel onglet, sinon le visiteur perdrait ses reponses.
-              meme choix que le lien officiel de FicheDistribution */}
-          {LIENS.map(lien => (
-            <li key={lien.adresse}>
-              <a href={lien.adresse} target="_blank" rel="noopener noreferrer">
-                {lien.texte}
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </footer>
   )
