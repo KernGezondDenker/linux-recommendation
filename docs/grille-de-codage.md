@@ -9,7 +9,7 @@
 
 Les colonnes `difficulty_level` et `weight` contiennent des notes de 1 à 5 qui ne proviennent d'aucune source officielle : aucune distribution ne publie son propre « niveau de difficulté ». Ces valeurs résultent donc d'un **jugement**.
 
-Un jugement n'est pas disqualifiant en soi. Il le devient s'il repose sur une impression. Ce document définit les critères **observables** permettant d'attribuer chaque note, de sorte qu'un tiers reprenant la grille aboutisse aux mêmes valeurs.
+Un jugement n'est pas disqualifiant en soi. Il le devient s'il repose sur une impression. Ce document définit les critères **observables** permettant d'attribuer chaque note, afin qu'un tiers puisse refaire l'attribution et contester une note, dans la limite indiquée au double codage (§5.3).
 
 ---
 
@@ -19,7 +19,7 @@ Un jugement n'est pas disqualifiant en soi. Il le devient s'il repose sur une im
 
 Le score d'usage vaut `(moyenne(weight) − 1) / (5 − 1) × 40`. Cette forme normalisée ramène la note sur l'étendue de l'échelle avant de l'appliquer à l'amplitude visée : une étendue de 1 à 10 produirait des scores rigoureusement identiques, sans qu'aucun coefficient ait à être ajusté.
 
-Ce qui détermine réellement le résultat, ce sont les **rapports entre critères** — l'usage pèse au maximum 40 points, l'écart de compétence 40, les pilotes 25 — et non l'échelle retenue pour exprimer les notes.
+Ce qui détermine réellement le résultat, ce sont les **rapports entre critères** — l'usage pèse au maximum 40 points, l'écart de compétence 40, les pilotes 25, le confort 10 et la légèreté 10 — et non l'échelle retenue pour exprimer les notes.
 
 ### 2.2 Le critère décisif est la fiabilité de l'attribution
 
@@ -69,7 +69,7 @@ Ces cinq entrées constituent le contenu de la table `use_case`. Le `code` est m
 | `GAMING` | Jeux vidéo | Dépend de la politique de pilotes et de l'outillage préinstallé, critères fortement différenciants |
 | `CREATIVE` | Création multimédia (image, photo, vidéo) | Certaines distributions revendiquent explicitement cette cible, ce qui rend la note 5 sourçable |
 | `DEVELOPMENT` | Développement et programmation | Oppose les distributions à versions récentes à celles qui privilégient la stabilité |
-| `EDUCATION` | Usage scolaire et éducatif | Certaines distributions publient une édition dédiée a l'enseignement, ce qui rend la note 5 directement sourçable |
+| `EDUCATION` | Usage scolaire et éducatif | Certaines distributions publient une édition dédiée à l'enseignement, ce qui rend la note 5 directement sourçable |
 
 ### 4.2 Critères de sélection de ces cas d'usage
 
@@ -87,9 +87,9 @@ Le test de couverture ne les exclut pas pour autant, parce que le bonus de lég�
 
 **Test de non-redondance.** Un cas d'usage ne doit pas mesurer ce qu'un autre critère du score mesure déjà.
 
-C'est ce test qui a conduit a écarter un axe `LEARNING` (« apprendre et maîtriser Linux »), initialement retenu. Une distribution adaptée a l'apprentissage des rouages du système est, par construction, une distribution qui impose de tout faire manuellement — donc une distribution a `difficulty_level` élevé. L'axe aurait donc mesuré la difficulté une seconde fois, et le score aurait compté deux fois le même fait.
+C'est ce test qui a conduit à écarter un axe `LEARNING` (« apprendre et maîtriser Linux »), initialement retenu. Une distribution adaptée à l'apprentissage des rouages du système est, par construction, une distribution qui impose de tout faire manuellement — donc une distribution à `difficulty_level` élevé. L'axe aurait donc mesuré la difficulté une seconde fois, et le score aurait compté deux fois le même fait.
 
-Le premier codage du catalogue l'a confirmé empiriquement : les notes attribuées a cet axe suivaient la vocation pédagogique des distributions, et non leur exigence technique. Une distribution de niveau 1 recevait 5, une distribution de niveau 3 recevait 1 — l'inverse exact de ce que le label annonçait. L'axe a donc été remplacé par `EDUCATION`, qui décrit ce qui était reellement code.
+Le premier codage du catalogue l'a confirmé empiriquement : les notes attribuées à cet axe suivaient la vocation pédagogique des distributions, et non leur exigence technique. Une distribution de niveau 1 recevait 5, une distribution de niveau 3 recevait 1 — l'inverse exact de ce que le label annonçait. L'axe a donc été remplacé par `EDUCATION`, qui décrit ce qui était réellement codé.
 
 **Limite assumée.** L'utilisateur qui souhaite *apprendre* Linux n'a plus d'axe pour l'exprimer. Le critère de compétence calcule un écart entre le niveau déclaré et la difficulté de la distribution : il oriente donc un débutant vers une distribution facile, même s'il souhaite progresser. Exprimer cette intention demanderait une question distincte du niveau déclaré, agissant sur la difficulté visée plutôt que sur les cas d'usage. Hors périmètre de la version 1, consigné dans les développements futurs.
 
@@ -100,8 +100,6 @@ Le premier codage du catalogue l'a confirmé empiriquement : les notes attribué
 **Réserve.** La phase 1 du moteur filtre déjà sur la mémoire, le stockage et le processeur. Cet axe risquerait de compter le matériel une seconde fois, avantageant doublement les distributions légères pour les utilisateurs de machines anciennes.
 
 **Argument contraire.** Il ne s'agit pas d'un fait matériel mais d'une **intention** : un utilisateur peut souhaiter un système léger sur une machine récente, par recherche de réactivité. À cette condition, l'axe n'est pas redondant.
-
-S'il est retenu, le label devra être formulé comme une intention et non comme une contrainte matérielle, et la distinction d'avec les filtres de la phase 1 devra être documentée ici.
 
 **Décision #72 — axe écarté, question d'intention retenue.** `LEGACY_HARDWARE` n'est pas devenu un cas d'usage. Un axe serait entré dans la moyenne des poids et aurait pu peser jusqu'à +40 points sans demande explicite de l'utilisateur, alors que la phase 1 et le critère de confort avantagent déjà les distributions peu exigeantes sur une machine modeste.
 
@@ -208,7 +206,7 @@ Dans tous les autres cas, la valeur est **non fourni**, quelle que soit la facil
 
 | Cas observé | Valeur | Exemple du catalogue |
 |---|---|---|
-| Image dédiée NVIDIA au téléchargement | fourni | Pop!_OS, Bazzite |
+| Image dédiée NVIDIA au téléchargement | fourni | Bazzite |
 | Option de l'installateur | fourni | Ubuntu, archinstall pour Arch Linux |
 | Entrée de démarrage « proprietary drivers » | fourni | Manjaro |
 | Gestionnaire de pilotes graphique après installation | non fourni | Linux Mint |
@@ -259,7 +257,7 @@ Ce test automatisé, `SensitivityAnalysisTest`, complète les tests unitaires du
 Elle ne transforme pas un jugement en mesure objective. Elle garantit trois choses, et seulement trois :
 
 - l'attribution repose sur des critères **observables** et non sur une impression ;
-- elle est **reproductible** par un tiers disposant de ce document ;
+- elle peut être **refaite** par un tiers disposant de ce document ;
 - son influence sur le résultat final est **mesurée** (§6).
 
 C'est précisément ce que l'on attend d'une échelle d'évaluation dans un travail d'analyse : non pas l'absence de jugement, mais un jugement explicite, documenté et dont l'effet est quantifié.

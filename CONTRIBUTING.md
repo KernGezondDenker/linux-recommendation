@@ -31,7 +31,7 @@ Il complète l'annexe B du cahier des charges (`docs/cahier-des-charges.md`), qu
 | 3 | **Des pull requests petites et fréquentes** (idéalement moins d'une journée de travail) | Une petite PR se relit en dix minutes ; une grosse ne se relit jamais vraiment |
 | 4 | **`git pull` sur `main` avant chaque nouvelle tâche** | Moins une branche diverge, moins il y a de conflits |
 | 5 | **Aucun secret dans le dépôt** (mot de passe, jeton, `.env`) | Un secret committé reste lisible dans l'historique, même supprimé ensuite |
-| 6 | **Des commits réguliers, sur toute la durée du projet** | Exigé par l'énoncé ; l'historique montre la progression réelle |
+| 6 | **Des commits réguliers, sur toute la durée du projet** | Règle de l'équipe ; l'historique montre la progression réelle |
 | 7 | **Tests verts avant de pousser** : `.\mvnw.cmd test` pour le code Java (Docker Desktop lancé pour `catalog-service`), `npm.cmd test` pour le front | On ne demande pas à l'autre de relire du code cassé |
 ---
 
@@ -134,7 +134,7 @@ Format : `<type>(<portée facultative>): <description à l'impératif>`
 |---|---|---|
 | `feat` | Nouvelle fonctionnalité | 1.2.0 → **1.3.0** |
 | `fix` | Correction d'anomalie | 1.2.0 → **1.2.1** |
-| `docs` | Documentation seule | aucun |
+| `docs` | Documentation seule | aucun, sauf si le commit touche `catalog-service/` ou `recommendation-service/` : 1.2.0 → **1.2.1**. Utiliser alors `chore` |
 | `test` | Tests | aucun |
 | `refactor` | Réorganisation sans changement de comportement | aucun |
 | `chore` | Intendance (dépendances, configuration) | aucun |
@@ -225,10 +225,10 @@ L'historique de `main` reste lisible : une ligne par fonctionnalité.
 
 **Le relecteur**, jamais l'auteur seul. La branche `main` est protégée (ruleset GitHub) :
 
-- une pull request est obligatoire;
-- une approbation de l'autre membre est obligatoire;
-- la suppression et le *force-push* sur `main` sont bloqués;
-- la réussite de la CI est exigée par le ruleset: les jobs `test-recommendation`, `test-catalog` et `build-web` doivent être verts.
+- une pull request est obligatoire ;
+- une approbation de l'autre membre est obligatoire ;
+- la suppression et le *force-push* sur `main` sont bloqués ;
+- la réussite de la CI est exigée par le ruleset : les jobs `test-recommendation`, `test-catalog` et `build-web` doivent être verts.
 
 ### Après la fusion
 
@@ -337,4 +337,4 @@ git config --global user.email
 
 **Docker ne démarre pas sous Windows.**
 Docker Desktop doit être lancé (« Engine running »), et la virtualisation doit être activée dans le BIOS (Intel VT-x ou AMD SVM).
-Les tests de `recommendation-service` fonctionnent sans Docker. Ceux de `catalog-service` comprennent un test d'intégration qui démarre un vrai MySQL 8.4 avec Testcontainers : Docker Desktop doit être lancé, sinon ce test échoue avec « Could not find a valid Docker environment ». Le premier lancement télécharge l'image `mysql:8.4` et prend une à deux minutes.
+Les tests de `recommendation-service` fonctionnent sans Docker. Ceux de `catalog-service` comprennent des tests d'intégration qui démarrent un vrai MySQL 8.4 et un vrai MongoDB 7 avec Testcontainers : Docker Desktop doit être lancé, sinon ces tests échouent avec « Could not find a valid Docker environment ». Le premier lancement télécharge les images `mysql:8.4` et `mongo:7` et prend une à deux minutes.

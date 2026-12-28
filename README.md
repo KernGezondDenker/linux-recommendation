@@ -38,8 +38,9 @@ Navigateur
     |
     v
 web (React + Vite, servi par nginx)
-    |
-    v
+    |                          |
+    | recommandations          | usages, fiches, logiciels
+    v                          v
 recommendation-service  --->  catalog-service  --->  MySQL
   moteur de scoring            catalogue             (ou MongoDB)
   SANS ÉTAT                    seul accès aux données
@@ -145,7 +146,7 @@ docker volume rm linux-recommendation_mongo-data
 ```
 
 Le préfixe `linux-recommendation_` est le nom du dossier du dépôt :
-`docker volume ls` donne le nom exact sur ton poste.
+`docker volume ls` donne le nom exact sur votre poste.
 
 Même règle pour MySQL. Si `catalog-service` s'arrête sur
 « Access denied for user 'linuxreco' », le volume `mysql-data` a été créé
@@ -165,7 +166,7 @@ Migration checksum mismatch for migration version 1
 
 c'est que votre base locale a appliqué une version de
 `V1__init_schema.sql` différente de celle du dépôt. Le fichier a été
-corrigé après coup (commit `598ef11`, une typo ligne 134), et Flyway
+corrigé après coup (commit `598ef11`, une coquille à la ligne 134), et Flyway
 refuse de continuer quand le contenu d'une migration déjà appliquée ne
 correspond plus à son empreinte enregistrée.
 
@@ -382,7 +383,7 @@ la branche `main`, avec :
 |---|---|---|
 | `VM_SSH_KEY` | secret | contenu complet de la clé privée `ci-linuxreco` |
 | `VM_HOST` | variable | adresse IP de la VM |
-| `VM_USER` | secret| utilisateur propriétaire de la pile |
+| `VM_USER` | secret | utilisateur propriétaire de la pile |
 | `VM_KNOWN_HOSTS` | variable | la ligne relevée ci-dessus |
 
 Une fois le secret enregistré, supprimer la clé privée du poste.
@@ -538,7 +539,7 @@ tenu à jour au §4.3.
 | `docs/note-technique-algorithme-et-base.md` | Conception initiale (octobre), conservée à titre historique |
 | `docs/grille-de-codage.md` | Critères d'attribution des notes du catalogue |
 | `docs/registre-des-attributions.md` | Chaque note du catalogue, son fait observé et sa source |
-| `docs/releve-des-distributions.xlsx` | Relevé brut des 21 distributions examinées |
+| `docs/releve-des-distributions.xlsx` | Relevé des 21 distributions examinées, état au 10/12/2026 ; le registre fait foi |
 | `docs/securite.md` | Revue de sécurité : surface d'attaque, preuves des parades, limites |
 | `docs/consulter-les-sessions.md` | Lire les recommandations enregistrées : commandes, lecture du bilan, limites |
 | `docs/demo-bascule.md` | Déroulé de la démonstration MySQL / MongoDB pour la défense |
