@@ -50,6 +50,7 @@
 | 2.39 | Débit des requêtes limité par adresse IP dans nginx (US #145, #252) : réglage et limites (§7.3) |
 | 2.40 | Bas de page réparti en trois colonnes (US #229, #254) (§5.5) |
 | 2.41 | Relecture avant la remise (US #153, #154) : contenu du questionnaire (§1.3), organisation du dépôt (§5.2), release-please (§8.2), tests MongoDB (§9.1), mise en ligne (§9.3), fonctionnalités F2, F6 et F7 (§10) |
+| 2.42 | Traçabilité avec la grille d'évaluation (US #153, #155) : critères regroupés par acquis, une preuve réelle pour chacun (§12) |
 
 
 **Documents associés**
@@ -849,21 +850,30 @@ Pistes identifiées mais délibérément écartées du périmètre :
 
 ## 12. Traçabilité avec la grille d'évaluation
 
-| Critère de la grille | Traité en |
-|---|---|
-| Produire son propre cahier des charges | Ce document |
-| Défendre ses choix techniques, base de données comprise | §5 |
-| Développer la solution en architecture micro-services | §4.2 |
-| Faire fonctionner l'architecture en environnement multi-tiers et micro-services | §4.1, §9 |
-| Base de données changeable sans impact sur l'application | §5.3 |
-| Transférer les développements sur un serveur central | §9.3 |
-| Montrer que l'application fonctionne | §9.3, sprint 4 |
-| Techniques de programmation | §5.3, §4.3 |
-| Pertinence des commentaires | §5.4, migrations commentées |
-| Qualité des documents produits | Ce document, `docs/` |
-| Lisibilité du code | §5.3, §8.2 |
-| Respect des normes en vigueur | §3 (NF-04), §5.2, §8.2 |
-| Degré d'autonomie | §2.3, §6.2, §6.3, §8.3 |
+Les critères sont ceux de la grille d'évaluation de l'unité d'enseignement. La dernière colonne indique le fichier à ouvrir ou la démonstration à faire pour le vérifier.
+
+**Seuil de réussite**
+
+| Acquis | Critère de la grille | Traité en | Preuve |
+|---|---|---|---|
+| AA n°1 | Produire son propre cahier des charges | Ce document | Tableau des versions, en tête de ce document |
+| AA n°1 | Défendre ses choix techniques, base de données comprise | §5 | Tableau du §5.1 : solution retenue, alternatives et motif |
+| AA n°1 | Développer la solution en architecture micro-services | §4.2 | `catalog-service/` et `recommendation-service/`, chacun avec son `Dockerfile` et sa version ; appel HTTP dans `CatalogClient.java` |
+| AA n°2 | Faire fonctionner l'architecture en environnement multi-tiers et micro-services | §4.1, §9 | `docker-compose.yml` : interface, services et bases dans des conteneurs séparés ; démonstration par le `README.md`, « Démarrage » |
+| AA n°2 | Base de données changeable sans impact sur l'application | §5.3 | Démonstration `docs/demo-bascule.md` ; `ContratAdaptateursCatalogue.java`, joué sur MySQL et sur MongoDB ; `ArchitectureHexagonaleTest.java` ; intégrité des données : clés étrangères et contraintes `CHECK` de `V1__init_schema.sql` |
+| AA n°3 | Transférer les développements sur un serveur central | §9.3 | `docker-compose.prod.yml`, `deploiement/deployer-linuxreco.sh`, job `deployer` de `release-please.yml` ; procédure dans le `README.md`, « Mise en ligne » |
+| AA n°3 | Montrer que l'application fonctionne | §9.3 | Démonstration sur `http://linux-recommendation.duckdns.org/` ; sonde `/actuator/health` ; `docs/mesures/nf-01.md`, mesuré sur le serveur |
+
+**Degré de maîtrise**
+
+| Critère de la grille | Traité en | Preuve |
+|---|---|---|
+| Techniques de programmation | §5.3, §4.3 | `ScoringEngine.java` et `ScoringEngineTest.java` ; ports dans `domain/port/`, adaptateurs dans `persistence/jpa/` et `persistence/mongo/` |
+| Pertinence des commentaires | §5.4 | Migrations de `db/migration/`, `docker-compose.yml` et `web/nginx.conf` : les commentaires y expliquent les choix |
+| Qualité des documents produits | Ce document | `README.md` et `docs/`, dont la liste figure dans le `README.md`, « Documentation » |
+| Lisibilité du code | §5.3, §8.2 | Paquetages `domain/`, `application/` et `infrastructure/` de `catalog-service` ; règles de relecture de `CONTRIBUTING.md` (§5) |
+| Respect des normes en vigueur | §3 (NF-04), §5.2, §8.2 | HTML sémantique et accessibilité, audités dans `docs/mesures/nf-04.md` ; feuille de styles `web/src/index.css` ; erreurs au format RFC 9457 dans `GestionnaireErreurs.java` ; commits conventionnels |
+| Degré d'autonomie | §2.3, §6.2, §6.3, §8.3 | `docs/registre-des-attributions.md` : notes sourcées ; `docs/grille-de-codage.md` (§5.3) : double codage ; `docs/mesures/nf-06.md` et `docs/securite.md` : limites mesurées et reconnues |
 
 ---
 
