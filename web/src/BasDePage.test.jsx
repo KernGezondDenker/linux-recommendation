@@ -8,6 +8,13 @@ import BasDePage from './BasDePage.jsx'
 const DEPOT = 'https://github.com/KernGezondDenker/linux-recommendation'
 
 describe('bas de page', () => {
+  // level 2 : sous le titre de la page. un lecteur d'ecran permet de sauter de titre
+  // en titre, donc d'aller droit a « Vos données » (NF-04)
+  it.each(['Le projet', 'Vos données', 'Liens'])('range son texte sous le titre « %s »', titre => {
+    render(<BasDePage />)
+    expect(screen.getByRole('heading', { level: 2, name: titre })).toBeInTheDocument()
+  })
+
   // name : le texte du lien, tel que l'annonce un lecteur d'ecran
   it.each([
     ['Code source, licence MIT', DEPOT],
