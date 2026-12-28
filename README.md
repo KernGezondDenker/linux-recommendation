@@ -15,6 +15,10 @@ et alternatives logicielles.
 
 Site en ligne : http://linux-recommendation.duckdns.org/
 
+| Le formulaire | Les résultats |
+|---|---|
+| ![Formulaire du site : niveau 1, bureautique et usage scolaire cochés, système léger demandé](docs/images/site-formulaire.png) | ![Résultats du site : Xubuntu 88 sur 100, Zorin OS Education 80, Ubuntu 72, avec les motifs de chaque classement](docs/images/site-resultats.png) |
+
 Le site répond en HTTP, sans HTTPS, selon la consigne de l'enseignant.
 Certains navigateurs, comme Brave, peuvent donc afficher un
 avertissement à la première visite : choisir de continuer vers le site. Si
@@ -28,8 +32,8 @@ Vingt-et-une distributions ont été examinées ; les sept écartées et leurs
 motifs figurent au §6.3 du cahier des charges.
 
 Chaque valeur est consignée dans `docs/registre-des-attributions.md`
-avec son fait observé et sa source. Les points restant à confirmer y
-sont marqués.
+avec son fait observé et sa source. Les hésitations
+assumées y sont signalées.
 
 ## Architecture
 
@@ -547,6 +551,7 @@ tenu à jour au §4.3.
 | `docs/mesures/nf-04.md` | Audits d'accessibilité et corrections |
 | `docs/mesures/nf-06.md` | Robustesse du classement quand une note change d'un point |
 | `docs/essais/consigne.md` | Consigne, questions et fiche de notes des essais utilisateurs |
+| `docs/essais/resultats.md` | Résultats des trois essais : blocages corrigés, limites |
 | `CONTRIBUTING.md` | Règles de contribution : branches, commits, pull requests |
 
 ## Licence

@@ -58,6 +58,7 @@
 | 2.45 | Répartition réelle du travail (§8.3) ; dates des sprints 11 et 12 alignées sur Taiga (§10) (US #153, #154) |
 | 2.46 | Contrôle de sécurité refait sur la version 1.0.0 (`docs/securite.md`) ; passage en 1.0.0 demandé par `Release-As` (annexe B.6) ; oral fixé au 7 janvier, donc 11 sprints (§10) (US #154, #256) |
 | 2.47 | Relecture après l'audit final (US #153, #154) : en-tête, statut du relevé Excel, temps de réponse (§1.2), architecture (§4.1), Docker Hub (§5.1), rythme des commits (§8.2), mise en ligne (§10), effet du type `docs` (annexe B.5) |
+| 2.48 | Résultats des essais utilisateurs (US #225) dans `docs/essais/resultats.md`, captures du site dans le README, nouvelle répétition de la bascule (US #153, #154) |
 
 **Documents associés**
 
@@ -68,6 +69,7 @@
 - `docs/mesures/nf-04.md` : audit d'accessibilité : résultats par écran, parcours au clavier et défauts trouvés
 - `docs/mesures/nf-06.md` : analyse de sensibilité du classement : profils représentatifs, résultats et cas instables
 - `docs/essais/consigne.md` : essais utilisateurs : consigne lue aux testeurs, trois questions et fiche de notes
+- `docs/essais/resultats.md` : résultats des essais utilisateurs, blocages corrigés et limites
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
 - `docs/consulter-les-sessions.md` : consultation des recommandations générées par l'administrateur (US-08) : choix, commandes, lecture et limites
 - `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dans leur état au 10/12/2026 ; le registre, tenu à jour depuis, fait foi
@@ -495,7 +497,9 @@ linux-recommendation/
 │   ├── demo-bascule.md
 │   ├── demo-bascule.ps1
 │   ├── essais/
-│   │   └── consigne.md
+│   │   ├── consigne.md
+│   │   └── resultats.md
+│   ├── images/
 │   └── mesures/
 │       ├── nf-01.md
 │       ├── nf-04.md

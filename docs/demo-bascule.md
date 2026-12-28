@@ -50,6 +50,18 @@ script : 8 Go de mémoire, 256 Go de stockage, processeur à 3 GHz et
 système léger. Résultat attendu : Xubuntu (88), Zorin OS Education (80),
 Ubuntu (72).
 
+**Preuve supplémentaire (facultative) : éteindre MySQL.** Pendant la pause
+du script, dans un second terminal ouvert à la racine du dépôt :
+
+```powershell
+docker compose stop mysql
+docker compose ps
+```
+
+`mysql` n'est plus dans la liste. Le site répond toujours : ses données
+viennent donc de MongoDB. La touche Entrée, dans le premier terminal,
+redémarre MySQL.
+
 Pour montrer que rien n'a été modifié, `git status` répond toujours
 « nothing to commit ».
 
@@ -89,3 +101,4 @@ sans la pause sur le site.
 | Date | Départ | Durée | Remarque |
 |---|---|---|---|
 | 21/12/2026 | pile déjà démarrée | 16 s | trois réponses identiques |
+| 29/12/2026 | pile reconstruite depuis `main` (1.0.0), déjà démarrée | 11 s | deux passages, trois réponses identiques à chaque fois |
