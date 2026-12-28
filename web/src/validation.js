@@ -39,7 +39,7 @@ export const CHAMPS = [
   {
     nom: 'storageGb', libelle: 'Stockage (Go)', min: 1, max: 1048576, facteur: 1, exemple: '475',
     // 1000 et non une conversion exacte : la plus grande exigence du catalogue
-    // est de 35 Go, donc la precision ne change rien au resultat (#227)
+    // est de 50 Go (Bazzite), donc la precision ne change rien au resultat (#227)
     aide: "Ouvrez l'Explorateur de fichiers, puis Ce PC. Sous le disque C:, prenez le second nombre. " +
           'Exemple\u00A0: «\u00A066,6 Go libres sur 475 Go\u00A0» = 475. ' +
           "S'il est en To, écrivez 1000.",

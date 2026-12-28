@@ -12,7 +12,7 @@ spring:
     name: catalog-service
 
   # Profil actif : c'est CE REGLAGE qui decide quel adaptateur de base
-  # de donnees Spring instancie. Le passer a "mongo" suffira a changer
+  # de donnees Spring instancie. Le passer a "mongo" suffit a changer
   # de base, sans recompiler ni modifier une ligne de logique metier.
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:mysql}

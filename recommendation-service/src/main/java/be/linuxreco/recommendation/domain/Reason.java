@@ -14,8 +14,8 @@ package be.linuxreco.recommendation.domain;
 //   - l'internationalisation (cahier §11) se fera sans toucher au moteur
 //
 // regle de la v2.9 (§2.3) a garder en tete : un critere nul sur une
-// echelle ascendante (usage, confort) ne produit AUCUN motif ; l'ecart de
-// competence nul en produit un (SKILL_MATCH).
+// echelle ascendante (usage, confort, legerete) ne produit AUCUN motif ;
+// l'ecart de competence nul en produit un (SKILL_MATCH).
 public enum Reason {
     USAGE_MATCH, // usage > 0
     SKILL_MATCH, // difficulte == niveau declare

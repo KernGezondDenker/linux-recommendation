@@ -26,9 +26,9 @@ $urlCatalogue = 'http://localhost:8081'
 $urlRecommandation = 'http://localhost:8082'
 
 # Profil interroge pendant la demonstration : un debutant, bureautique et
-# ecole, qui prefere un systeme leger. Choisi parce que son top 3 n'a
-# aucune egalite de score : a egalite, l'ordre dependrait de celui que
-# rend la base, et la comparaison pourrait echouer sans vraie difference.
+# ecole, qui prefere un systeme leger. Son top 3 n'a aucune egalite de
+# score : le classement se lit sans expliquer la regle de departage, qui
+# donne de toute facon le meme ordre sur les deux bases (#199).
 $machineDemo = '{"ramMb":8192,"storageGb":256,"cpuMhz":3000,"cpuCores":4,"is32bitOnly":false,"hasProprietaryGpu":true,"skillLevel":1,"selectedUseCases":["OFFICE","EDUCATION"],"prefersLightweight":true}'
 
 # Se place a la racine du depot, ou se trouve docker-compose.yml, quel

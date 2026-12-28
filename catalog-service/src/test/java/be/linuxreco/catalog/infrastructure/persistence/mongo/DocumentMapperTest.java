@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * c'est l'interet d'avoir sorti le mappeur des adaptateurs : ces cas
  * limites (poids absents, disponibilite inconnue) se verifient en
- * quelques millisecondes, sans conteneur docker. le test d'integration
- * de T140 n'aura plus qu'a verifier la lecture reelle dans mongo.
+ * quelques millisecondes, sans conteneur docker. la lecture reelle dans
+ * mongo est verifiee par MongoRepositoryAdaptersIntegrationTest.
  */
 class DocumentMapperTest {
 

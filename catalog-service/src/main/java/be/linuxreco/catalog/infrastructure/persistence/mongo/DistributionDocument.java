@@ -26,10 +26,10 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public record DistributionDocument(
 
         // un Long, et non l'ObjectId que mongo genererait par defaut.
-        // les identifiants restent ceux de mysql : GET
-        // /api/v1/distributions/1 renvoie la meme distribution quelle
-        // que soit la base, et recommendation-service, qui attend un
-        // Long, ne voit aucune difference (demonstration #141)
+        // les identifiants restent ceux de mysql : l'id rendu par l'api
+        // designe la meme distribution quelle que soit la base, et
+        // recommendation-service, qui attend un Long, ne voit aucune
+        // difference (demonstration #141)
         @Id Long id,
 
         String name,
