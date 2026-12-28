@@ -53,6 +53,7 @@
 | 2.42 | Traçabilité avec la grille d'évaluation (US #153, #155) : critères regroupés par acquis, une preuve réelle pour chacun (§12) |
 | 2.43 | Absence de HTTPS justifiée par la consigne de l'enseignant (US #153, #154) (§7.3) |
 | 2.44 | Sauvegarde manuelle de la base (§7.3) et contrôle du catalogue après chaque déploiement (§9.3) (US #201, #255) |
+| 2.45 | Répartition réelle du travail (§8.3) ; dates des sprints 11 et 12 alignées sur Taiga (§10) (US #153, #154) |
 
 **Documents associés**
 
@@ -747,14 +748,17 @@ Le détail pratique — vocabulaire, commandes, format des messages, mécanisme 
 
 ### 8.3 Répartition
 
-Le découpage se fait **par service**, non par couche : chacun reste autonome sur son périmètre au lieu de dépendre en permanence de l'avancement de l'autre.
+Le plan de départ découpait le travail **par service**. En pratique, chacun a travaillé sur les deux services, l'interface, les données et le déploiement : les tâches ont été réparties story par story dans Taiga. Le tableau donne les principales contributions de chacun.
 
-| Étudiant | Responsabilité principale | Responsabilité secondaire |
-|---|---|---|
-| A | `catalog-service`, modèle de données, migrations | Intégration continue |
-| B | `recommendation-service`, moteur, interface React | Docker et déploiement |
+| Domaine | Kern | Martin |
+| --- | --- | --- |
+| `catalog-service` | Ports et domaine, adaptateurs JPA, DTO et gestion des erreurs, historisation | Adaptateurs MongoDB, tests sur de vraies bases, logiciels et alternatives |
+| `recommendation-service` | Première version du moteur, critère de légèreté, lecture du rapport DxDiag, analyse de sensibilité | Indicateur RG-01, motifs en langage non technique, départage des égalités, couverture de tests |
+| Interface web | Première version, écran et tutoriel DxDiag, accessibilité | Contrôle des saisies, fiche d'une distribution, écran des alternatives, mise en forme |
+| Données du catalogue | Schéma initial, passage à 14 distributions | Exigences matérielles, catalogue de logiciels, corrections de notes |
+| CI et déploiement | Conteneurs des deux services, pile de production, revue de sécurité | Chaîne de CI, release-please, déploiement automatique, sauvegarde |
 
-Le travail de documentation du catalogue (§6.3) fait exception : il est réparti pour le relevé des faits, **codé ensemble, puis contrôlé par un double codage séparé sur un échantillon**, selon la méthode décrite dans la grille de codage.
+Le travail de documentation du catalogue (§6.3) suit une méthode à part : il est réparti pour le relevé des faits, **codé ensemble, puis contrôlé par un double codage séparé sur un échantillon**, selon la méthode décrite dans la grille de codage.
 
 Chacun relit systématiquement le travail de l'autre : la grille exige que **les deux** membres sachent défendre l'intégralité du projet.
 
@@ -810,7 +814,7 @@ Duck DNS ne fait que traduire le nom en adresse : le navigateur contacte ensuite
 
 ## 10. Plan d'implémentation
 
-Sprints d'une semaine, du jeudi au mercredi, du 29/10/2026 au 20/01/2027. Le détail des stories de chaque sprint est tenu dans Taiga (§8.1).
+Sprints d'une semaine, du jeudi au mercredi, jusqu'au sprint 9, puis plus courts ou décalés pour suivre la remise et l'oral : du 29/10/2026 au 14/01/2027. Le détail des stories de chaque sprint est tenu dans Taiga (§8.1).
 
 | Sprint | Dates | Contenu | Livrable vérifiable |
 |---|---|---|---|
@@ -824,8 +828,8 @@ Sprints d'une semaine, du jeudi au mercredi, du 29/10/2026 au 20/01/2027. Le dé
 | **8** | 17/12 → 23/12 | Bascule de base, revue de sécurité, double codage de contrôle (grille de codage §5.3), **analyse de sensibilité** | Démonstration de la bascule, `docs/securite.md`, taux d'accord publié, robustesse du classement mesurée |
 | **9** | 24/12 → 30/12 | Audit d'accessibilité | Parcours complet au clavier |
 | **10** | 31/12 → 03/01 | Gel du code, finalisation documentaire | **Dossier remis le 03/01** |
-| **11** | 07/01 → 13/01 | Préparation de l'oral | Répétition croisée |
-| **12** | 14/01 → 20/01 | Défense | **Oral le 14/01** |
+| **11** | 03/01 → 07/01 | Préparation de l'oral | Répétition croisée |
+| **12** | 07/01 → 14/01 | Défense | **Oral le 14/01** |
 
 **Variables d'ajustement** en cas de retard, dans cet ordre de sacrifice : alternatives logicielles (F6), parsing DxDiag (F2), historisation (F7). L'adaptateur MongoDB et les tests unitaires ne sont **jamais** sacrifiables : ils conditionnent directement des critères de la grille.
 Ces fonctionnalités sacrifiables (F2, F6, F7) n'étaient rattachées à aucun sprint au départ. Aucune n'a été sacrifiée : les trois ont été réalisées au sprint 8.
