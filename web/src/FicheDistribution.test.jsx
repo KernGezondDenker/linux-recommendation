@@ -10,6 +10,10 @@ const MINT = {
   minRamMb: 2048, recommendedRamMb: null, minStorageGb: 20, minCpuMhz: null, minCpuCores: 2,
 }
 
+// on lit la valeur A COTE de son intitule : deux exigences interverties
+// afficheraient les bons nombres au mauvais endroit
+const valeurDe = libelle => screen.getByText(libelle).nextElementSibling
+
 describe('FicheDistribution', () => {
   it('affiche la description et le bureau', () => {
     render(<FicheDistribution distribution={MINT} />)
@@ -30,14 +34,22 @@ describe('FicheDistribution', () => {
     expect(screen.queryByText(/Site officiel/)).not.toBeInTheDocument()
   })
 
-  // on lit la valeur A COTE de son intitule : deux exigences interverties
-  // afficheraient les bons nombres au mauvais endroit
   it('affiche chaque exigence avec son unite', () => {
     render(<FicheDistribution distribution={MINT} />)
-    const valeurDe = libelle => screen.getByText(libelle).nextElementSibling
-    expect(valeurDe('Mémoire vive minimale')).toHaveTextContent('2 048 Mo')
+    expect(valeurDe('Mémoire vive minimale')).toHaveTextContent('2 Go')
     expect(valeurDe('Stockage minimal')).toHaveTextContent('20 Go')
     expect(valeurDe('Nombre minimal de cœurs')).toHaveTextContent('2')
+  })
+
+  // MINT ne couvre ni la virgule, ni les deux exigences qu'elle laisse a null.
+  // les valeurs sont celles du catalogue : antiX, Ubuntu Studio et Fedora
+  it.each([
+    ['minRamMb', 512, '0,5 Go', 'Mémoire vive minimale'],
+    ['recommendedRamMb', 16384, '16 Go', 'Mémoire vive recommandée'],
+    ['minCpuMhz', 2000, '2 GHz', 'Fréquence minimale du processeur'],
+  ])('%s : %s devient « %s »', (nom, valeur, attendu, libelle) => {
+    render(<FicheDistribution distribution={{ ...MINT, [nom]: valeur }} />)
+    expect(valeurDe(libelle)).toHaveTextContent(attendu)
   })
 
   it('signale une exigence que le projet ne publie pas', () => {
