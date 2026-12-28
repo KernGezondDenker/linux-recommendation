@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.12.0...web-v0.13.0) (2026-12-28)
+
+
+### Features
+
+* **web:** ranger le bas de page en trois colonnes ([#254](https://github.com/KernGezondDenker/linux-recommendation/issues/254)) ([#169](https://github.com/KernGezondDenker/linux-recommendation/issues/169)) ([26acab8](https://github.com/KernGezondDenker/linux-recommendation/commit/26acab854c7df13516f32c40f28b168139672a9e))
+
+
+### Bug Fixes
+
+* **web:** afficher la fiche en Go et en GHz ([#253](https://github.com/KernGezondDenker/linux-recommendation/issues/253)) ([#168](https://github.com/KernGezondDenker/linux-recommendation/issues/168)) ([576051e](https://github.com/KernGezondDenker/linux-recommendation/commit/576051e303371eee76707e7e9780d95d17e39676))
+
 ## [0.12.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.11.0...web-v0.12.0) (2026-12-27)
 
 
