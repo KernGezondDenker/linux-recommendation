@@ -20,7 +20,7 @@ public record UseCaseDocument(
         @Id Integer id,
 
         // aucune contrainte cote mongo, contrairement au UNIQUE de
-        // mysql : c'est le fichier de seed (T139) qui garantit
+        // mysql : c'est mongo/donnees-de-reference.json qui garantit
         // l'unicite des codes
         String code,
         String label
