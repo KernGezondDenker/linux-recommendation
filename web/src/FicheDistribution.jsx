@@ -1,19 +1,24 @@
 // les exigences affichees, dans l'ordre de la fiche. 'nom' est la cle du
-// json de l'api, 'libelle' et 'unite' ne sont que du texte affiche
+// json de l'api, 'libelle' et 'unite' ne sont que du texte affiche.
+//
+// 'facteur' : par combien diviser la valeur de l'api pour obtenir l'unite
+// affichee. la fiche parle ainsi en Go et en GHz, comme le formulaire (voir
+// CHAMPS dans validation.js). 1 = meme unite des deux cotes
 const EXIGENCES = [
-  { nom: 'minRamMb', libelle: 'Mémoire vive minimale', unite: 'Mo' },
-  { nom: 'recommendedRamMb', libelle: 'Mémoire vive recommandée', unite: 'Mo' },
-  { nom: 'minStorageGb', libelle: 'Stockage minimal', unite: 'Go' },
-  { nom: 'minCpuMhz', libelle: 'Fréquence minimale du processeur', unite: 'MHz' },
-  { nom: 'minCpuCores', libelle: 'Nombre minimal de cœurs', unite: '' },
+  { nom: 'minRamMb', libelle: 'Mémoire vive minimale', unite: 'Go', facteur: 1024 },
+  { nom: 'recommendedRamMb', libelle: 'Mémoire vive recommandée', unite: 'Go', facteur: 1024 },
+  { nom: 'minStorageGb', libelle: 'Stockage minimal', unite: 'Go', facteur: 1 },
+  { nom: 'minCpuMhz', libelle: 'Fréquence minimale du processeur', unite: 'GHz', facteur: 1000 },
+  { nom: 'minCpuCores', libelle: 'Nombre minimal de cœurs', unite: '', facteur: 1 },
 ]
 
 // null veut dire « le projet ne publie pas cette exigence » (§6.2). on le
 // dit : afficher 0, ou rien, laisserait croire qu'il n'y a pas d'exigence.
+// ce test reste AVANT la division : en javascript, null / 1024 vaut 0.
 // trim() retire l'espace finale quand il n'y a pas d'unite
-function formater(valeur, unite) {
+function formater(valeur, unite, facteur) {
   if (valeur == null) return 'Non publié par le projet'
-  return `${valeur.toLocaleString('fr-FR')} ${unite}`.trim()
+  return `${(valeur / facteur).toLocaleString('fr-FR')} ${unite}`.trim()
 }
 
 /**
@@ -38,7 +43,7 @@ export default function FicheDistribution({ distribution }) {
         {EXIGENCES.map(e => (
           <div key={e.nom}>
             <dt>{e.libelle}</dt>
-            <dd>{formater(distribution[e.nom], e.unite)}</dd>
+            <dd>{formater(distribution[e.nom], e.unite, e.facteur)}</dd>
           </div>
         ))}
       </dl>
