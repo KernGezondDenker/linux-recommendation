@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.13.0...web-v1.0.0) (2026-12-28)
+
+
+### Miscellaneous Chores
+
+* declarer la licence dans les trois composants ([#256](https://github.com/KernGezondDenker/linux-recommendation/issues/256)) ([#177](https://github.com/KernGezondDenker/linux-recommendation/issues/177)) ([0caee4a](https://github.com/KernGezondDenker/linux-recommendation/commit/0caee4a1a738d4aed4b86990f14c39f59f22dc42))
+
 ## [0.13.0](https://github.com/KernGezondDenker/linux-recommendation/compare/web-v0.12.0...web-v0.13.0) (2026-12-28)
 
 
