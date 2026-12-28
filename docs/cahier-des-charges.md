@@ -49,6 +49,7 @@
 | 2.38 | Bas de page (US #229) : auteurs, avertissement, données enregistrées, marque Linux et liens utiles (§5.5) |
 | 2.39 | Débit des requêtes limité par adresse IP dans nginx (US #145, #252) : réglage et limites (§7.3) |
 | 2.40 | Bas de page réparti en trois colonnes (US #229, #254) (§5.5) |
+| 2.41 | Relecture avant la remise (US #153, #154) : contenu du questionnaire (§1.3), organisation du dépôt (§5.2), release-please (§8.2), tests MongoDB (§9.1), mise en ligne (§9.3), fonctionnalités F2, F6 et F7 (§10) |
 
 
 **Documents associés**
@@ -93,7 +94,7 @@ La formulation est délibérément mesurée. L'application ne prétend pas « sa
 |---|---|
 | F1 | Saisie manuelle des caractéristiques matérielles (mémoire, stockage, fréquence et nombre de cœurs du processeur, architecture, présence d'une carte graphique à pilote propriétaire) |
 | F2 | Import de la configuration par copier-coller d'un rapport DxDiag, avec tutoriel d'accès |
-| F3 | Questionnaire de profilage (usage, fréquence, compétences, logiciels) |
+| F3 | Questionnaire de profilage (niveau de compétence, usages, souhait d'un système léger) |
 | F4 | Moteur de recommandation retournant un classement motivé |
 | F5 | Fiche descriptive de chaque distribution recommandée |
 | F6 | Répertoire des logiciels Windows et de leurs alternatives Linux |
@@ -474,16 +475,31 @@ linux-recommendation/
 ├── catalog-service/
 ├── recommendation-service/
 ├── web/
+├── deploiement/
+│   └── deployer-linuxreco.sh
 ├── docs/
 │   ├── cahier-des-charges.md
 │   ├── note-technique-algorithme-et-base.md
 │   ├── grille-de-codage.md
 │   ├── registre-des-attributions.md
 │   ├── releve-des-distributions.xlsx
-│   └── securite.md
+│   ├── securite.md
+│   ├── consulter-les-sessions.md
+│   ├── demo-bascule.md
+│   ├── demo-bascule.ps1
+│   ├── essais/
+│   │   └── consigne.md
+│   └── mesures/
+│       ├── nf-01.md
+│       ├── nf-04.md
+│       └── nf-06.md
 ├── .github/
 │   └── workflows/
 ├── docker-compose.yml
+├── docker-compose.prod.yml
+├── release-please-config.json
+├── .release-please-manifest.json
+├── .env.example
 ├── .gitattributes
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -719,7 +735,7 @@ Sprints d'une semaine, du jeudi au mercredi, suivis dans **Taiga** : https://tre
 ### 8.2 Règles de contribution
 
 - Une branche par fonctionnalité : `feat/moteur-scoring`, `fix/parsing-dxdiag`.
-- **Commits conventionnels** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`) — exigés pour release-please (à venir, sprint 5), qui en déduira le numéro de version et le journal des modifications. Cette discipline s'applique dès le premier commit.
+- **Commits conventionnels** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`) — exigés par release-please, qui en déduit le numéro de version et le journal des modifications. Cette discipline s'applique dès le premier commit.
 - Toute fusion vers `main` passe par une *pull request* relue par l'autre membre. Même à deux, la revue croisée détecte des erreurs et matérialise le travail d'équipe attendu par la grille.
 - La branche `main` est protégée (ruleset GitHub) : pull request et approbation de l'autre membre obligatoires, suppression et force-push bloqués. La réussite de l'intégration continue est exigée par le ruleset : une pull request ne peut être fusionnée que si les jobs `test-recommendation`, `test-catalog` et `build-web` sont verts.
 - Les commits sont répartis sur toute la durée du projet, jamais regroupés en fin de parcours.
@@ -748,7 +764,7 @@ Chacun relit systématiquement le travail de l'autre : la grille exige que **les
 
 ```
 Push / PR ──► compilation Maven
-          ──► tests unitaires et test d'intégration de l'adaptateur JPA (MySQL réel, Testcontainers)
+          ──► tests unitaires et tests d'intégration des adaptateurs JPA et MongoDB (MySQL et MongoDB réels, Testcontainers)
           ──► tests (Vitest) et build npm du front
           ──► construction des images Docker
           ──► release-please : pull request de publication, puis tag et release GitHub par service
@@ -774,9 +790,9 @@ Chaque image porte le numéro de version de son service, issu de release-please,
 
 ### 9.3 Hébergement
 
-Déploiement par `docker-compose` sur une machine virtuelle issue d'une offre d'essai gratuite. Les conditions de ces offres évoluent régulièrement et requièrent généralement une carte bancaire pour une durée limitée : elles seront vérifiées avant engagement.
+Déploiement par `docker-compose` sur une machine virtuelle Google Cloud, avec une offre d'essai gratuite, donc limitée dans le temps.
 
-**Contrainte de planification.** Une version minimale est mise en ligne **au sprint 4** (19/11 → 25/11), avant le développement des écrans du parcours utilisateur. Le livrable est une URL publique répondant sur `/actuator/health`. Un déploiement repoussé en fin de projet est la principale cause d'échec du critère AA n°3 ; l'offre d'hébergement doit donc être choisie avant le début de ce sprint.
+**Mise en ligne.** Une version minimale était prévue au sprint 4 (19/11 → 25/11), pour ne pas repousser le déploiement en fin de projet : c'est la principale cause d'échec du critère AA n°3. Elle est en ligne depuis le 10 décembre 2026, plus tard que prévu, mais avant la fin du développement. Le livrable est une URL publique répondant sur `/actuator/health`.
 
 **Déploiement continu.** Après la publication d'une image, le workflow `release-please.yml` se connecte en SSH à la VM et met à jour le seul service publié : la version est écrite dans `.env`, le conteneur recréé, puis `/actuator/health` contrôlé. Un échec rend le job rouge. La version en ligne suit ainsi les releases sans intervention, et chaque déploiement laisse une trace dans l'onglet *Actions* (NF-08).
 
@@ -810,7 +826,7 @@ Sprints d'une semaine, du jeudi au mercredi, du 29/10/2026 au 20/01/2027. Le dé
 | **12** | 14/01 → 20/01 | Défense | **Oral le 14/01** |
 
 **Variables d'ajustement** en cas de retard, dans cet ordre de sacrifice : alternatives logicielles (F6), parsing DxDiag (F2), historisation (F7). L'adaptateur MongoDB et les tests unitaires ne sont **jamais** sacrifiables : ils conditionnent directement des critères de la grille.
-Ces fonctionnalités sacrifiables (F2, F6, F7) ne sont rattachées à aucun sprint : elles sont intégrées si la vélocité constatée le permet, dans l'ordre inverse de leur sacrifice.
+Ces fonctionnalités sacrifiables (F2, F6, F7) n'étaient rattachées à aucun sprint au départ. Aucune n'a été sacrifiée : les trois ont été réalisées au sprint 8.
 
 ---
 
