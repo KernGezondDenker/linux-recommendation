@@ -4,7 +4,7 @@
 - **Année académique** : 2026-2027
 - **Unité d'enseignement** : Projet d'intégration de développement (7534 35 U32 D2)
 - **Chargé de cours** : Yolan Fery
-- **Auteurs** : Mucahit Gursever et Martin Buchet
+- **Auteurs** : Mücahit Gursever et Martin Buchet
 - **Dépôt** : `https://github.com/KernGezondDenker/linux-recommendation`
 
 | Version | Objet de la révision |
@@ -758,7 +758,7 @@ Le détail pratique — vocabulaire, commandes, format des messages, mécanisme 
 
 Le plan de départ découpait le travail **par service**. En pratique, chacun a travaillé sur les deux services, l'interface, les données et le déploiement : les tâches ont été réparties story par story dans Taiga. Le tableau donne les principales contributions de chacun.
 
-| Domaine | Kern | Martin |
+| Domaine | Mücahit | Martin |
 | --- | --- | --- |
 | `catalog-service` | Ports et domaine, adaptateurs JPA, DTO et gestion des erreurs, historisation | Adaptateurs MongoDB, tests sur de vraies bases, logiciels et alternatives |
 | `recommendation-service` | Première version du moteur, critère de légèreté, lecture du rapport DxDiag, analyse de sensibilité | Indicateur RG-01, motifs en langage non technique, départage des égalités, couverture de tests |

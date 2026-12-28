@@ -814,8 +814,8 @@ private static DistributionCandidate fedora() {
     }
 
     // a score egal, l'ordre de la base ne doit plus decider : findAll() ne
-    // trie ni en mysql ni en mongo. regle retenue avec Kern (tache Taiga
-    // de la regle de departage) : la distribution qui laisse le plus de
+    // trie ni en mysql ni en mongo. regle retenue a deux (#199) :
+    // la distribution qui laisse le plus de
     // marge a la machine passe devant. ordre des criteres : score brut,
     // ram minimale, frequence minimale, nom, id. une exigence non publiee
     // passe en dernier : inconnue ne veut pas dire legere
