@@ -15,6 +15,11 @@ et alternatives logicielles.
 
 Site en ligne : http://linux-recommendation.duckdns.org/
 
+Le site répond en HTTP, sans HTTPS, selon la consigne de l'enseignant.
+Certains navigateurs, comme Brave, peuvent donc afficher un
+avertissement à la première visite : choisir de continuer vers le site. Si
+l'adresse passe en `https://`, la retaper en entier avec `http://`.
+
 Le catalogue contient **quatorze distributions réelles**, relevées sur les
 sites et documentations officiels : Linux Mint, Ubuntu, Ubuntu Studio,
 Xubuntu, Zorin OS Education, MX Linux, Bazzite, Manjaro, Fedora
