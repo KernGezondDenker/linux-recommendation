@@ -51,6 +51,7 @@
 | 2.40 | Bas de page réparti en trois colonnes (US #229, #254) (§5.5) |
 | 2.41 | Relecture avant la remise (US #153, #154) : contenu du questionnaire (§1.3), organisation du dépôt (§5.2), release-please (§8.2), tests MongoDB (§9.1), mise en ligne (§9.3), fonctionnalités F2, F6 et F7 (§10) |
 | 2.42 | Traçabilité avec la grille d'évaluation (US #153, #155) : critères regroupés par acquis, une preuve réelle pour chacun (§12) |
+| 2.43 | Absence de HTTPS justifiée par la consigne de l'enseignant (US #153, #154) (§7.3) |
 
 
 **Documents associés**
@@ -723,7 +724,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. nginx limite chaque adresse IP à 10 requêtes par seconde vers l'API, avec une réserve de 100, puis répond 429 : cela ralentit un script, mais n'arrête pas une attaque menée depuis de nombreuses adresses. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. nginx limite chaque adresse IP à 10 requêtes par seconde vers l'API, avec une réserve de 100, puis répond 429 : cela ralentit un script, mais n'arrête pas une attaque menée depuis de nombreuses adresses. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat, car l'enseignant a demandé de ne pas mettre HTTPS en place. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
