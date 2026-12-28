@@ -194,8 +194,8 @@ ajoute une migration qui corrige. Ainsi une base de production, où
 les migrations manquantes.
 
 La correction de V1 est une exception tolérée parce qu'aucune base de
-production n'existait encore. Elle ne devra pas se reproduire une fois
-le site en ligne.
+production n'existait encore. Elle ne doit plus se reproduire : le site
+est en ligne.
 
 ## Mise en ligne
 
@@ -278,7 +278,7 @@ docker pull kerngezond/linux-reco-catalog:0.2.1
 ```
 
 Sans authentification, Docker Hub limite les téléchargements à
-10 par heure et par adresse IP : largement suffisant pour un
+100 par tranche de 6 heures et par adresse IP : largement suffisant pour un
 déploiement (4 images), mais à garder en tête en cas d'essais répétés.
 
 ### 2. Préparer la VM
