@@ -54,6 +54,7 @@
 | 2.43 | Absence de HTTPS justifiée par la consigne de l'enseignant (US #153, #154) (§7.3) |
 | 2.44 | Sauvegarde manuelle de la base (§7.3) et contrôle du catalogue après chaque déploiement (§9.3) (US #201, #255) |
 | 2.45 | Répartition réelle du travail (§8.3) ; dates des sprints 11 et 12 alignées sur Taiga (§10) (US #153, #154) |
+| 2.46 | Contrôle de sécurité refait sur la version 1.0.0 (`docs/securite.md`) ; passage en 1.0.0 demandé par `Release-As` (annexe B.6) ; oral fixé au 7 janvier, donc 11 sprints (§10) (US #154, #256) |
 
 **Documents associés**
 
@@ -814,7 +815,7 @@ Duck DNS ne fait que traduire le nom en adresse : le navigateur contacte ensuite
 
 ## 10. Plan d'implémentation
 
-Sprints d'une semaine, du jeudi au mercredi, jusqu'au sprint 9, puis plus courts ou décalés pour suivre la remise et l'oral : du 29/10/2026 au 14/01/2027. Le détail des stories de chaque sprint est tenu dans Taiga (§8.1).
+Sprints d'une semaine, du jeudi au mercredi, jusqu'au sprint 9, puis plus courts ou décalés pour suivre la remise et l'oral : du 29/10/2026 au 07/01/2027. Le détail des stories de chaque sprint est tenu dans Taiga (§8.1).
 
 | Sprint | Dates | Contenu | Livrable vérifiable |
 |---|---|---|---|
@@ -828,8 +829,7 @@ Sprints d'une semaine, du jeudi au mercredi, jusqu'au sprint 9, puis plus courts
 | **8** | 17/12 → 23/12 | Bascule de base, revue de sécurité, double codage de contrôle (grille de codage §5.3), **analyse de sensibilité** | Démonstration de la bascule, `docs/securite.md`, taux d'accord publié, robustesse du classement mesurée |
 | **9** | 24/12 → 30/12 | Audit d'accessibilité | Parcours complet au clavier |
 | **10** | 31/12 → 03/01 | Gel du code, finalisation documentaire | **Dossier remis le 03/01** |
-| **11** | 03/01 → 07/01 | Préparation de l'oral | Répétition croisée |
-| **12** | 07/01 → 14/01 | Défense | **Oral le 14/01** |
+| **11** | 03/01 → 07/01 | Préparation de l'oral, puis défense | Répétition croisée, **oral le 07/01** |
 
 **Variables d'ajustement** en cas de retard, dans cet ordre de sacrifice : alternatives logicielles (F6), parsing DxDiag (F2), historisation (F7). L'adaptateur MongoDB et les tests unitaires ne sont **jamais** sacrifiables : ils conditionnent directement des critères de la grille.
 Ces fonctionnalités sacrifiables (F2, F6, F7) n'étaient rattachées à aucun sprint au départ. Aucune n'a été sacrifiée : les trois ont été réalisées au sprint 8.
@@ -1045,7 +1045,7 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 5. Dans la foulée, le même workflow lance une seule fois les tests et la construction du front ; s'ils réussissent, il construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
 6. Enfin, le même workflow déploie la nouvelle version de ce service sur la VM, sans intervention manuelle.
 
-Vous ne calculez donc jamais un numéro de version à la main : il découle de vos messages de commit.
+Vous ne calculez donc pas les numéros de version à la main : ils découlent de vos messages de commit. Seule exception, la version 1.0.0 : elle marque la version remise, et a été demandée par la ligne `Release-As: 1.0.0` à la fin d'un message de commit (#256).
 
 ### B.7 Fichiers à ne jamais committer
 
