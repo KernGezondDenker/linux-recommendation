@@ -1,9 +1,11 @@
 # Cahier des charges — LinuxRecommendation
 
-**Section** : Bachelier en informatique de gestion
-**Année académique** : 2026-2027
-**Équipe** : 2 étudiants
-**Dépôt** : `https://github.com/KernGezondDenker/linux-recommendation`
+- **Section** : Bachelier en informatique de gestion
+- **Année académique** : 2026-2027
+- **Unité d'enseignement** : Projet d'intégration de développement (7534 35 U32 D2)
+- **Chargé de cours** : Yolan Fery
+- **Auteurs** : Mucahit Gursever et Martin Buchet
+- **Dépôt** : `https://github.com/KernGezondDenker/linux-recommendation`
 
 | Version | Objet de la révision |
 |---|---|
@@ -55,6 +57,7 @@
 | 2.44 | Sauvegarde manuelle de la base (§7.3) et contrôle du catalogue après chaque déploiement (§9.3) (US #201, #255) |
 | 2.45 | Répartition réelle du travail (§8.3) ; dates des sprints 11 et 12 alignées sur Taiga (§10) (US #153, #154) |
 | 2.46 | Contrôle de sécurité refait sur la version 1.0.0 (`docs/securite.md`) ; passage en 1.0.0 demandé par `Release-As` (annexe B.6) ; oral fixé au 7 janvier, donc 11 sprints (§10) (US #154, #256) |
+| 2.47 | Relecture après l'audit final (US #153, #154) : en-tête, statut du relevé Excel, temps de réponse (§1.2), architecture (§4.1), Docker Hub (§5.1), rythme des commits (§8.2), mise en ligne (§10), effet du type `docs` (annexe B.5) |
 
 **Documents associés**
 
@@ -67,8 +70,8 @@
 - `docs/essais/consigne.md` : essais utilisateurs : consigne lue aux testeurs, trois questions et fiche de notes
 - `docs/securite.md` : revue de sécurité : surface d'attaque, preuve de chaque parade du §7.2, limites reconnues
 - `docs/consulter-les-sessions.md` : consultation des recommandations générées par l'administrateur (US-08) : choix, commandes, lecture et limites
-- `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dont le registre est la transcription
-- `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma commenté
+- `docs/releve-des-distributions.xlsx` — relevé des vingt-et-une distributions examinées, dans leur état au 10/12/2026 ; le registre, tenu à jour depuis, fait foi
+- `catalog-service/src/main/resources/db/migration/V1__init_schema.sql` — schéma initial ; les tables sont décrites au §6
 - `CONTRIBUTING.md` — règles de contribution : branches, commits, pull requests
 
 ---
@@ -77,7 +80,7 @@
 
 ### 1.1 Contexte et problème
 
-Un utilisateur de Windows qui envisage de migrer vers Linux se heurte à un obstacle immédiat: il existe plusieurs centaines de distributions, et les comparatifs disponibles en ligne sont soit trop techniques, soit réduits à des classements de popularité sans rapport avec la situation réelle du demandeur.
+Un utilisateur de Windows qui envisage de migrer vers Linux se heurte à un obstacle immédiat : il existe plusieurs centaines de distributions, et les comparatifs disponibles en ligne sont soit trop techniques, soit réduits à des classements de popularité sans rapport avec la situation réelle du demandeur.
 
 Deux facteurs déterminent pourtant la réussite d'une migration, et aucun n'est correctement traité par ces comparatifs :
 
@@ -120,7 +123,7 @@ Un modèle de langage traite ce même besoin, gratuitement et avec une couvertur
 
 **Auditabilité.** Les pondérations sont publiées (§2.3) et les critères d'attribution des notes documentés (`docs/grille-de-codage.md`). Un utilisateur en désaccord peut identifier le critère responsable.
 
-S'y ajoutent des propriétés opérationnelles : coût nul par requête, réponse en quelques millisecondes, aucune dépendance à un service tiers, aucune donnée transmise à l'extérieur.
+S'y ajoutent des propriétés opérationnelles : coût nul par requête, réponse médiane d'environ 0,1 s (`docs/mesures/nf-01.md`), aucune dépendance à un service tiers, aucune donnée transmise à l'extérieur.
 
 Le choix du domaine fonctionnel reste par ailleurs, dans le cadre de cette unité d'enseignement, un support. Les acquis évalués portent sur l'architecture micro-services, l'implémentation et l'interchangeabilité de la base de données, le déploiement et la chaîne d'intégration continue.
 
@@ -386,11 +389,11 @@ En conséquence, **les cinq descripteurs de la grille de difficulté constituent
      │                 └────────────────────────┘
 ┌────▼──────────────┐
 │ COUCHE DONNÉES    │
-│ MySQL 8  ⇄ MongoDB│
+│MySQL 8.4 ⇄ MongoDB│
 └───────────────────┘
 ```
 
-Ce schéma décrit l'architecture cible. L'interface appelle les deux services, toujours par le relais de nginx : `/api/v1/use-cases`, `/api/v1/distributions` (fiche d'une distribution, F5) et `/api/v1/applications` (répertoire des logiciels, F6) vont à `catalog-service`, les autres routes à `recommendation-service`, qui interroge lui-même `catalog-service`. Le navigateur ne voit qu'une seule origine : `catalog-service` n'a donc besoin d'aucune configuration CORS. Seules les routes du catalogue utiles à l'interface sont relayées.
+Ce schéma décrit l'architecture en place. L'interface appelle les deux services, toujours par le relais de nginx : `/api/v1/use-cases`, `/api/v1/distributions` (fiche d'une distribution, F5) et `/api/v1/applications` (répertoire des logiciels, F6) vont à `catalog-service`, les autres routes à `recommendation-service`, qui interroge lui-même `catalog-service`. Le navigateur ne voit qu'une seule origine : `catalog-service` n'a donc besoin d'aucune configuration CORS. Seules les routes du catalogue utiles à l'interface sont relayées.
 
 Trois rôles distincts composent la couche d'interface : **React** est la bibliothèque dans laquelle l'interface est écrite, **Vite** l'outil qui convertit ce code en fichiers interprétables par un navigateur, **nginx** le serveur qui les délivre.
 
@@ -463,7 +466,7 @@ La route `/actuator/health`, fournie par le module Spring Boot Actuator, renvoie
 | Conteneurisation | Docker + docker-compose | Podman | Requis ; compose toléré par les consignes |
 | Intégration continue | GitHub Actions | GitLab CI, Jenkins | Fortement conseillé ; intégré au dépôt |
 | Versionnage | release-please | semantic-release | Fortement conseillé ; génère automatiquement le journal des modifications |
-| Registre d'images | Docker Hub | GHCR | Publication publique, téléchargement sans authentification ; registre de référence nommé par les consignes |
+| Registre d'images | Docker Hub | GHCR | Publication publique, téléchargement sans authentification ; registre utilisé par défaut par Docker |
 | Éditeur | VS Code | IntelliJ IDEA | Choix de l'équipe ; extensions Java et React matures |
 
 Java et Spring Boot ne sont pas deux options alternatives : Spring Boot est un cadre applicatif écrit en Java, et le code produit avec lui est du Java. Les deux services sont donc écrits dans le même langage avec le même cadre, `catalog-service` en exploitant une plus grande part (Spring Data, Flyway) que `recommendation-service`, qui n'accède pas à la base.
@@ -531,7 +534,7 @@ La formulation (b) s'obtient en trois éléments : une classe décrivant l'objet
 ```
 catalog-service/src/main/java/…/
 ├── domain/                 modèle métier — classes ordinaires, sans annotation
-│   ├── model/              Distribution, Application
+│   ├── model/              Distribution, Application, UseCase…
 │   └── port/               interfaces : DistributionRepository…
 ├── application/            services métier — ne dépendent que des interfaces
 └── infrastructure/
@@ -559,7 +562,7 @@ public class JpaDistributionRepositoryAdapter implements DistributionRepository 
 
 @Repository
 @Profile("mongo")
-public class MongoDistributionRepositoryAdapter implements DistributionRepository { … } // sprint 7
+public class MongoDistributionRepositoryAdapter implements DistributionRepository { … }
 ```
 
 La bascule s'opère par une seule variable d'environnement :
@@ -739,10 +742,10 @@ Sprints d'une semaine, du jeudi au mercredi, suivis dans **Taiga** : https://tre
 ### 8.2 Règles de contribution
 
 - Une branche par fonctionnalité : `feat/moteur-scoring`, `fix/parsing-dxdiag`.
-- **Commits conventionnels** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`) — exigés par release-please, qui en déduit le numéro de version et le journal des modifications. Cette discipline s'applique dès le premier commit.
-- Toute fusion vers `main` passe par une *pull request* relue par l'autre membre. Même à deux, la revue croisée détecte des erreurs et matérialise le travail d'équipe attendu par la grille.
+- **Commits conventionnels** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`) — exigés par release-please, qui en déduit le numéro de version et le journal des modifications. Cette convention est suivie systématiquement depuis la mi-novembre 2026. Dix-huit commits antérieurs ne la respectent pas ; l'historique partagé n'a pas été réécrit.
+- Toute fusion vers `main` passe par une *pull request* relue par l'autre membre. Même à deux, la revue croisée détecte des erreurs et matérialise le travail d'équipe, l'un des objectifs du cours.
 - La branche `main` est protégée (ruleset GitHub) : pull request et approbation de l'autre membre obligatoires, suppression et force-push bloqués. La réussite de l'intégration continue est exigée par le ruleset : une pull request ne peut être fusionnée que si les jobs `test-recommendation`, `test-catalog` et `build-web` sont verts.
-- Les commits sont répartis sur toute la durée du projet, jamais regroupés en fin de parcours.
+- Les commits s'étalent du 15 octobre 2026 à la remise, avec une forte concentration en décembre : environ les deux tiers datent du 10 décembre ou après.
 - Un fichier `.gitattributes` normalise les fins de ligne en LF dans le dépôt. Les deux postes de travail étant sous Windows, son absence produisait des différences fantômes sur des fichiers non modifiés.
 
 Le détail pratique — vocabulaire, commandes, format des messages, mécanisme des releases — figure en annexe B.
@@ -761,7 +764,7 @@ Le plan de départ découpait le travail **par service**. En pratique, chacun a 
 
 Le travail de documentation du catalogue (§6.3) suit une méthode à part : il est réparti pour le relevé des faits, **codé ensemble, puis contrôlé par un double codage séparé sur un échantillon**, selon la méthode décrite dans la grille de codage.
 
-Chacun relit systématiquement le travail de l'autre : la grille exige que **les deux** membres sachent défendre l'intégralité du projet.
+Chacun relit systématiquement le travail de l'autre : **les deux** membres doivent savoir défendre l'intégralité du projet à l'oral.
 
 ---
 
@@ -831,7 +834,10 @@ Sprints d'une semaine, du jeudi au mercredi, jusqu'au sprint 9, puis plus courts
 | **10** | 31/12 → 03/01 | Gel du code, finalisation documentaire | **Dossier remis le 03/01** |
 | **11** | 03/01 → 07/01 | Préparation de l'oral, puis défense | Répétition croisée, **oral le 07/01** |
 
-**Variables d'ajustement** en cas de retard, dans cet ordre de sacrifice : alternatives logicielles (F6), parsing DxDiag (F2), historisation (F7). L'adaptateur MongoDB et les tests unitaires ne sont **jamais** sacrifiables : ils conditionnent directement des critères de la grille.
+Ce tableau est le plan établi au départ. La mise en ligne, prévue au sprint 4, a eu lieu le 10/12, au sprint 7 (§9.3).
+
+**Variables d'ajustement** en cas de retard, dans cet ordre de sacrifice : alternatives logicielles (F6), parsing DxDiag (F2), historisation (F7). L'adaptateur MongoDB et les tests unitaires ne sont **jamais** sacrifiables : ils répondent directement à la grille (AA n°2) et à l'énoncé (test unitaire).
+
 Ces fonctionnalités sacrifiables (F2, F6, F7) n'étaient rattachées à aucun sprint au départ. Aucune n'a été sacrifiée : les trois ont été réalisées au sprint 8.
 
 ---
@@ -957,7 +963,7 @@ Les sources du catalogue de distributions — sites et documentations officiels 
 
 ## Annexe B — Prise en main de Git et GitHub
 
-Aucun membre de l'équipe n'a utilisé Git auparavant. Cette annexe fixe le vocabulaire et le flux de travail retenus.
+Aucun membre de l'équipe n'avait utilisé Git auparavant. Cette annexe fixe le vocabulaire et le flux de travail retenus.
 
 ### B.1 Git n'est pas GitHub
 
@@ -1029,7 +1035,7 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 |---|---|---|
 | `feat` | Nouvelle fonctionnalité | Incrémente le chiffre du milieu (1.2.0 → 1.3.0) |
 | `fix` | Correction d'anomalie | Incrémente le dernier chiffre (1.2.0 → 1.2.1) |
-| `docs` | Documentation seule | Aucun |
+| `docs` | Documentation seule | Aucun, sauf si le commit touche un service Java : il incrémente alors le dernier chiffre |
 | `test` | Ajout ou modification de tests | Aucun |
 | `refactor` | Réorganisation sans changement de comportement | Aucun |
 | `chore` | Tâche d'intendance (dépendances, configuration) | Aucun |

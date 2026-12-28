@@ -1,6 +1,7 @@
 # Registre des attributions
 
-Transcription dans le dépôt du relevé `releve-des-distributions.xlsx`.
+Ce registre fait foi. Le relevé `releve-des-distributions.xlsx` en est
+l'état de travail au 10/12/2026.
 Vingt-et-une distributions ont été examinées, quatorze sont retenues et en
 base (cahier des charges, §6.3) : cinq depuis la première version,
 Xubuntu depuis l'US #170, et huit ajoutées par l'US #181
@@ -63,8 +64,9 @@ exigences publiées, et ils ne sont donc pas retenus.
 
 **Observations notables**
 
-- **Fedora Workstation publie bien une RAM minimale.** Le registre
-  affirmait le contraire. Les notes de version de Fedora 45 publient un
+- **Fedora Workstation publie bien une RAM minimale.** Une
+  version antérieure de ce registre affirmait le contraire. Les notes de
+  version de Fedora 45 publient un
   minimum (2 GHz double cœur, 4 Go, 15 Go) et une configuration
   recommandée (8 Go, 20 Go) : `V5__corriger_exigences_materielles.sql`
   corrige la base. `min_ram_mb` reste nullable pour les éditeurs qui ne
@@ -427,13 +429,14 @@ Sources consultées le 23 décembre 2026.
 **`ALL_DISTROS` : présent dans les dépôts officiels.** Les alternatives
 ci-dessus, plus VLC, Firefox et GCompris, ont été cherchées dans les
 index de paquets d'Ubuntu 24.04 et 26.04 (`archive.ubuntu.com`), de
-Fedora 44 (`packages.fedoraproject.org`) et d'Arch Linux, base de
+Fedora 44 et 45 (`packages.fedoraproject.org`) et d'Arch Linux, base de
 CachyOS (`archlinux.org/packages`). Sous Ubuntu, les paquets Firefox et
 Thunderbird installent la version Snap.
 
 Le choix d'une alternative est un **jugement** : la source atteste que
 le logiciel existe, pas qu'il remplace l'original en tout point. La
-colonne `note` signale les limites connues.
+colonne `note`, présente seulement en base, garde les limites connues ;
+le site ne l'affiche pas.
 
 ---
 
@@ -450,8 +453,8 @@ colonne `note` signale les limites connues.
 | 7 | ~~Corriger en base les poids de Fedora Workstation~~ : `GAMING` 3 et `CREATIVE` 3, base corrigée par V8 | §4 |
 | 8 | ~~Recoder la difficulté de CachyOS~~ : 4, comme Debian, base corrigée par V12 | §3 |
 | 9 | ~~Recoder antiX en jeu et en création~~ : 3 et 3 (V11). Lubuntu n'est pas intégrée ; à recoder si elle l'est un jour | §4 |
-| 10 | Consolider la difficulté de Manjaro (2) : hésitation 1-2, aucun fait officiel relevé sur la logithèque et les mises à jour | §3 |
-| 11 | Consolider la difficulté de MX Linux (2) : hésitation 1-2, l'outil de pilotes pose ses questions en mode texte | §3 |
+| 10 | ~~Consolider la difficulté de Manjaro~~ : note 2 conservée, hésitation 1-2 assumée faute de fait officiel sur la logithèque et les mises à jour | §3 |
+| 11 | ~~Consolider la difficulté de MX Linux~~ : note 2 conservée, l'outil de pilotes pose ses questions en mode texte ; hésitation 1-2 assumée | §3 |
 
 Les sept distributions écartées du catalogue, et leurs motifs, figurent au
 cahier des charges (§6.3).
