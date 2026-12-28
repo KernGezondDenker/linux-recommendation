@@ -115,9 +115,10 @@ Exemple du deuxième tableau, raccourci, avec des sessions inventées :
 - **La version du moteur n'est pas enregistrée.** Deux sessions séparées
   par un changement de notes ne se comparent pas : c'est le rôle de la
   date `@depuis`.
-- **Les essais de l'équipe comptent comme des visites.** Seule la mesure
-  NF-01 du 24/12/2026 est écartée du bilan, par la date `@depuis` ;
-  l'export, lui, la contient.
+- **Les essais de l'équipe comptent comme des visites.** Le bilan
+  commence le 26/12/2026 à 23:25 UTC (`@depuis`) : il écarte la mesure
+  NF-01 du 24/12/2026 et les sessions calculées avec les anciennes notes
+  de CachyOS. L'export, lui, les contient.
 - **Une session n'est pas un visiteur.** Deux essais de la même personne
   donnent deux sessions que rien ne relie, par choix (RG-05).
 - **Le compte MySQL utilisé peut écrire** : c'est celui de l'application.

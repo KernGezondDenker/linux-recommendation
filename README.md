@@ -346,6 +346,9 @@ curl -fsSL https://raw.githubusercontent.com/KernGezondDenker/linux-recommendati
 sudo install -o root -g root -m 755 /tmp/deployer-linuxreco.sh /usr/local/bin/deployer-linuxreco
 ```
 
+Relancer ces deux commandes chaque fois que le script change dans le
+dépôt : la CI déploie les images, jamais le script lui-même.
+
 **Sur un poste**, créer une clé réservée à la CI, sans passphrase
 (appuyer deux fois sur Entrée) :
 
@@ -389,9 +392,11 @@ SSH_ORIGINAL_COMMAND="ls" deployer-linuxreco     # attendu : refuse : service in
 
 Rien à faire sur la VM : fusionner la pull request « chore: release main »
 suffit. Le workflow publie l'image du service, puis le job `deployer`
-écrit la nouvelle version dans `.env`, recrée le seul conteneur
-concerné et vérifie `/actuator/health`. Un échec rend le job rouge dans
-l'onglet *Actions*.
+télécharge l'image, écrit la nouvelle version dans `.env` et recrée le
+seul conteneur concerné. Il vérifie enfin deux routes : `/actuator/health`,
+servie par `recommendation-service`, et `/api/v1/use-cases`, qui traverse
+`catalog-service` et MySQL. Un échec rend le job rouge dans l'onglet
+*Actions*, par exemple si une migration empêche le catalogue de démarrer.
 
 Le volume `mysql-data` survit à l'opération : les données sont
 conservées et Flyway applique les migrations manquantes au démarrage.
@@ -404,6 +409,46 @@ SSH_ORIGINAL_COMMAND="catalog 0.2.1" deployer-linuxreco
 
 La version est écrite dans `.env` : un `docker compose up -d` lancé
 ensuite à la main la conserve.
+
+### Sauvegarder et restaurer la base
+
+Les données de référence reviennent avec les migrations Flyway, mais pas
+les sessions enregistrées (US #129). Sauvegarder avant une release du
+catalogue, avant la remise et avant l'oral. **Sur la VM** :
+
+```bash
+cd ~/linuxreco
+docker compose -f docker-compose.prod.yml exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --single-transaction --no-tablespaces -u$MYSQL_USER $MYSQL_DATABASE' > ~/sauvegarde-$(date +%F).sql
+tail -n 1 ~/sauvegarde-$(date +%F).sql     # attendu : -- Dump completed on ...
+```
+
+Sans la ligne `Dump completed`, le fichier est incomplet. Le copier
+ensuite hors de la VM : il disparaîtrait avec elle. Il contient les
+sessions, donc ne jamais le committer ni le publier.
+
+**Vérifier une sauvegarde, sur un poste et non sur la VM** : la restaurer
+dans une pile séparée, vide, nommée `restauration`. Le dossier courant
+contient `docker-compose.prod.yml`, un `.env` rempli et la sauvegarde.
+
+```bash
+docker compose -p restauration -f docker-compose.prod.yml up -d --wait mysql
+docker compose -p restauration -f docker-compose.prod.yml exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE' < sauvegarde.sql
+docker compose -p restauration -f docker-compose.prod.yml exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -t -u$MYSQL_USER $MYSQL_DATABASE -e "SELECT COUNT(*), MAX(created_at) FROM recommendation_session"'
+docker compose -p restauration -f docker-compose.prod.yml down -v
+```
+
+Le nombre de sessions et la dernière date doivent être ceux de la base
+d'origine. La dernière commande efface la pile d'essai et sa base (`-v`) :
+ne jamais la lancer sur la VM, elle peut y effacer la base du site.
+
+**Restaurer la base du site**, sur la VM, remplace tout son contenu par
+celui du fichier. Arrêter le catalogue le temps de l'opération :
+
+```bash
+docker compose -f docker-compose.prod.yml stop catalog-service
+docker compose -f docker-compose.prod.yml exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE' < sauvegarde.sql
+docker compose -f docker-compose.prod.yml up -d
+```
 
 ## Tests
 
