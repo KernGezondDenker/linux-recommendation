@@ -14,9 +14,9 @@ import org.springframework.stereotype.Repository;
 // pour les cas d'usage.
 //
 // @Profile("mysql") : la classe n'est instanciee que si le profil actif
-// vaut "mysql". l'adaptateur mongodb du sprint 7 portera
-// @Profile("mongo") et spring choisira au demarrage, sans qu'une ligne
-// du domaine ni de l'application ne bouge.
+// vaut "mysql". l'adaptateur mongodb porte @Profile("mongo") et spring
+// choisit au demarrage, sans qu'une ligne du domaine ni de l'application
+// ne bouge.
 //
 // consequence a connaitre : sans profil actif, AUCUN adaptateur n'est
 // instancie et spring echoue au demarrage avec "no qualifying bean of

@@ -21,7 +21,7 @@ public class DistributionService
     private final DistributionRepository repository;
 
     // injection par CONSTRUCTEUR
-    // trois avantages: le champ peut tre final, il est impossible de
+    // trois avantages: le champ peut être final, il est impossible de
     // construire l'objet sans lui donner sa dependance, et un test peut
     // passer ce qu'il veut sans demarrer spring
     public DistributionService(DistributionRepository repository) 

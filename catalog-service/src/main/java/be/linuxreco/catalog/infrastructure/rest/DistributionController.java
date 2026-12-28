@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 // sont dans le paquetage application
 @RestController   // = @Controller + conversion automatique en json
 @RequestMapping("/api/v1/distributions")
-// le préfixe /api/v1 versionné le CONTRAT D'INTERFACE: la forme des
-// données echangées, rien avoir avec le nom de la base
+// le préfixe /api/v1 versionne le CONTRAT D'INTERFACE: la forme des
+// données échangées, rien à voir avec le nom de la base
 // (linux_distro_reco) ni avec le numero de version du logiciel.
-// le jour ou on changera la forme d'une r&ponse, on publiera /api/v2 en laissant
+// le jour ou on changera la forme d'une réponse, on publiera /api/v2 en laissant
 // vivre /api/v1 le temps de la transition
 public class DistributionController {
 
