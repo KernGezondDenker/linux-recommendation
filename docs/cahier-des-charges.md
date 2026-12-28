@@ -54,6 +54,7 @@
 | 2.43 | Absence de HTTPS justifiée par la consigne de l'enseignant (US #153, #154) (§7.3) |
 | 2.44 | Sauvegarde manuelle de la base (§7.3) et contrôle du catalogue après chaque déploiement (§9.3) (US #201, #255) |
 | 2.45 | Répartition réelle du travail (§8.3) ; dates des sprints 11 et 12 alignées sur Taiga (§10) (US #153, #154) |
+| 2.46 | Contrôle de sécurité refait sur la version 1.0.0 (`docs/securite.md`) ; passage en 1.0.0 demandé par `Release-As` (annexe B.6) (US #154, #256) |
 
 **Documents associés**
 
@@ -1045,7 +1046,7 @@ Le format **Conventional Commits** est obligatoire : il conditionne le fonctionn
 5. Dans la foulée, le même workflow lance une seule fois les tests et la construction du front ; s'ils réussissent, il construit l'image Docker de chaque service publié et la pousse sur le registre d'images avec ce numéro de version.
 6. Enfin, le même workflow déploie la nouvelle version de ce service sur la VM, sans intervention manuelle.
 
-Vous ne calculez donc jamais un numéro de version à la main : il découle de vos messages de commit.
+Vous ne calculez donc pas les numéros de version à la main : ils découlent de vos messages de commit. Seule exception, la version 1.0.0 : elle marque la version remise, et a été demandée par la ligne `Release-As: 1.0.0` à la fin d'un message de commit (#256).
 
 ### B.7 Fichiers à ne jamais committer
 
