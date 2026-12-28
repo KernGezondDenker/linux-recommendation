@@ -57,8 +57,10 @@ docker compose -f docker-compose.prod.yml up -d "$conteneur"
 
 # "up -d" rend la main avant la fin du demarrage de Spring. Le catalogue
 # met environ 48 secondes a demarrer sur la VM (mesure du 26/12/2026) : on
-# attend jusqu'a deux minutes par route. Passe ce delai, set -e fait
+# reessaie pendant au moins deux minutes par route. Ensuite, set -e fait
 # echouer le script, donc le job GitHub.
+# --max-time 10 : sans lui, nginx peut garder un essai 60 secondes avant
+# de repondre 504, et le job durerait beaucoup trop longtemps.
 #
 # Deux routes, car chacune ne prouve que son service :
 #   /actuator/health   : nginx, puis recommendation-service
@@ -69,7 +71,7 @@ docker compose -f docker-compose.prod.yml up -d "$conteneur"
 # rend que le resultat de la derniere.
 for route in /actuator/health /api/v1/use-cases; do
   curl --fail --silent --show-error --output /dev/null \
-    --retry 24 --retry-delay 5 --retry-all-errors \
+    --max-time 10 --retry 24 --retry-delay 5 --retry-all-errors \
     "http://localhost${route}"
   echo "OK : ${route}"
 done
