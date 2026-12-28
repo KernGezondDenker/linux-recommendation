@@ -17,10 +17,12 @@ SET SESSION TRANSACTION READ ONLY;
 -- notes ou de coefficients : une session ne dit pas avec quelle version
 -- du moteur elle a été calculée, et mélanger deux versions fausserait
 -- le bilan.
--- Valeur actuelle : juste après la mesure NF-01 du 24/12/2026, dont les
--- 1500 requêtes identiques ne sont pas des visiteurs
--- (docs/mesures/nf-01.md).
-SET @depuis = '2026-12-24 00:34:00';
+-- Valeur actuelle : mise en ligne de catalog-service 0.11.0, le 26/12/2026.
+-- Sa migration V12 change trois notes de CachyOS : les sessions d'avant ont
+-- été calculées avec les anciennes. Cette date écarte aussi la mesure NF-01
+-- du 24/12/2026, dont les 1500 requêtes identiques ne sont pas des
+-- visiteurs (docs/mesures/nf-01.md).
+SET @depuis = '2026-12-26 23:25:00';
 
 -- 1. Volume. "sans_distribution" : classement vide, ou distribution
 -- retirée du catalogue depuis (ON DELETE SET NULL).

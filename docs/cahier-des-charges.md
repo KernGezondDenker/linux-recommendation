@@ -52,7 +52,7 @@
 | 2.41 | Relecture avant la remise (US #153, #154) : contenu du questionnaire (§1.3), organisation du dépôt (§5.2), release-please (§8.2), tests MongoDB (§9.1), mise en ligne (§9.3), fonctionnalités F2, F6 et F7 (§10) |
 | 2.42 | Traçabilité avec la grille d'évaluation (US #153, #155) : critères regroupés par acquis, une preuve réelle pour chacun (§12) |
 | 2.43 | Absence de HTTPS justifiée par la consigne de l'enseignant (US #153, #154) (§7.3) |
-
+| 2.44 | Sauvegarde manuelle de la base (§7.3) et contrôle du catalogue après chaque déploiement (§9.3) (US #201, #255) |
 
 **Documents associés**
 
@@ -724,7 +724,7 @@ La preuve de chaque parade (fichier, test ou mesure) figure dans `docs/securite.
 
 Jusqu'à la tâche #147, le fichier `docker-compose.yml` versionné contenait des mots de passe de base de données en clair, à titre de valeurs par défaut de développement (`devpassword`, `devroot`, `devmongo`). Ils ont été retirés : les deux fichiers Compose exigent désormais un fichier `.env` local, non versionné, et refusent de démarrer sans lui. Les anciennes valeurs restent lisibles dans l'historique Git : elles ne doivent plus être réutilisées. Le fichier de production, `docker-compose.prod.yml`, n'a jamais eu de valeur par défaut.
 
-Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité ni sauvegarde. nginx limite chaque adresse IP à 10 requêtes par seconde vers l'API, avec une réserve de 100, puis répond 429 : cela ralentit un script, mais n'arrête pas une attaque menée depuis de nombreuses adresses. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat, car l'enseignant a demandé de ne pas mettre HTTPS en place. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
+Le service est déployé sur une offre d'essai gratuite, sans haute disponibilité. La sauvegarde de la base est manuelle : la commande et la restauration, essayée en local, sont décrites dans le `README.md`. nginx limite chaque adresse IP à 10 requêtes par seconde vers l'API, avec une réserve de 100, puis répond 429 : cela ralentit un script, mais n'arrête pas une attaque menée depuis de nombreuses adresses. Le site est servi en HTTP, sans chiffrement : il a un nom de domaine (§9.3), mais pas de certificat, car l'enseignant a demandé de ne pas mettre HTTPS en place. Chaque recommandation ajoute une ligne à `recommendation_session`, sans purge automatique. La liste complète des limites et des améliorations possibles se trouve dans `docs/securite.md`.
 
 ---
 
@@ -796,7 +796,7 @@ Déploiement par `docker-compose` sur une machine virtuelle Google Cloud, avec u
 
 **Mise en ligne.** Une version minimale était prévue au sprint 4 (19/11 → 25/11), pour ne pas repousser le déploiement en fin de projet : c'est la principale cause d'échec du critère AA n°3. Elle est en ligne depuis le 10 décembre 2026, plus tard que prévu, mais avant la fin du développement. Le livrable est une URL publique répondant sur `/actuator/health`.
 
-**Déploiement continu.** Après la publication d'une image, le workflow `release-please.yml` se connecte en SSH à la VM et met à jour le seul service publié : la version est écrite dans `.env`, le conteneur recréé, puis `/actuator/health` contrôlé. Un échec rend le job rouge. La version en ligne suit ainsi les releases sans intervention, et chaque déploiement laisse une trace dans l'onglet *Actions* (NF-08).
+**Déploiement continu.** Après la publication d'une image, le workflow `release-please.yml` se connecte en SSH à la VM et met à jour le seul service publié : l'image est téléchargée, la version écrite dans `.env` et le conteneur recréé. Deux routes sont ensuite contrôlées : `/actuator/health` pour `recommendation-service`, et `/api/v1/use-cases` pour `catalog-service` et MySQL. Un échec rend le job rouge. La version en ligne suit ainsi les releases sans intervention, et chaque déploiement laisse une trace dans l'onglet *Actions* (NF-08).
 
 La clé SSH utilisée est dédiée à la CI. Dans `authorized_keys`, elle est limitée par `restrict,command=` au script `deploiement/deployer-linuxreco.sh` : elle ne peut lancer que « service version », avec une liste blanche de services et une version contrôlée au format `x.y.z` avant toute modification de fichier, ce qui ferme la porte à une injection de commande. La clé d'hôte de la VM est fixée dans la CI, et le secret n'est lisible que depuis l'environment GitHub `production`, limité à la branche `main`. Aucune approbation supplémentaire n'est exigée : la fusion de la pull request de release est déjà une décision relue par l'autre membre.
 
