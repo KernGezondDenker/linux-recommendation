@@ -25,7 +25,7 @@ public final class ScoringEngine
     // la liste recue, donc celui de findAll(), que ni mysql ni mongo ne
     // garantissent : deux bases pourraient montrer deux classements.
     // a score egal, la distribution qui laisse le plus de marge a la
-    // machine passe devant (regle decidee avec Kern) : ram minimale, puis
+    // machine passe devant (regle decidee a deux, #199) : ram minimale, puis
     // frequence minimale. une exigence non publiee passe en DERNIER :
     // inconnue ne veut pas dire legere. c'est l'inverse du repli RG-01
     // (plus bas), qui compte une exigence absente comme 0, et c'est voulu :
